@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NIDS - Profile &amp; Security</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/pages.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../js/tailwind-config.js"></script>
+  </head>
+  <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="profile">
+    <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar (232px deep navy #0F2540) -->
+    <aside id="nids-sidebar" class="nids-sidebar">
+      <div class="flex flex-col">
+        <div class="nids-sidebar-brand">
+          <div class="nids-logo-badge">
+            <img src="../assets/icons/nids-logo.svg" alt="NIDS Logo" />
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-[14px] font-semibold text-white tracking-wide">NIDS</span>
+            <span class="text-[11px] text-[#98A2B3] tracking-normal">Intrusion Detection</span>
+          </div>
+        </div>
+
+        <div class="px-2 py-3">
+                    <nav class="flex flex-col gap-1" aria-label="Primary Navigation">
+            <a class="nids-nav-item" data-nav-page="overview" href="overview.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">grid_view</span>
+                <span>Overview</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="alerts" href="alerts.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">warning</span>
+                <span>Alerts</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-[3px] text-[11px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none">14</span>
+            </a>
+            <a class="nids-nav-item" data-nav-page="incident-response" href="incident-response.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">emergency_home</span>
+                <span>Incident Response</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="analyse-file" href="analyse-file.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span>Analyse File</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="models" href="models.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">memory</span>
+                <span>Models</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="sensor-fleet" href="sensor-fleet.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">sensors</span>
+                <span>Sensor Fleet</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="reports" href="reports.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">assessment</span>
+                <span>Reports &amp; Compliance</span>
+              </div>
+            </a>
+
+            <div class="my-2 border-t border-[#1E3A5F]"></div>
+            <div class="px-3 pb-1 pt-1">
+              <span class="text-[11px] font-medium tracking-[0.05em] uppercase text-[#64748B]">ADMINISTRATION</span>
+            </div>
+
+            <a class="nids-nav-item" data-nav-page="admin" href="admin.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">group</span>
+                <span>Users &amp; Audit</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="settings" href="settings.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">settings</span>
+                <span>Settings</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="profile" href="profile.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+                <span>Profile &amp; Security</span>
+              </div>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="nids-sidebar-footer">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-[#1E3A5F] border border-[#2C4A73] flex items-center justify-center text-white shrink-0">
+              <span class="material-symbols-outlined text-[18px]">person</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[13px] text-white font-medium leading-none">Sarah Jenkins</span>
+              <div class="mt-1">
+                <span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] text-[#C9D3E0] bg-[#1E3A5F] border border-[#2C4A73] leading-none">Analyst</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-mono text-[11px] text-[#64748B]">App Engine</span>
+          <span class="font-mono text-[11px] text-[#64748B]">v1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main View Area -->
+    <div class="nids-main-shell">
+      <header class="nids-topbar">
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu" class="nids-mobile-menu-btn w-8 h-8 items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7]">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <h1 class="text-[16px] font-semibold text-[#101828] tracking-tight">Profile &amp; Security</h1>
+          <span class="text-[#D9DEE5] nids-topbar-gateway">|</span>
+          <div class="nids-topbar-gateway flex items-center gap-2 font-mono text-[12px] text-[#475467] bg-[#F2F4F7] border border-[#E4E7EC] px-2.5 py-1 rounded-[4px]">
+            <span class="material-symbols-outlined text-[15px] text-[#475467]">router</span>
+            <span class="font-medium text-[#101828]">Campus Border Gateway</span>
+            <span class="text-[#98A2B3]">(eth0)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48]">
+            <span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+            <span class="text-[11px] font-semibold">Monitoring: Active</span>
+          </div>
+          <div class="relative">
+            <button type="button" data-notifications-btn aria-label="Notifications" class="w-8 h-8 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors">
+              <span class="material-symbols-outlined text-[18px]">notifications</span>
+            </button>
+            <span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[10px] font-semibold leading-none">3</span>
+          </div>
+          <div class="h-5 w-px bg-[#D9DEE5] nids-topbar-user-info"></div>
+          <div class="flex items-center gap-3">
+            <div class="nids-topbar-user-info flex flex-col text-right">
+              <span class="text-[13px] text-[#101828] font-medium leading-none">Sarah Jenkins</span>
+              <span class="text-[11px] text-[#64748B] leading-none mt-1">Analyst</span>
+            </div>
+            <button type="button" data-logout-btn class="text-[12px] text-[#475467] hover:text-[#101828] px-2 py-1 rounded-[4px] hover:bg-[#F2F4F7] transition-colors flex items-center gap-1 font-medium">
+              <span class="material-symbols-outlined text-[16px]">logout</span>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+<main class="w-full pt-14 flex-1 bg-[#F4F6F8]"><div class="flex flex-col w-full">
+<!-- Top Profile Banner Strip -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-6 py-5">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="relative">
+<div class="w-14 h-14 rounded-lg bg-[#1E3A5F] border border-[#2C4A73] flex items-center justify-center text-white shrink-0 shadow-sm"><span class="material-symbols-outlined text-[28px]">person</span></div>
+<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-[#027A48] border-2 border-surface-container-lowest rounded-full" title="Status: Online &amp; Monitoring"></span>
+</div>
+<div>
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline-md text-headline-md text-on-surface">Sarah Jenkins</h1>
+<span class="px-2 py-0.5 rounded-[3px] bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm border border-outline-variant">
+              Tier 2 Security Analyst
+            </span>
+<span class="px-2 py-0.5 rounded-[3px] bg-[#ECFDF3] text-[#027A48] text-label-sm font-label-sm border border-[#A6F4C5] flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-[#027A48]"></span> FIDO2 Secured
+            </span>
+</div>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-4 mt-1.5 text-body-sm font-body-sm text-secondary">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">mail</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">sjenkins@campus.edu</span>
+</span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">dns</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">gateway.campus.internal</span>
+</span>
+<span class="text-outline-variant">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-outline">verified_user</span>
+<span>WebAuthn FIDO2 @ 08:30 UTC</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Quick Session Telemetry Badge -->
+<div class="flex items-center gap-3 bg-surface-container-low px-3.5 py-2 rounded-lg border border-outline-variant self-start md:self-auto">
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Assigned Shift</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">08:00 - 16:00 UTC</span>
+</div>
+<div class="h-7 w-px bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Current Station</span>
+<span class="font-code-sm text-code-sm text-on-surface font-medium">SOC-BORDER-DESK-04</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main View Container: Split Pane Nav + Content Canvas -->
+<div class="p-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Sub-Navigation Navigation Rail (Left Column 3/12 ~ 240px equivalent) -->
+<nav aria-label="Profile navigation" class="lg:col-span-3 flex flex-col gap-1 bg-surface-container-lowest p-2 rounded-lg border border-outline-variant sticky top-20 shadow-sm">
+<div class="px-3 py-2 text-label-sm font-label-sm uppercase tracking-wider text-outline border-b border-outline-variant mb-1">
+          Settings Categories
+        </div>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-[4px] bg-[#1E3A5F] text-white font-medium text-body-md font-body-md border-l-2 border-primary-container" href="#credentials">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+<span>Account &amp; Credentials</span>
+</span>
+<span class="material-symbols-outlined text-[16px] text-secondary-fixed-dim">arrow_forward_ios</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-[4px] text-secondary hover:bg-surface-container hover:text-on-surface text-body-md font-body-md transition-colors" href="#mfa">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px]">key</span>
+<span>Authentication &amp; MFA</span>
+</span>
+<span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold bg-[#ECFDF3] text-[#027A48]">2 Enforced</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-[4px] text-secondary hover:bg-surface-container hover:text-on-surface text-body-md font-body-md transition-colors" href="#notifications">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px]">notifications_active</span>
+<span>Alert Notification Routing</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-[4px] text-secondary hover:bg-surface-container hover:text-on-surface text-body-md font-body-md transition-colors" href="#preferences">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span>Interface &amp; Terminal</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-[4px] text-secondary hover:bg-surface-container hover:text-on-surface text-body-md font-body-md transition-colors" href="#tokens">
+<span class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px]">token</span>
+<span>Personal API &amp; CLI Tokens</span>
+</span>
+<span class="px-1.5 py-0.5 rounded-[3px] text-[10px] font-semibold bg-surface-container text-secondary">1 Active</span>
+</a>
+<!-- System Clearance Summary Mini-Card -->
+<div class="mt-4 p-3 bg-surface-container-low rounded-[4px] border border-outline-variant flex flex-col gap-1.5">
+<span class="text-label-sm font-label-sm uppercase tracking-wider text-outline">Clearance Scope</span>
+<div class="flex items-center gap-1.5 text-on-surface font-title-md text-title-md">
+<span class="material-symbols-outlined text-[16px] text-[#027A48]">policy</span>
+<span>Level 3 Operational</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant leading-relaxed">
+            Authorized to sign emergency state transitions and activate border packet scrubbers.
+          </p>
+</div>
+</nav>
+<!-- Primary Content Stream (9/12) -->
+<div class="lg:col-span-9 flex flex-col gap-6">
+<!-- SECTION 1: Analyst Profile & Operational Credentials -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden shadow-sm" id="credentials">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">person_outline</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Analyst Profile &amp; Operational Credentials</h2>
+</div>
+<span class="font-code-sm text-code-sm text-outline">UID: #AC-4912-SOC</span>
+</div>
+<div class="p-5 flex flex-col gap-5">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Full Name Field -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface flex items-center justify-between">
+<span>Full Legal Name</span>
+<span class="text-code-sm text-outline">Immutable (SSO Sync)</span>
+</label>
+<div class="relative">
+<input class="w-full h-8 px-3 rounded-[4px] bg-surface-container-low border border-outline-variant text-body-md font-body-md text-on-surface cursor-not-allowed select-all" readonly="" type="text" value="Sarah Jenkins"/>
+<span class="material-symbols-outlined absolute right-2.5 top-2 text-[15px] text-outline">lock</span>
+</div>
+</div>
+<!-- Primary Email -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Operational Institutional Email</label>
+<input class="w-full h-8 px-3 rounded-[4px] bg-surface-container-low border border-outline-variant font-code-sm text-code-sm text-on-surface cursor-not-allowed" readonly="" type="email" value="sjenkins@campus.edu"/>
+</div>
+<!-- Department -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Department &amp; Center</label>
+<input class="w-full h-8 px-3 rounded-[4px] bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container" type="text" value="Collegiate Cyber Defense &amp; Border SOC"/>
+</div>
+<!-- Working Shift -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface">Scheduled Shift Rotation</label>
+<select class="w-full h-8 px-3 rounded-[4px] bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container">
+<option selected="">Day Rotation (08:00 - 16:00 UTC)</option>
+<option>Swing Rotation (16:00 - 00:00 UTC)</option>
+<option>Graveyard Watch (00:00 - 08:00 UTC)</option>
+<option>On-Call Incident Escalation (24x7 Standby)</option>
+</select>
+</div>
+</div>
+<!-- RBAC Permissions Chip Matrix -->
+<div class="pt-3 border-t border-outline-variant flex flex-col gap-2">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Assigned RBAC Capabilities</span>
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>triage:alerts</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>inspect:pcap_raw</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>create:firewall_rule</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#ECFDF3] border border-[#A6F4C5] text-[#027A48] font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-[13px]">check_circle</span>
+<span>telemetry:read_stream</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] font-code-sm text-code-sm" title="Policy restriction">
+<span class="material-symbols-outlined text-[13px]">block</span>
+<span>admin:sys_settings (Restricted)</span>
+</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] font-code-sm text-code-sm" title="Policy restriction">
+<span class="material-symbols-outlined text-[13px]">block</span>
+<span>admin:user_delete (Restricted)</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: Security & Multi-Factor Authentication -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden shadow-sm" id="mfa">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">security</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Security &amp; Multi-Factor Authentication</h2>
+</div>
+<span class="px-2 py-0.5 rounded-[3px] bg-[#ECFDF3] text-[#027A48] text-label-sm font-label-sm border border-[#A6F4C5]">
+              High Assurance Level (FIPS 140-3)
+            </span>
+</div>
+<div class="p-5 flex flex-col gap-6">
+<!-- Hardware Security Keys Sub-block -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Hardware Security Keys (WebAuthn / FIDO2)</h3>
+<p class="font-body-sm text-body-sm text-secondary">Physical cryptographic tokens for phishing-resistant access.</p>
+</div>
+<button class="h-8 px-3 rounded-[4px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low text-label-md font-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">add_circle</span>
+<span>Register New FIDO2 Key</span>
+</button>
+</div>
+<!-- Registered Token Tile -->
+<div class="flex items-center justify-between p-3.5 rounded-[4px] border border-outline-variant bg-surface-container-lowest hover:bg-[#F8FAFC]">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-[4px] bg-[#E0E8FF] text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">usb</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-code-table text-code-table text-on-surface font-semibold">YubiKey Campus Core #9041</span>
+<span class="px-1.5 py-0.2 rounded-[2px] bg-[#ECFDF3] text-[#027A48] font-label-sm text-[10px]">PRIMARY</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">YubiKey 5C NFC • Registered Jan 12, 2026 • Credential AAGUID: 407519a0-6b6f</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-7 px-2.5 text-label-sm font-label-sm text-secondary hover:text-on-surface border border-outline-variant rounded-[3px] bg-surface-container-lowest" type="button">
+                    Test Signature
+                  </button>
+<button class="h-7 px-2 text-label-sm font-label-sm text-[#B42318] hover:bg-[#FEF3F2] rounded-[3px] flex items-center justify-center" title="Remove token" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Authenticator App Tile -->
+<div class="flex items-center justify-between p-3.5 rounded-[4px] border border-outline-variant bg-surface-container-lowest">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-[4px] bg-surface-container-low text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">smartphone</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface">Time-based One-Time Password (TOTP)</span>
+<span class="px-1.5 py-0.2 rounded-[2px] bg-surface-container text-on-surface-variant font-label-sm text-[10px]">BACKUP</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline mt-0.5">RFC 6238 Authenticator App • Configured 14 Nov 2025</span>
+</div>
+</div>
+<button class="h-7 px-2.5 text-label-sm font-label-sm text-secondary hover:text-on-surface border border-outline-variant rounded-[3px] bg-surface-container-lowest" type="button">
+                  Reconfigure App
+                </button>
+</div>
+</div>
+<!-- Active Sessions Management -->
+<div class="pt-4 border-t border-outline-variant flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Active Terminal &amp; Console Sessions</h3>
+<p class="font-body-sm text-body-sm text-secondary">Currently authorized operational tokens and terminal lines.</p>
+</div>
+<button class="h-7 px-2.5 rounded-[3px] bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] text-label-sm font-label-sm hover:bg-[#FEE4E2] transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[14px]">logout</span>
+<span>Terminate Other Sessions</span>
+</button>
+</div>
+<div class="border border-outline-variant rounded-[4px] overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low h-8 border-b border-outline-variant font-label-sm text-label-sm text-outline uppercase">
+<th class="px-3">Client / Interface</th>
+<th class="px-3">Network Address</th>
+<th class="px-3">Started</th>
+<th class="px-3">Last Activity</th>
+<th class="px-3 text-right">State</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<tr class="h-9 hover:bg-[#F8FAFC]">
+<td class="px-3 flex items-center gap-2 pt-2">
+<span class="material-symbols-outlined text-[16px] text-primary">laptop_mac</span>
+<span class="font-medium text-on-surface">Chrome 122.0 (macOS Sonoma)</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-on-surface-variant">10.20.3.18</td>
+<td class="px-3 text-outline">08:30 UTC</td>
+<td class="px-3 font-code-sm text-code-sm text-[#027A48]">Active now</td>
+<td class="px-3 text-right">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#ECFDF3] text-[#027A48] font-label-sm text-[10px]">CURRENT</span>
+</td>
+</tr>
+<tr class="h-9 hover:bg-[#F8FAFC]">
+<td class="px-3 flex items-center gap-2 pt-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">terminal</span>
+<span class="font-medium text-on-surface">SSH CLI Terminal (pts/2)</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-on-surface-variant">10.20.3.18</td>
+<td class="px-3 text-outline">07:15 UTC</td>
+<td class="px-3 font-code-sm text-code-sm text-outline">8m ago</td>
+<td class="px-3 text-right">
+<button class="text-label-sm font-label-sm text-[#B42318] hover:underline" type="button">Revoke</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: Alert Notification & Incident Paging Routing -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden shadow-sm" id="notifications">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">tune</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Alert Notification &amp; Incident Paging</h2>
+</div>
+<span class="text-label-sm font-label-sm text-secondary">Protocol: Webhook / Syslog Alert v4</span>
+</div>
+<div class="p-5 flex flex-col gap-5">
+<!-- Priority Escalation Matrix -->
+<div class="flex flex-col gap-3">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Incident Urgency Tiers</span>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- High Priority Item -->
+<div class="flex items-start justify-between p-3 rounded-[4px] border border-outline-variant bg-surface-container-lowest hover:bg-[#F8FAFC]">
+<div class="flex items-start gap-3">
+<input checked="" class="mt-1 w-3.5 h-3.5 rounded-[2px] border-outline-variant text-primary-container focus:ring-0 focus:outline-none" type="checkbox"/>
+<div>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#FEF3F2] text-[#B42318] font-label-sm text-[11px] border border-[#FECDCA]">HIGH / CRITICAL</span>
+<span class="font-title-md text-title-md text-on-surface">DoS Streams, U2R &amp; R2L Exploit Signatures</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">
+                        Instant emergency SOC pager trigger, desktop sticky notification, and immediate audio alert chime.
+                      </p>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-[#027A48] bg-[#ECFDF3] px-2 py-0.5 rounded border border-[#A6F4C5] whitespace-nowrap">
+                    Instant Pager
+                  </span>
+</div>
+<!-- Medium Priority Item -->
+<div class="flex items-start justify-between p-3 rounded-[4px] border border-outline-variant bg-surface-container-lowest hover:bg-[#F8FAFC]">
+<div class="flex items-start gap-3">
+<input checked="" class="mt-1 w-3.5 h-3.5 rounded-[2px] border-outline-variant text-primary-container focus:ring-0 focus:outline-none" type="checkbox"/>
+<div>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#FFFAEB] text-[#B54708] font-label-sm text-[11px] border border-[#FEDF89]">MEDIUM</span>
+<span class="font-title-md text-title-md text-on-surface">Probes, SYN Sweeps &amp; Reconnaissance Sequences</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">
+                        Aggregated batch notification dispatched to operational terminal every 30 minutes.
+                      </p>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-[#B54708] bg-[#FFFAEB] px-2 py-0.5 rounded border border-[#FEDF89] whitespace-nowrap">
+                    30m Aggregated
+                  </span>
+</div>
+<!-- Low Priority Item -->
+<div class="flex items-start justify-between p-3 rounded-[4px] border border-outline-variant bg-surface-container-lowest hover:bg-[#F8FAFC]">
+<div class="flex items-start gap-3">
+<input class="mt-1 w-3.5 h-3.5 rounded-[2px] border-outline-variant text-primary-container focus:ring-0 focus:outline-none" type="checkbox"/>
+<div>
+<div class="flex items-center gap-2">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#F2F4F7] text-[#475467] font-label-sm text-[11px] border border-[#E4E7EC]">LOW</span>
+<span class="font-title-md text-title-md text-on-surface">Informational Drops, Minor Policy Deviations</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">
+                        Passive ingestion only. Streamed to audit log without interruptive paging.
+                      </p>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-outline bg-surface-container px-2 py-0.5 rounded border border-outline-variant whitespace-nowrap">
+                    Muted (Feed Only)
+                  </span>
+</div>
+</div>
+</div>
+<!-- Audio Cue & Sound Synthesis Settings -->
+<div class="pt-4 border-t border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Emergency Audio Dispatch Cues</span>
+<span class="font-body-sm text-body-sm text-secondary">Play 880Hz acoustic pulse when anomaly confidence score exceeds &gt;= 0.85</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-outline">volume_up</span>
+<input class="w-28 accent-primary h-1 bg-surface-container rounded-lg cursor-pointer" max="100" min="0" type="range" value="70"/>
+<span class="font-code-sm text-code-sm text-outline w-8">70%</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-container peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 4: Interface & Terminal Preferences -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden shadow-sm" id="preferences">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">display_settings</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Display &amp; Terminal Preferences</h2>
+</div>
+<span class="font-code-sm text-code-sm text-outline">Renderer: WebGL Accelerated</span>
+</div>
+<div class="p-5 flex flex-col gap-5">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Density Setting -->
+<div class="p-3.5 rounded-[4px] border border-primary-container bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Row Density</span>
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Compact NOC Mode (32px row height, tabular numeric alignment)</p>
+</div>
+<div class="mt-4 pt-2 border-t border-outline-variant flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-primary font-medium">Selected</span>
+<span class="font-code-sm text-code-sm text-outline">~45 rows/viewport</span>
+</div>
+</div>
+<!-- Default Packet Mode -->
+<div class="p-3.5 rounded-[4px] border border-outline-variant bg-surface-container-lowest hover:bg-[#F8FAFC] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Packet Dissector</span>
+<span class="material-symbols-outlined text-[16px] text-outline">data_object</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Hex Offset + ASCII Side-by-Side (64-byte truncated preview)</p>
+</div>
+<div class="mt-4 pt-2 border-t border-outline-variant flex items-center justify-between">
+<button class="text-label-sm font-label-sm text-primary hover:underline" type="button">Change Format</button>
+<span class="font-code-sm text-code-sm text-outline">Offset + ASCII</span>
+</div>
+</div>
+<!-- Timezone Alignment -->
+<div class="p-3.5 rounded-[4px] border border-outline-variant bg-surface-container-lowest hover:bg-[#F8FAFC] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Operational Clock</span>
+<span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">Strict UTC timestamps across all flow logs and telemetry counters.</p>
+</div>
+<div class="mt-4 pt-2 border-t border-outline-variant flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-on-surface font-medium">UTC+00:00</span>
+<button class="text-label-sm font-label-sm text-secondary hover:text-on-surface" type="button">Toggle Local (IST)</button>
+</div>
+</div>
+</div>
+<!-- Terminal Visual Output Preview Exception Tile (Dark Monospace View) -->
+<div class="rounded-[4px] border border-[#17335A] bg-[#0A1626] p-3 text-[#C9D3E0]">
+<div class="flex items-center justify-between pb-2 border-b border-[#17335A] mb-2 font-code-sm text-code-sm">
+<span class="text-[#98A2B3] flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-[#027A48]"></span> Live Dissector Preview (Packet #884129)
+                </span>
+<span class="text-[#64748B]">Frame: 64 bytes captured</span>
+</div>
+<pre class="font-code-sm text-code-sm leading-tight text-[#E2E8F0] overflow-x-auto"><code>0000  45 00 00 3c 1c 46 40 00  40 06 b1 e6 0a 14 03 12  |E..&lt;.F@.@.......|
+0010  ca 61 2a 44 98 f1 00 50  32 94 a0 11 00 00 00 00  |.a*D...P2.......|
+0020  a0 02 72 10 9b 18 00 00  02 04 05 b4 04 02 08 0a  |..r.............|
+0030  3a 41 90 22 00 00 00 00  01 03 03 07              |:A."........    |</code></pre>
+</div>
+</div>
+</section>
+<!-- SECTION 5: Personal CLI & API Access Tokens -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden shadow-sm" id="tokens">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">vpn_key</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Personal CLI &amp; API Access Tokens</h2>
+</div>
+<button class="h-7 px-3 rounded-[4px] bg-primary text-white hover:bg-primary-container text-label-md font-label-md flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">add</span>
+<span>Generate New Token</span>
+</button>
+</div>
+<div class="p-5 flex flex-col gap-4">
+<p class="font-body-sm text-body-sm text-secondary">
+              Personal authentication credentials for interacting directly with the NIDS sensor daemon, REST endpoints, and remote CLI log parsers.
+            </p>
+<div class="border border-outline-variant rounded-[4px] overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low h-8 border-b border-outline-variant font-label-sm text-label-sm text-outline uppercase">
+<th class="px-3">Token Identifier</th>
+<th class="px-3">Capability Scope</th>
+<th class="px-3">Created</th>
+<th class="px-3">Last Invoked</th>
+<th class="px-3">Status</th>
+<th class="px-3 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<!-- Token Row 1 -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3">
+<div class="flex items-center gap-2">
+<span class="font-code-table text-code-table text-on-surface font-semibold">sjenkins-soc-cli-read</span>
+<span class="text-outline text-code-sm">• sha256:7f4c9a…</span>
+</div>
+</td>
+<td class="px-3">
+<span class="font-code-sm text-code-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded border border-outline-variant">
+                        read:alerts
+                      </span>
+</td>
+<td class="px-3 text-secondary">04 Feb 2026</td>
+<td class="px-3 font-code-sm text-code-sm text-on-surface">12 mins ago</td>
+<td class="px-3">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#ECFDF3] text-[#027A48] font-label-sm text-[10px] border border-[#A6F4C5]">
+                        ACTIVE
+                      </span>
+</td>
+<td class="px-3 text-right">
+<button class="text-label-sm font-label-sm text-[#B42318] hover:bg-[#FEF3F2] px-2 py-1 rounded-[3px] transition-colors" type="button">
+                        Revoke
+                      </button>
+</td>
+</tr>
+<!-- Token Row 2 -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3">
+<div class="flex items-center gap-2">
+<span class="font-code-table text-code-table text-on-surface font-semibold">sjenkins-pcap-extract-job</span>
+<span class="text-outline text-code-sm">• sha256:8b13e2…</span>
+</div>
+</td>
+<td class="px-3">
+<span class="font-code-sm text-code-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded border border-outline-variant">
+                        stream:pcap_raw
+                      </span>
+</td>
+<td class="px-3 text-secondary">18 Jan 2026</td>
+<td class="px-3 font-code-sm text-code-sm text-outline">3 days ago</td>
+<td class="px-3">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#ECFDF3] text-[#027A48] font-label-sm text-[10px] border border-[#A6F4C5]">
+                        ACTIVE
+                      </span>
+</td>
+<td class="px-3 text-right">
+<button class="text-label-sm font-label-sm text-[#B42318] hover:bg-[#FEF3F2] px-2 py-1 rounded-[3px] transition-colors" type="button">
+                        Revoke
+                      </button>
+</td>
+</tr>
+<!-- Token Row 3 (Expired) -->
+<tr class="h-10 hover:bg-[#F8FAFC] opacity-60">
+<td class="px-3">
+<div class="flex items-center gap-2">
+<span class="font-code-table text-code-table text-on-surface font-semibold line-through">sjenkins-temporary-audit</span>
+<span class="text-outline text-code-sm">• sha256:1a052c…</span>
+</div>
+</td>
+<td class="px-3">
+<span class="font-code-sm text-code-sm text-outline bg-surface-container-low px-2 py-0.5 rounded border border-outline-variant">
+                        audit:export
+                      </span>
+</td>
+<td class="px-3 text-secondary">01 Dec 2025</td>
+<td class="px-3 font-code-sm text-code-sm text-outline">15 Dec 2025</td>
+<td class="px-3">
+<span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container text-outline font-label-sm text-[10px] border border-outline-variant">
+                        EXPIRED
+                      </span>
+</td>
+<td class="px-3 text-right">
+<span class="text-label-sm font-label-sm text-outline">Archived</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<!-- Bottom Persistent Action Footer Bar -->
+<div class="sticky bottom-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-6 py-3.5 shadow-md mt-6 flex items-center justify-between">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-secondary">
+<span class="material-symbols-outlined text-[16px] text-outline">history</span>
+<span>Unsaved operational configuration edits will invalidate active tokens upon deployment.</span>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-8 px-4 rounded-[4px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low text-label-md font-label-md transition-colors" onclick="this.innerText='Changes Reset'; setTimeout(() =&gt; this.innerText='Discard Changes', 1500)" type="button">
+        Discard Changes
+      </button>
+<button class="h-8 px-5 rounded-[4px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-label-md font-label-md shadow-sm transition-colors flex items-center gap-2" id="save-profile-btn" onclick="const b = this; b.innerText='Applying Changes...'; b.classList.add('opacity-75'); setTimeout(() =&gt; { b.innerText='Saved &amp; Propagated'; b.classList.remove('opacity-75'); b.classList.add('bg-[#027A48]'); setTimeout(() =&gt; { b.innerText='Save Profile Changes'; b.classList.remove('bg-[#027A48]'); }, 2000); }, 800);" type="button">
+<span class="material-symbols-outlined text-[16px]">save</span>
+<span>Save Profile Changes</span>
+</button>
+</div>
+</div>
+
+</div></main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/charts.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/pages/profile.js"></script>
+  </body>
+</html>

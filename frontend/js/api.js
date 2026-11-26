@@ -21,5 +21,10 @@ window.NidsApi = {
     replayStop: '/replay/stop',
     adminUsers: '/admin/users',
     adminAudit: '/admin/audit',
+    incidentResponse: '/incidents',
+    sensors: '/sensors',
+    reports: '/reports',
+    profile: '/auth/profile',
+    settings: '/settings',
   },
 };
