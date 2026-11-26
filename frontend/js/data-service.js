@@ -38,8 +38,13 @@
     login: function (email, password) {
       if (cfg().USE_MOCK) {
         var creds = mock().credentials || [];
-        var match = creds.find(function (c) { return c.email === email && c.password === password; });
-        if (match) return delay({ token: 'mock-jwt-' + Date.now(), user: Object.assign({}, mock().currentUser, { email: match.email, role: match.role }) });
+        var idLower = String(email || '').trim().toLowerCase();
+        var match = creds.find(function (c) {
+          var shortName = c.email.split('@')[0].toLowerCase();
+          var alias = shortName === 'sarah.jenkins' ? 'sjenkins' : shortName;
+          return (c.email.toLowerCase() === idLower || shortName === idLower || alias === idLower) && c.password === password;
+        });
+        if (match) return delay({ token: 'mock-jwt-' + Date.now(), user: Object.assign({}, mock().currentUser, { email: match.email, role: match.role, name: match.role === 'Admin' ? 'System Admin' : mock().currentUser.name }) });
         return delay(null);
       }
       return apiFetch('POST', api().endpoints.login || '/auth/login', { email: email, password: password });

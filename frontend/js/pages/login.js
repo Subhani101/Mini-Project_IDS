@@ -44,8 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function showError(msg) {
     clearFeedback();
     if (alertError) {
-      const p = alertError.querySelector('p') || alertError;
-      if (msg && p) p.textContent = msg;
+      const box = alertError.querySelector('.flex-1') || alertError;
+      if (msg && box) box.textContent = msg;
       alertError.classList.remove('hidden');
     }
     if (usernameInput) usernameInput.classList.add('border-[#B42318]');
@@ -61,9 +61,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const updateLockedText = () => {
       if (alertLocked) {
-        const p = alertLocked.querySelector('p') || alertLocked;
-        if (p) {
-          p.textContent =
+        const box = alertLocked.querySelector('.flex-1') || alertLocked;
+        if (box) {
+          box.textContent =
             'Too many failed sign-in attempts. Form locked for ' + remaining + ' seconds.';
         }
         alertLocked.classList.remove('hidden');
