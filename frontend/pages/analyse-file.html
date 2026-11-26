@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NIDS - Analyse File</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/pages.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="../js/tailwind-config.js"></script>
+  </head>
+  <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="analyse-file">
+    <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar (232px deep navy #0F2540) -->
+    <aside id="nids-sidebar" class="nids-sidebar">
+      <div class="flex flex-col">
+        <div class="nids-sidebar-brand">
+          <div class="nids-logo-badge">
+            <img src="../assets/icons/nids-logo.svg" alt="NIDS Logo" />
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-[14px] font-semibold text-white tracking-wide">NIDS</span>
+            <span class="text-[11px] text-[#98A2B3] tracking-normal">Intrusion Detection</span>
+          </div>
+        </div>
+
+        <div class="px-2 py-3">
+          <nav class="flex flex-col gap-1" aria-label="Primary Navigation">
+            <a class="nids-nav-item" data-nav-page="overview" href="overview.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">grid_view</span>
+                <span>Overview</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="alerts" href="alerts.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">warning</span>
+                <span>Alerts</span>
+              </div>
+              <span class="px-1.5 py-0.5 rounded-[3px] text-[11px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none">14</span>
+            </a>
+            <a class="nids-nav-item" data-nav-page="analyse-file" href="analyse-file.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span>Analyse File</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="models" href="models.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">memory</span>
+                <span>Models</span>
+              </div>
+            </a>
+
+            <div class="my-2 border-t border-[#1E3A5F]"></div>
+            <div class="px-3 pb-1 pt-1">
+              <span class="text-[11px] font-medium tracking-[0.05em] uppercase text-[#64748B]">ADMINISTRATION</span>
+            </div>
+
+            <a class="nids-nav-item" data-nav-page="admin" href="admin.html">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">group</span>
+                <span>Users &amp; Audit</span>
+              </div>
+            </a>
+            <a class="nids-nav-item" data-nav-page="settings" href="not-found.html" title="Settings page not yet in design export">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[18px]">settings</span>
+                <span>Settings</span>
+              </div>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="nids-sidebar-footer">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-[#1E3A5F] border border-[#2C4A73] flex items-center justify-center text-white shrink-0">
+              <span class="material-symbols-outlined text-[18px]">person</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[13px] text-white font-medium leading-none">Sarah Jenkins</span>
+              <div class="mt-1">
+                <span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] text-[#C9D3E0] bg-[#1E3A5F] border border-[#2C4A73] leading-none">Analyst</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-mono text-[11px] text-[#64748B]">App Engine</span>
+          <span class="font-mono text-[11px] text-[#64748B]">v1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main View Area -->
+    <div class="nids-main-shell">
+      <header class="nids-topbar">
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu" class="nids-mobile-menu-btn w-8 h-8 items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7]">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <h1 class="text-[16px] font-semibold text-[#101828] tracking-tight">Analyse File</h1>
+          <span class="text-[#D9DEE5] nids-topbar-gateway">|</span>
+          <div class="nids-topbar-gateway flex items-center gap-2 font-mono text-[12px] text-[#475467] bg-[#F2F4F7] border border-[#E4E7EC] px-2.5 py-1 rounded-[4px]">
+            <span class="material-symbols-outlined text-[15px] text-[#475467]">router</span>
+            <span class="font-medium text-[#101828]">Campus Border Gateway</span>
+            <span class="text-[#98A2B3]">(eth0)</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48]">
+            <span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+            <span class="text-[11px] font-semibold">Monitoring: Active</span>
+          </div>
+          <div class="relative">
+            <button type="button" data-notifications-btn aria-label="Notifications" class="w-8 h-8 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors">
+              <span class="material-symbols-outlined text-[18px]">notifications</span>
+            </button>
+            <span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[10px] font-semibold leading-none">3</span>
+          </div>
+          <div class="h-5 w-px bg-[#D9DEE5] nids-topbar-user-info"></div>
+          <div class="flex items-center gap-3">
+            <div class="nids-topbar-user-info flex flex-col text-right">
+              <span class="text-[13px] text-[#101828] font-medium leading-none">Sarah Jenkins</span>
+              <span class="text-[11px] text-[#64748B] leading-none mt-1">Analyst</span>
+            </div>
+            <button type="button" data-logout-btn class="text-[12px] text-[#475467] hover:text-[#101828] px-2 py-1 rounded-[4px] hover:bg-[#F2F4F7] transition-colors flex items-center gap-1 font-medium">
+              <span class="material-symbols-outlined text-[16px]">logout</span>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+<main class="w-full pt-14 bg-[#F4F6F8] min-h-screen"><div class="flex flex-col w-full">
+<div class="p-space-lg flex flex-col gap-space-lg max-w-[1520px] mx-auto w-full">
+<!-- PAGE HEADER -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm pb-space-sm border-b border-[#D9DEE5]">
+<div>
+<h1 class="font-headline-lg text-headline-lg font-semibold text-[#101828] tracking-tight">Analyse File</h1>
+<p class="font-body-md text-body-md text-[#475467] mt-0.5">Upload a CSV of connection records to classify them with the trained models.</p>
+</div>
+<!-- DISCREET STATE SWITCHER TOOLBAR -->
+<div class="flex items-center bg-[#EAECF0] p-1 rounded-[6px] border border-[#D9DEE5] self-start md:self-auto overflow-x-auto max-w-full">
+<span class="font-label-sm text-label-sm text-[#475467] px-2 uppercase tracking-wider font-semibold whitespace-nowrap">View Mode:</span>
+<div class="flex gap-1" id="state-tabs">
+<button class="px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-semibold transition-all bg-[#FFFFFF] text-[#101828] shadow-[0_1px_2px_rgba(16,24,40,0.05)] whitespace-nowrap" id="tab-upload" data-analyse-state="upload" type="button">
+            1. Upload &amp; Config
+          </button>
+<button class="px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-medium transition-all text-[#475467] hover:text-[#101828] whitespace-nowrap" id="tab-progress" data-analyse-state="progress" type="button">
+            2. Upload Progress
+          </button>
+<button class="px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-medium transition-all text-[#475467] hover:text-[#101828] whitespace-nowrap" id="tab-results" data-analyse-state="results" type="button">
+            3. Results (Analyzed)
+          </button>
+<button class="px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-medium transition-all text-[#475467] hover:text-[#101828] whitespace-nowrap" id="tab-errors" data-analyse-state="errors" type="button">
+            4. Validation Errors
+          </button>
+</div>
+</div>
+</div>
+<!-- STATE 1: UPLOAD & CONFIGURATION CARD -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-all" id="section-upload">
+<div class="flex items-center justify-between pb-3 mb-4 border-b border-[#D9DEE5]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#1D4ED8]">tune</span>
+<span class="font-title-md text-title-md text-[#101828] uppercase tracking-wide text-[12px]">File Ingestion &amp; Classification Setup</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#475467]">ENGINE SCHEMA: NSL-KDD 41-FEAT</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- LEFT DROPZONE (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col">
+<div class="border border-dashed border-[#D9DEE5] rounded-[6px] bg-[#F9FAFB] hover:bg-[#F4F6F8] transition-colors h-[160px] flex flex-col items-center justify-center p-4 relative group cursor-pointer text-center" id="drop-zone">
+<input accept=".csv" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10" id="file-input" type="file"/>
+<span class="material-symbols-outlined text-[24px] text-[#475467] mb-1.5 group-hover:text-[#1D4ED8] transition-colors">cloud_upload</span>
+<p class="font-title-md text-title-md text-[#101828] mb-1.5">Drag a file here or choose a file</p>
+<button class="h-[32px] px-3 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] text-[#101828] font-body-sm text-body-sm hover:bg-[#F4F6F8] shadow-[0_1px_2px_rgba(16,24,40,0.05)] inline-flex items-center gap-1.5 pointer-events-none" type="button">
+<span class="material-symbols-outlined text-[16px] text-[#475467]">attach_file</span>
+              Choose file
+            </button>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mt-2.5 px-0.5">
+<span class="font-body-sm text-body-sm text-[#475467]">
+              Accepted: <span class="font-code-sm text-code-sm text-[#101828]">.csv</span>. Maximum size 20 MB. File must use the NSL-KDD column format.
+            </span>
+<a class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline flex items-center gap-0.5 shrink-0" href="#download-sample">
+<span>Download sample file</span>
+<span class="material-symbols-outlined text-[14px]">download</span>
+</a>
+</div>
+</div>
+<!-- RIGHT SETTINGS COLUMN (5 Cols) -->
+<div class="lg:col-span-5 bg-[#F9FAFB] border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col gap-3.5">
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-[#475467] mb-1" for="task-select">
+              Task
+            </label>
+<div class="relative">
+<select class="w-full h-[32px] bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] px-2.5 font-body-md text-body-md text-[#101828] appearance-none focus:outline-none focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#1D4ED8]" id="task-select">
+<option value="5-class">5-class (Normal, DoS, Probe, R2L, U2R)</option>
+<option value="binary">Binary (Normal, Attack)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-[#475467] absolute right-2 top-1.5 pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm uppercase tracking-wider text-[#475467] mb-1" for="model-select">
+              Model
+            </label>
+<div class="relative">
+<select class="w-full h-[32px] bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] px-2.5 font-body-md text-body-md text-[#101828] appearance-none focus:outline-none focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#1D4ED8]" id="model-select">
+<option value="ensemble">Ensemble (RF + XGBoost + LSTM)</option>
+<option value="rf">Random Forest (Baseline 100 Trees)</option>
+<option value="xgboost">XGBoost (Depth 6, lr=0.1)</option>
+<option value="lstm">LSTM (Bidirectional Sequence)</option>
+<option value="transformer">Transformer (Self-Attention Layer)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-[#475467] absolute right-2 top-1.5 pointer-events-none">arrow_drop_down</span>
+</div>
+</div>
+<div class="pt-0.5">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input checked="" class="w-[14px] h-[14px] rounded-[2px] border-[#D9DEE5] text-[#1D4ED8] focus:ring-0 focus:outline-none cursor-pointer" id="shap-toggle" type="checkbox"/>
+<span class="font-body-md text-body-md text-[#101828]">Include explanations for attacks (SHAP values)</span>
+</label>
+<p class="font-body-sm text-body-sm text-[#475467] pl-[22px] mt-0.5">Generates top feature attributions per flagged anomaly.</p>
+</div>
+</div>
+</div>
+<!-- ACTION STRIP -->
+<div class="mt-5 pt-4 border-t border-[#D9DEE5] flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#12B76A]"></span>
+<span class="font-body-sm text-body-sm text-[#475467]">Worker cluster idle · Ready for batch submission</span>
+</div>
+<button class="h-[36px] px-5 bg-[#1D4ED8] hover:bg-[#1E40AF] active:bg-[#172554] text-[#FFFFFF] rounded-[6px] font-body-md text-body-md font-medium transition-colors shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex items-center gap-1.5" id="analyse-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span data-analyse-label>Analyse File</span>
+</button>
+</div>
+</div>
+<!-- STATE 2: UPLOAD PROGRESS STATE CARD -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]" id="section-progress">
+<div class="flex items-center justify-between pb-3 border-b border-[#D9DEE5]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#1D4ED8] animate-spin">sync</span>
+<span class="font-title-md text-title-md text-[#101828] uppercase tracking-wide text-[12px]">Streaming Batch Ingestion</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#1D4ED8] bg-[#EFF8FF] border border-[#B2DDFF] px-2 py-0.5 rounded-[3px]">STAGE: PARSING TOKENS</span>
+</div>
+<div class="py-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-[4px] bg-[#F4F6F8] border border-[#D9DEE5] flex items-center justify-center text-[#475467]">
+<span class="material-symbols-outlined text-[20px]">description</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-code-table text-code-table text-[#101828] font-semibold">sample_traffic.csv</span>
+<span class="font-label-sm text-label-sm text-[#475467]">(NSL-KDD test set partition)</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#475467]">2.4 MB · 1,000 records buffered</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-code-table text-code-table text-[#101828] font-semibold" id="progress-percent">72%</span>
+<button class="font-body-sm text-body-sm text-[#B42318] hover:text-[#912018] hover:underline flex items-center gap-0.5" id="btn-cancel-upload" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+              Cancel
+            </button>
+</div>
+</div>
+<!-- PROGRESS BAR -->
+<div class="w-full bg-[#EAECF0] h-[6px] rounded-[3px] overflow-hidden">
+<div class="bg-[#1D4ED8] h-full transition-all duration-300 rounded-[3px]" id="progress-bar-fill" style="width: 72%;"></div>
+</div>
+<div class="flex items-center justify-between text-[#475467] font-code-sm text-code-sm">
+<span>Parsing 41 feature vectors · Imputing sparse flags</span>
+<span>ETA: ~1.2s remaining</span>
+</div>
+</div>
+</div>
+<!-- STATE 4: VALIDATION ERRORS BANNER & SAMPLES -->
+<div class="flex flex-col gap-3" id="section-errors">
+<!-- Error 1: Missing column -->
+<div class="bg-[#FEF3F2] border border-[#FECDCA] border-l-4 border-l-[#B42318] rounded-[6px] p-3.5 flex items-start justify-between shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-[#B42318] mt-0.5 shrink-0">error</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-[#B42318]">Schema Validation Error</span>
+<p class="font-body-md text-body-md text-[#101828] mt-0.5">
+              Row 41: missing column <span class="font-code-sm text-code-sm bg-[#FFFFFF] border border-[#FECDCA] text-[#B42318] px-1 py-0.5 rounded-[2px]">'src_bytes'</span>. Fix the file and upload again.
+            </p>
+</div>
+</div>
+<button class="text-[#B42318] hover:text-[#912018]" data-dismiss-error type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Error 2: Unsupported file format -->
+<div class="bg-[#FEF3F2] border border-[#FECDCA] border-l-4 border-l-[#B42318] rounded-[6px] p-3.5 flex items-start justify-between shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-[#B42318] mt-0.5 shrink-0">warning</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-[#B42318]">Invalid File Format</span>
+<p class="font-body-md text-body-md text-[#101828] mt-0.5">
+              Unsupported file type: only <span class="font-code-sm text-code-sm bg-[#FFFFFF] border border-[#FECDCA] text-[#101828] px-1 py-0.5 rounded-[2px]">.csv</span> formatted in NSL-KDD schema is accepted.
+            </p>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-[#B42318] font-medium shrink-0 self-center">ERR_CODE: FMT_04</span>
+</div>
+<!-- Error 3: File size exceeded -->
+<div class="bg-[#FEF3F2] border border-[#FECDCA] border-l-4 border-l-[#B42318] rounded-[6px] p-3.5 flex items-start justify-between shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-[#B42318] mt-0.5 shrink-0">folder_off</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-[#B42318]">Payload Size Limit Exceeded</span>
+<p class="font-body-md text-body-md text-[#101828] mt-0.5">
+              File is larger than 20 MB (<span class="font-code-sm text-code-sm text-[#B42318] font-semibold">24.1 MB</span> provided). Compress or split traffic capture into batches.
+            </p>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-[#B42318] font-medium shrink-0 self-center">ERR_CODE: MAX_PAYLOAD</span>
+</div>
+</div>
+<!-- STATE 3: RESULTS SECTION (COMPREHENSIVE) -->
+<div class="flex flex-col gap-space-lg" id="section-results">
+<!-- 1. SUMMARY STRIP OF 4 STAT CARDS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- CARD 1 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between text-[#475467]">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Rows Analysed</span>
+<span class="material-symbols-outlined text-[18px]">table_rows</span>
+</div>
+<div class="mt-2">
+<span class="font-code-table text-[26px] leading-tight font-semibold text-[#101828]">1,000</span>
+<p class="font-code-sm text-code-sm text-[#475467] mt-0.5">41 features parsed per row</p>
+</div>
+</div>
+<!-- CARD 2 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between text-[#475467]">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Attacks Found</span>
+<span class="material-symbols-outlined text-[18px] text-[#C2410C]">crisis_alert</span>
+</div>
+<div class="mt-2">
+<div class="flex items-baseline gap-2">
+<span class="font-code-table text-[26px] leading-tight font-semibold text-[#C2410C]">214</span>
+<span class="font-label-sm text-label-sm text-[#C2410C] font-semibold bg-[#FFF7ED] px-1.5 py-0.5 border border-[#FFEDD5] rounded-[3px]">21.4% Rate</span>
+</div>
+<p class="font-code-sm text-code-sm text-[#475467] mt-0.5">786 Normal baseline flows</p>
+</div>
+</div>
+<!-- CARD 3 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between text-[#475467]">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">High Priority</span>
+<span class="material-symbols-outlined text-[18px] text-[#B42318]">priority_high</span>
+</div>
+<div class="mt-2">
+<div class="flex items-baseline gap-2">
+<span class="font-code-table text-[26px] leading-tight font-semibold text-[#101828]">31</span>
+<span class="font-label-sm text-label-sm font-semibold text-[#B42318] bg-[#FEF3F2] border border-[#FECDCA] px-1.5 py-0.5 rounded-[3px]">Action Req.</span>
+</div>
+<p class="font-code-sm text-code-sm text-[#475467] mt-0.5">Exploit &amp; rootkit signatures</p>
+</div>
+</div>
+<!-- CARD 4 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between text-[#475467]">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Processing Time</span>
+<span class="material-symbols-outlined text-[18px]">timer</span>
+</div>
+<div class="mt-2">
+<div class="flex items-baseline gap-2">
+<span class="font-code-table text-[26px] leading-tight font-semibold text-[#101828]">3.8 s</span>
+<span class="font-code-sm text-code-sm text-[#475467] font-medium">Batch runtime</span>
+</div>
+<p class="font-code-sm text-code-sm text-[#475467] mt-0.5">Throughput: 263 flows/sec</p>
+</div>
+</div>
+</div>
+<!-- 2. TWO EQUAL-WIDTH DISTRIBUTION CARDS -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+<!-- CLASS DISTRIBUTION -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+<div class="flex items-center justify-between pb-3 border-b border-[#D9DEE5]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#475467]">bar_chart</span>
+<span class="font-title-md text-title-md text-[#101828]">Class Distribution</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#475467]">5 CLASSES (1,000 TOTAL)</span>
+</div>
+<div class="flex flex-col gap-2.5 pt-3.5">
+<!-- Normal -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-code-sm text-code-sm">
+<span class="text-[#101828] font-medium">Normal</span>
+<span class="text-[#475467]">786 (78.6%)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2 rounded-[2px] overflow-hidden">
+<div class="bg-[#94A3B8] h-full" style="width: 78.6%;"></div>
+</div>
+</div>
+<!-- DoS -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-code-sm text-code-sm">
+<span class="text-[#101828] font-medium">DoS (Denial of Service)</span>
+<span class="text-[#C2410C] font-semibold">148 (14.8%)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2 rounded-[2px] overflow-hidden">
+<div class="bg-[#C2410C] h-full" style="width: 14.8%;"></div>
+</div>
+</div>
+<!-- Probe -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-code-sm text-code-sm">
+<span class="text-[#101828] font-medium">Probe (Surveillance)</span>
+<span class="text-[#1D4ED8] font-semibold">52 (5.2%)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2 rounded-[2px] overflow-hidden">
+<div class="bg-[#1D4ED8] h-full" style="width: 5.2%;"></div>
+</div>
+</div>
+<!-- R2L -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-code-sm text-code-sm">
+<span class="text-[#101828] font-medium">R2L (Remote to Local)</span>
+<span class="text-[#0F766E] font-semibold">11 (1.1%)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2 rounded-[2px] overflow-hidden">
+<div class="bg-[#0F766E] h-full" style="width: 1.1%;"></div>
+</div>
+</div>
+<!-- U2R -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-code-sm text-code-sm">
+<span class="text-[#101828] font-medium">U2R (User to Root)</span>
+<span class="text-[#A16207] font-semibold">3 (0.3%)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2 rounded-[2px] overflow-hidden">
+<div class="bg-[#A16207] h-full" style="width: 0.3%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- PRIORITY DISTRIBUTION -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+<div class="flex items-center justify-between pb-3 border-b border-[#D9DEE5]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-[#475467]">stacked_bar_chart</span>
+<span class="font-title-md text-title-md text-[#101828]">Priority Distribution</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#475467]">FLAGGED INCIDENTS (214 TOTAL)</span>
+</div>
+<div class="flex flex-col gap-3.5 pt-4">
+<!-- High -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-code-sm text-code-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#B42318]"></span>
+<span class="text-[#101828] font-semibold">High Priority</span>
+</div>
+<span class="text-[#B42318] font-semibold">31 (14.5% of threats)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2.5 rounded-[2px] overflow-hidden">
+<div class="bg-[#B42318] h-full" style="width: 14.5%;"></div>
+</div>
+<span class="text-[11px] text-[#475467] font-body-sm">Requires immediate triage: active root attempts and destructive floods.</span>
+</div>
+<!-- Medium -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-code-sm text-code-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#B54708]"></span>
+<span class="text-[#101828] font-semibold">Medium Priority</span>
+</div>
+<span class="text-[#B54708] font-semibold">96 (44.9% of threats)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2.5 rounded-[2px] overflow-hidden">
+<div class="bg-[#B54708] h-full" style="width: 44.9%;"></div>
+</div>
+<span class="text-[11px] text-[#475467] font-body-sm">Port scans, reconnaissance probes, and repeated auth probes.</span>
+</div>
+<!-- Low -->
+<div class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-code-sm text-code-sm">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#027A48]"></span>
+<span class="text-[#101828] font-semibold">Low Priority</span>
+</div>
+<span class="text-[#027A48] font-semibold">87 (40.6% of threats)</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-2.5 rounded-[2px] overflow-hidden">
+<div class="bg-[#027A48] h-full" style="width: 40.6%;"></div>
+</div>
+<span class="text-[11px] text-[#475467] font-body-sm">Minor TCP anomalies, transient ICMP spikes, low-rate syn alerts.</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. RESULTS TABLE -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] shadow-[0_1px_2px_rgba(16,24,40,0.05)] overflow-hidden">
+<!-- Table Top Control Bar -->
+<div class="p-3.5 bg-[#FFFFFF] border-b border-[#D9DEE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-[#101828]">Classification Results</span>
+<span class="px-2 py-0.5 rounded-[3px] font-code-sm text-code-sm bg-[#F2F4F7] text-[#475467] border border-[#E4E7EC]">1,000 flows</span>
+</div>
+<div class="flex items-center gap-2 self-start sm:self-auto">
+<button class="h-[32px] px-3 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] text-[#101828] font-body-sm text-body-sm hover:bg-[#F4F6F8] shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-[#475467]">filter_list</span>
+<span>Filter: Attacks only</span>
+</button>
+<button class="h-[32px] px-3 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] text-[#101828] font-body-sm text-body-sm hover:bg-[#F4F6F8] shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-[#475467]">download</span>
+<span>Export results CSV</span>
+</button>
+</div>
+</div>
+<!-- Table Grid Container -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[760px]">
+<thead>
+<tr class="h-[32px] bg-[#F4F6F8] border-b border-[#D9DEE5]">
+<th class="px-3 font-label-sm text-label-sm uppercase text-[#475467] w-16">Row #</th>
+<th class="px-3 font-label-sm text-label-sm uppercase text-[#475467]">Predicted Class</th>
+<th class="px-3 font-label-sm text-label-sm uppercase text-[#475467] text-right">Confidence</th>
+<th class="px-3 font-label-sm text-label-sm uppercase text-[#475467] text-center w-28">Priority</th>
+<th class="px-3 font-label-sm text-label-sm uppercase text-[#475467]">Top Feature (SHAP Contribution)</th>
+<th class="px-3 font-label-sm text-label-sm uppercase text-[#475467] text-right w-20">Inspect</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#D9DEE5]">
+<!-- Row 1: DoS neptune -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">1</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#C2410C]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">DoS <span class="text-[#475467] font-normal">(neptune)</span></span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">99.2%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">serror_rate</span> <span class="text-[#B42318] font-medium">(+0.44)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 2: Normal -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">2</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#94A3B8]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">Normal</span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">99.8%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#F2F4F7] text-[#475467] border border-[#E4E7EC]">Normal</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">logged_in</span> <span class="text-[#027A48] font-medium">(-0.38)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 3: Probe portsweep -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">3</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#1D4ED8]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">Probe <span class="text-[#475467] font-normal">(portsweep)</span></span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">95.1%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">Medium</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">dst_host_srv_count</span> <span class="text-[#B54708] font-medium">(+0.32)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 4: DoS smurf -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">4</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#C2410C]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">DoS <span class="text-[#475467] font-normal">(smurf)</span></span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">98.7%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">count</span> <span class="text-[#B42318] font-medium">(+0.41)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 5: Normal -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">5</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#94A3B8]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">Normal</span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">98.9%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#F2F4F7] text-[#475467] border border-[#E4E7EC]">Normal</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">same_srv_rate</span> <span class="text-[#027A48] font-medium">(-0.29)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 6: R2L guess_passwd -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">6</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#0F766E]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">R2L <span class="text-[#475467] font-normal">(guess_passwd)</span></span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">91.4%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">num_failed_logins</span> <span class="text-[#B42318] font-medium">(+0.52)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 7: Probe ipsweep -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">7</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#1D4ED8]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">Probe <span class="text-[#475467] font-normal">(ipsweep)</span></span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">88.3%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">Medium</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">dst_host_diff_srv_rate</span> <span class="text-[#B54708] font-medium">(+0.28)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+<!-- Row 8: U2R buffer_overflow -->
+<tr class="h-[36px] hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table text-[#475467]">8</td>
+<td class="px-3">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-[2px] bg-[#A16207]"></span>
+<span class="font-body-md text-body-md font-medium text-[#101828]">U2R <span class="text-[#475467] font-normal">(buffer_overflow)</span></span>
+</div>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828] text-right">89.0%</td>
+<td class="px-3 text-center">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#475467]">
+<span class="text-[#101828]">root_shell</span> <span class="text-[#B42318] font-medium">(+0.61)</span>
+</td>
+<td class="px-3 text-right">
+<button class="font-body-sm text-body-sm text-[#1D4ED8] hover:underline font-medium" type="button" data-view-alert>View</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="p-3 bg-[#FFFFFF] border-t border-[#D9DEE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-code-sm text-code-sm text-[#475467]">
+            Showing <span class="font-semibold text-[#101828]">1</span> to <span class="font-semibold text-[#101828]">8</span> of <span class="font-semibold text-[#101828]">1,000</span> rows
+          </span>
+<div class="flex items-center gap-1">
+<button class="h-[28px] px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] text-[#475467] font-body-sm text-body-sm hover:bg-[#F4F6F8] disabled:opacity-50" disabled="" type="button">
+              Previous
+            </button>
+<button class="h-[28px] w-[28px] bg-[#1D4ED8] text-[#FFFFFF] rounded-[4px] font-code-sm text-code-sm font-medium" type="button">
+              1
+            </button>
+<button class="h-[28px] w-[28px] bg-[#FFFFFF] border border-[#D9DEE5] text-[#101828] hover:bg-[#F4F6F8] rounded-[4px] font-code-sm text-code-sm" type="button">
+              2
+            </button>
+<button class="h-[28px] w-[28px] bg-[#FFFFFF] border border-[#D9DEE5] text-[#101828] hover:bg-[#F4F6F8] rounded-[4px] font-code-sm text-code-sm" type="button">
+              3
+            </button>
+<span class="px-1 text-[#475467] font-code-sm text-code-sm">...</span>
+<button class="h-[28px] w-[36px] bg-[#FFFFFF] border border-[#D9DEE5] text-[#101828] hover:bg-[#F4F6F8] rounded-[4px] font-code-sm text-code-sm" type="button">
+              125
+            </button>
+<button class="h-[28px] px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] text-[#101828] font-body-sm text-body-sm hover:bg-[#F4F6F8]" type="button">
+              Next
+            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/charts.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/pages/analyse-file.js"></script>
+  </body>
+</html>

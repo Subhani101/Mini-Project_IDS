@@ -1,0 +1,21 @@
+/* Login page */
+.state-btn.active {
+  background-color: var(--color-navy-900);
+  color: #ffffff;
+  border-color: var(--color-navy-900);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+/* Models configuration chevron */
+#config-chevron {
+  transition: transform 0.2s ease;
+}
