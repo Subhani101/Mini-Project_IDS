@@ -110,8 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function downloadSampleCsv(e) {
     e.preventDefault();
-    if (!window.NidsMockData || !window.NidsMockData.sampleCsv) return;
-    const csv = window.NidsMockData.sampleCsv();
+    if (!window.NidsMock || !window.NidsMock.sampleCsv) return;
+    const csv = window.NidsMock.sampleCsv();
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

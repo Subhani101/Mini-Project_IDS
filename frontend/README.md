@@ -14,8 +14,8 @@ python -m http.server 8000
 Open `http://localhost:8000` in your browser.
 
 ### Prototype Sign-In Credentials
-- **Analyst:** `sjenkins` / `Nids@2026`
-- **Admin:** `admin` / `Admin@2026`
+- **Analyst:** `sarah.jenkins@campus.edu` / `nids2026`
+- **Admin:** `admin@campus.edu` / `admin2026`
 
 ## Folder Structure
 

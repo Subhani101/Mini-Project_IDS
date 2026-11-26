@@ -102,6 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setLoading(true);
     try {
       const result = await window.NidsData.login(username, password);
+      if (!result || !result.token) {
+        throw new Error('Invalid email or password.');
+      }
       if (window.NidsAuth) {
         window.NidsAuth.setSession(result.token, result.user.role, result.user.name);
       }
