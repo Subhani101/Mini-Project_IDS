@@ -11,3 +11,13 @@ dist/
 build/
 _removed/
 *_BACKUP_*/
+.agents
+.agent
+.gemini
+.gsd
+.adapters
+.documentation
+.GSD-STYLE.node_modules
+.model_capabilities.yaml
+.PROJECT_RULES.md 
+.VERSION
