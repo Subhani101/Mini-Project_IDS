@@ -2,7 +2,9 @@
 
 ## Folder Structure
 
-- `pages/` — 14 HTML pages (`login.html`, `overview.html`, `alerts.html`, `alert-detail.html`, `incident-response.html`, `analyse-file.html`, `models.html`, `sensor-fleet.html`, `reports.html`, `admin.html`, `settings.html`, `profile.html`, `not-found.html`, `access-denied.html`)
+- `pages/` — 20 HTML pages:
+  - Public portal: `landing.html`, `capabilities.html`, `architecture.html`, `compliance.html`, `ml-models.html`, `request-demo.html`
+  - Dashboard & auth: `login.html`, `overview.html`, `alerts.html`, `alert-detail.html`, `incident-response.html`, `analyse-file.html`, `models.html`, `sensor-fleet.html`, `reports.html`, `admin.html`, `settings.html`, `profile.html`, `not-found.html`, `access-denied.html`
 - `css/` — Shared stylesheets:
   - `variables.css` — Design tokens (colors, typography, spacing, radii)
   - `base.css` — Base reset and typography rules

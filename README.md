@@ -38,6 +38,7 @@ Then open:
 
 ## Page Flow
 
+- **Public Portal**: `landing.html`, `capabilities.html`, `architecture.html`, `compliance.html`, `ml-models.html`, `request-demo.html`
 - **Authentication**: `index.html` → `pages/login.html` → `pages/overview.html`
 - **Primary Operations**: `overview.html`, `alerts.html`, `alert-detail.html`, `incident-response.html`, `analyse-file.html`, `models.html`, `sensor-fleet.html`, `reports.html`
 - **Administration**: `admin.html`, `settings.html`, `profile.html`
