@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
+
   const sections = {
     upload: document.getElementById('section-upload'),
     progress: document.getElementById('section-progress'),
@@ -6,48 +8,88 @@ document.addEventListener('DOMContentLoaded', () => {
     errors: document.getElementById('section-errors'),
   };
 
-  const tabs = {
-    upload: document.getElementById('tab-upload'),
-    progress: document.getElementById('tab-progress'),
-    results: document.getElementById('tab-results'),
-    errors: document.getElementById('tab-errors'),
-  };
-
+  let selectedFile = null;
   let progressInterval = null;
 
-  function switchState(state) {
+  function showSection(active) {
     Object.keys(sections).forEach((key) => {
       if (sections[key]) {
-        sections[key].classList.toggle('hidden', key !== state);
+        sections[key].classList.toggle('hidden', key !== active);
       }
-    });
-
-    Object.keys(tabs).forEach((key) => {
-      if (!tabs[key]) return;
-      tabs[key].className =
-        key === state
-          ? 'px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-semibold transition-all bg-[#FFFFFF] text-[#101828] shadow-[0_1px_2px_rgba(16,24,40,0.05)] whitespace-nowrap'
-          : 'px-2.5 py-1 rounded-[4px] font-label-sm text-label-sm font-medium transition-all text-[#475467] hover:text-[#101828] whitespace-nowrap';
     });
   }
 
+  function showValidationError(title, detail) {
+    showSection('errors');
+    if (sections.errors) {
+      sections.errors.innerHTML =
+        '<div class="bg-[#FEF3F2] border border-[#FECDCA] border-l-4 border-l-[#B42318] rounded-[6px] p-4 flex items-start justify-between">' +
+        '<div><p class="text-[14px] font-semibold text-[#B42318]">' +
+        title +
+        '</p><p class="text-[14px] text-[#1F2937] mt-1">' +
+        detail +
+        '</p></div>' +
+        '<button type="button" id="btn-retry-upload" class="nids-btn-secondary">Try another file</button>' +
+        '</div>';
+      const retry = document.getElementById('btn-retry-upload');
+      if (retry) retry.addEventListener('click', () => showSection('upload'));
+    }
+  }
+
   function handleFileSelect(input) {
-    if (input.files && input.files[0]) {
-      const btn = document.getElementById('analyse-btn');
-      if (!btn) return;
+    if (!input.files || !input.files[0]) return;
+    selectedFile = input.files[0];
+    const btn = document.getElementById('analyse-btn');
+    if (btn) {
       btn.classList.remove('opacity-50');
-      const icon = btn.querySelector('.material-symbols-outlined');
       const label = btn.querySelector('[data-analyse-label]');
-      if (icon) icon.textContent = 'play_arrow';
       if (label) {
-        label.textContent = `Analyse "${input.files[0].name.substring(0, 16)}..."`;
+        label.textContent = 'Analyse "' + selectedFile.name.slice(0, 20) + '"';
       }
     }
   }
 
-  function startAnalysis() {
-    switchState('progress');
-    let width = 72;
+  function validateAndAnalyse() {
+    if (!selectedFile) {
+      showValidationError('No file selected', 'Please choose a .csv file in NSL-KDD format before running analysis.');
+      return;
+    }
+    if (!selectedFile.name.toLowerCase().endsWith('.csv')) {
+      showValidationError('Invalid file format', 'Only .csv files are accepted.');
+      return;
+    }
+    if (selectedFile.size > 20 * 1024 * 1024) {
+      showValidationError('File too large', 'Maximum allowed file size is 20 MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const text = String(ev.target.result || '');
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length === 0) {
+        showValidationError('Empty CSV file', 'The uploaded file contains no rows.');
+        return;
+      }
+      const cols = lines[0].split(',').length;
+      if (cols < 41) {
+        showValidationError(
+          'Invalid NSL-KDD schema',
+          'Expected at least 41 NSL-KDD feature columns, but found ' + cols + ' columns.'
+        );
+        return;
+      }
+      runProgressAndResults(lines.length);
+    };
+    reader.onerror = function () {
+      showValidationError('Read error', 'Could not read the selected file in browser.');
+    };
+    reader.readAsText(selectedFile);
+  }
+
+  function runProgressAndResults(rowCount) {
+    showSection('progress');
+    let width = 20;
     const bar = document.getElementById('progress-bar-fill');
     const label = document.getElementById('progress-percent');
 
@@ -55,45 +97,46 @@ document.addEventListener('DOMContentLoaded', () => {
     progressInterval = window.setInterval(() => {
       if (width >= 100) {
         window.clearInterval(progressInterval);
-        window.setTimeout(() => {
-          switchState('results');
-        }, 400);
+        window.NidsData.analyseFile({ fileName: selectedFile.name, rows: rowCount }).then(() => {
+          showSection('results');
+        });
       } else {
-        width += 4;
+        width = Math.min(100, width + 16);
         if (bar) bar.style.width = width + '%';
         if (label) label.textContent = width + '%';
       }
     }, 80);
   }
 
-  function cancelUpload() {
-    window.clearInterval(progressInterval);
-    switchState('upload');
+  function downloadSampleCsv(e) {
+    e.preventDefault();
+    if (!window.NidsMockData || !window.NidsMockData.sampleCsv) return;
+    const csv = window.NidsMockData.sampleCsv();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'nsl_kdd_sample.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
-
-  document.querySelectorAll('[data-analyse-state]').forEach((btn) => {
-    btn.addEventListener('click', () => switchState(btn.dataset.analyseState));
-  });
 
   const fileInput = document.getElementById('file-input');
   const analyseBtn = document.getElementById('analyse-btn');
   const cancelBtn = document.getElementById('btn-cancel-upload');
+  const sampleLink = document.querySelector('a[href="#download-sample"]');
 
-  if (fileInput) {
-    fileInput.addEventListener('change', () => handleFileSelect(fileInput));
-  }
-  if (analyseBtn) {
-    analyseBtn.addEventListener('click', startAnalysis);
-  }
+  if (fileInput) fileInput.addEventListener('change', () => handleFileSelect(fileInput));
+  if (analyseBtn) analyseBtn.addEventListener('click', validateAndAnalyse);
   if (cancelBtn) {
-    cancelBtn.addEventListener('click', cancelUpload);
-  }
-
-  document.querySelectorAll('[data-dismiss-error]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (btn.parentElement) btn.parentElement.remove();
+    cancelBtn.addEventListener('click', () => {
+      window.clearInterval(progressInterval);
+      showSection('upload');
     });
-  });
+  }
+  if (sampleLink) sampleLink.addEventListener('click', downloadSampleCsv);
 
   document.querySelectorAll('[data-view-alert]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -101,5 +144,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  switchState('upload');
+  showSection('upload');
 });

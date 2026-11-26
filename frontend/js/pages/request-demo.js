@@ -9,11 +9,11 @@ window.handleSubmit = function () {
 
   btn.disabled = true;
   btn.innerHTML =
-    '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Transmitting Evaluation Spec...</span>';
+    '${window.NidsUI ? window.NidsUI.icon("refresh", "18px") : ""}<span>Submitting Request...</span>';
 
   setTimeout(function () {
     btn.innerHTML =
-      '<span class="material-symbols-outlined text-[18px]">done</span><span>Ticket Dispatched #NIDS-2026-POC</span>';
+      '${window.NidsUI ? window.NidsUI.icon("done", "18px") : ""}<span>Walkthrough Request Recorded</span>';
     btn.classList.remove('bg-primary-container', 'hover:bg-primary');
     btn.classList.add('bg-emerald-700', 'text-white');
     success.classList.remove('hidden');

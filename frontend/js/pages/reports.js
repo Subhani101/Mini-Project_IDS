@@ -3,6 +3,7 @@
  * Handles custom report generation modal triggers and simulated compilation feedback.
  */
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
   const openGenBtn = document.getElementById('openGenerateModal');
   const closeGenBtn = document.getElementById('closeGenerateModal');
   const cancelGenBtn = document.getElementById('cancelGenerateBtn');
@@ -36,15 +37,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (confirmGenBtn) {
     confirmGenBtn.addEventListener('click', () => {
       confirmGenBtn.innerHTML =
-        '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span> Compiling Telemetry...';
+        '${window.NidsUI ? window.NidsUI.icon("refresh", "16px") : ""} Generating report...';
       confirmGenBtn.classList.add('opacity-80', 'pointer-events-none');
       setTimeout(() => {
         confirmGenBtn.innerHTML =
-          '<span class="material-symbols-outlined text-[16px]">check</span> Generated!';
+          '${window.NidsUI ? window.NidsUI.icon("check", "16px") : ""} Generated!';
         setTimeout(() => {
           closeModal();
           confirmGenBtn.innerHTML =
-            '<span class="material-symbols-outlined text-[16px]">bolt</span><span>Execute &amp; Compile Report</span>';
+            '${window.NidsUI ? window.NidsUI.icon("bolt", "16px") : ""}<span>Generate Report</span>';
           confirmGenBtn.classList.remove('opacity-80', 'pointer-events-none');
         }, 800);
       }, 1200);

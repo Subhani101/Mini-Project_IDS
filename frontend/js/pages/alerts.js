@@ -1,36 +1,38 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const views = ['default', 'skeleton', 'empty', 'error'];
-  const stateButtons = document.querySelectorAll('#state-toggles [data-alert-state]');
+  if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
 
-  function switchState(state) {
+  const views = ['default', 'skeleton', 'empty', 'error'];
+
+  function showView(state) {
     views.forEach((v) => {
       const el = document.getElementById('view-' + v);
-      if (el) {
-        el.classList.toggle('hidden', v !== state);
-      }
-    });
-
-    stateButtons.forEach((btn) => {
-      const active = btn.dataset.alertState === state;
-      btn.className = active
-        ? 'px-2.5 py-1 rounded-[4px] text-[11px] font-semibold bg-[#17335A] text-white'
-        : 'px-2.5 py-1 rounded-[4px] text-[11px] font-medium bg-[#F2F4F7] text-[#475467] hover:bg-[#E4E7EC]';
+      if (el) el.classList.toggle('hidden', v !== state);
     });
   }
 
-  document.querySelectorAll('[data-alert-state]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      switchState(btn.dataset.alertState);
-    });
-  });
-
-  // Filter table rows client-side when typing IP or changing dropdowns
   const searchInput = document.getElementById('alerts-search-input');
   const typeSelect = document.getElementById('alerts-filter-type');
   const prioritySelect = document.getElementById('alerts-filter-priority');
   const statusSelect = document.getElementById('alerts-filter-status');
   const clearFiltersBtn = document.getElementById('alerts-clear-filters');
+  const retryBtn = document.getElementById('btn-retry-alerts');
   const tbodyRows = document.querySelectorAll('#view-default tbody tr');
+
+  function loadAlerts() {
+    showView('skeleton');
+    window.NidsData.getAlerts()
+      .then((alerts) => {
+        if (!alerts || alerts.length === 0) {
+          showView('empty');
+        } else {
+          showView('default');
+          applyAlertFilters();
+        }
+      })
+      .catch(() => {
+        showView('error');
+      });
+  }
 
   function applyAlertFilters() {
     if (!tbodyRows.length) return;
@@ -51,11 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (show) visible += 1;
     });
 
-    if (visible === 0) {
-      switchState('empty');
-    } else {
-      switchState('default');
-    }
+    showView(visible === 0 ? 'empty' : 'default');
   }
 
   function resetAllFilters() {
@@ -66,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tbodyRows.forEach((row) => {
       row.style.display = '';
     });
-    switchState('default');
+    showView('default');
   }
 
   if (searchInput) searchInput.addEventListener('input', applyAlertFilters);
@@ -74,15 +72,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (prioritySelect) prioritySelect.addEventListener('change', applyAlertFilters);
   if (statusSelect) statusSelect.addEventListener('change', applyAlertFilters);
   if (clearFiltersBtn) clearFiltersBtn.addEventListener('click', resetAllFilters);
+  if (retryBtn) retryBtn.addEventListener('click', loadAlerts);
 
   document.querySelectorAll('[data-reset-alert-filters]').forEach((btn) => {
     btn.addEventListener('click', resetAllFilters);
   });
 
-  // Navigate to Alert Detail on row click
   tbodyRows.forEach((row) => {
     row.addEventListener('click', () => {
       window.location.href = 'alert-detail.html';
     });
   });
+
+  loadAlerts();
 });

@@ -1,39 +1,38 @@
 # NIDS Frontend
 
-## Folder Structure
+Frontend web application for **Network Intrusion Detection and Traffic Analysis (NIDS)**, a final-year student project evaluating ML/DL models on the **NSL-KDD** dataset.
 
-- `index.html` — Public landing page (Enterprise Network Intrusion Detection)
-- `pages/` — 19 HTML pages:
-  - Public portal: `capabilities.html`, `architecture.html`, `compliance.html`, `ml-models.html`, `request-demo.html`
-  - Dashboard & auth: `login.html`, `overview.html`, `alerts.html`, `alert-detail.html`, `incident-response.html`, `analyse-file.html`, `models.html`, `sensor-fleet.html`, `reports.html`, `admin.html`, `settings.html`, `profile.html`, `not-found.html`, `access-denied.html`
-- `css/` — Shared stylesheets:
-  - `variables.css` — Design tokens (colors, typography, spacing, radii)
-  - `base.css` — Base reset and typography rules
-  - `layout.css` — Sidebar, topbar, main shell grid
-  - `components.css` — Reusable UI components (cards, buttons, badges, tables)
-  - `pages.css` — Page-specific overrides
-  - `responsive.css` — Mobile drawer and responsive breakpoints
-- `js/` — Shared modules (`api.js`, `auth.js`, `components.js`, `charts.js`, `main.js`, `tailwind-config.js`) and `js/pages/` for page-specific logic
-- `assets/icons/` — Local SVG logo (`nids-logo.svg`)
+## Running Locally (Offline)
 
-## Naming Conventions
-
-- HTML pages: `lowercase-with-hyphens.html`
-- CSS files: `lowercase-with-hyphens.css`
-- Page JS files: `pages/<page-slug>.js` matching the HTML page name
-
-## Running Locally
+No build step or backend server is required to preview the frontend:
 
 ```bash
 cd frontend
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000/pages/login.html`.
+Open `http://localhost:8000` in your browser.
 
-## Adding a New Page
+### Prototype Sign-In Credentials
+- **Analyst:** `sjenkins` / `Nids@2026`
+- **Admin:** `admin` / `Admin@2026`
 
-1. Copy the shared `<head>`, `<aside id="nids-sidebar">`, and `<header class="nids-topbar">` shell from `pages/overview.html`.
-2. Set `data-page="<page-slug>"` on `<body>` so `js/main.js` highlights the active sidebar item.
-3. Add a matching `<a class="nids-nav-item" data-nav-page="<page-slug>" href="<page-slug>.html">` entry to the sidebar across all post-login pages.
-4. Put any page-specific JavaScript in `js/pages/<page-slug>.js` and register any API endpoints in `js/api.js`.
+## Folder Structure
+
+- `index.html` - Public landing page
+- `pages/` - 19 application & portal pages (`login.html`, `overview.html`, `alerts.html`, `alert-detail.html`, `analyse-file.html`, `models.html`, `admin.html`, `settings.html`, `incident-response.html`, `sensor-fleet.html`, `reports.html`, `profile.html`, `access-denied.html`, `not-found.html`, `capabilities.html`, `architecture.html`, `compliance.html`, `ml-models.html`, `request-demo.html`)
+- `css/` - Modular stylesheets (`variables.css`, `base.css`, `layout.css`, `components.css`, `pages.css`, `responsive.css`)
+- `js/config.js` - `USE_MOCK` flag and `API_BASE_URL`
+- `js/mock-data.js` - Sample NSL-KDD data, credentials, and CSV generator
+- `js/data-service.js` - Unified data layer (`NidsData`) switching between mock data and `fetch()`
+- `js/api.js` - Endpoint URL definitions (see `API_CONTRACT.md`)
+- `js/auth.js` - Session storage auth and role guards (`NidsAuth`)
+- `js/components.js` - Inline SVG icon sprite (`NidsUI.icon`), toast, date/number formatting
+- `js/pages/` - Page-specific scripts
+
+## Connecting the Backend Later
+
+1. Build the Python Flask API matching `frontend/API_CONTRACT.md`.
+2. In `frontend/js/config.js`, set `USE_MOCK: false` and configure `API_BASE_URL` (default `/api/v1`).
+
+Note: The `scripts/` folder at the repository root is separate and untouched.

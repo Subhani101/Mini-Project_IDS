@@ -1,12 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.NidsAuth && !window.NidsAuth.requireAdmin()) return;
+
   let currentTargetUser = 'analyst3';
 
   const usersTabBtn = document.getElementById('nav-tab-users');
   const auditTabBtn = document.getElementById('nav-tab-audit');
   const usersContent = document.getElementById('tab-users-content');
   const auditContent = document.getElementById('tab-audit-content');
-  const stateBtnUsers = document.getElementById('btn-state-users');
-  const stateBtnAudit = document.getElementById('btn-state-audit');
 
   function showToast(message) {
     if (window.NidsUI) {
@@ -16,41 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function switchMainTab(tab) {
     if (!usersContent || !auditContent || !usersTabBtn || !auditTabBtn) return;
-    if (tab === 'users') {
-      usersContent.classList.remove('hidden');
-      auditContent.classList.add('hidden');
+    const isUsers = tab === 'users';
+    usersContent.classList.toggle('hidden', !isUsers);
+    auditContent.classList.toggle('hidden', isUsers);
 
-      usersTabBtn.className =
-        'pb-3 border-b-2 border-[#1D4ED8] font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2';
-      auditTabBtn.className =
-        'pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2';
-
-      if (stateBtnUsers) {
-        stateBtnUsers.className =
-          'px-2.5 py-1 text-label-sm font-label-sm bg-[#1D4ED8] text-white rounded-[3px] transition-colors';
-      }
-      if (stateBtnAudit) {
-        stateBtnAudit.className =
-          'px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-[#E4E7EC] rounded-[3px] transition-colors';
-      }
-    } else {
-      usersContent.classList.add('hidden');
-      auditContent.classList.remove('hidden');
-
-      auditTabBtn.className =
-        'pb-3 border-b-2 border-[#1D4ED8] font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2';
-      usersTabBtn.className =
-        'pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2';
-
-      if (stateBtnAudit) {
-        stateBtnAudit.className =
-          'px-2.5 py-1 text-label-sm font-label-sm bg-[#1D4ED8] text-white rounded-[3px] transition-colors';
-      }
-      if (stateBtnUsers) {
-        stateBtnUsers.className =
-          'px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-[#E4E7EC] rounded-[3px] transition-colors';
-      }
-    }
+    usersTabBtn.className = isUsers
+      ? 'pb-3 border-b-2 border-[#1D4ED8] font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2'
+      : 'pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2';
+    auditTabBtn.className = !isUsers
+      ? 'pb-3 border-b-2 border-[#1D4ED8] font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2'
+      : 'pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2';
   }
 
   function openDrawer() {
@@ -105,19 +80,6 @@ document.addEventListener('DOMContentLoaded', () => {
     filterUserTable();
   }
 
-  function toggleEmptyState() {
-    switchMainTab('users');
-    const search = document.getElementById('user-search-input');
-    if (!search) return;
-    if (search.value === 'xyz_nomatch') {
-      resetUserFilter();
-    } else {
-      search.value = 'xyz_nomatch';
-      filterUserTable();
-    }
-  }
-
-  // Main tabs & state switcher
   document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchMainTab(btn.dataset.adminTab));
   });
@@ -130,15 +92,13 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', closeDrawer);
   });
 
-  const btnStateModal = document.getElementById('btn-state-modal');
-  if (btnStateModal) {
-    btnStateModal.addEventListener('click', () => promptDisableUser('analyst3'));
-  }
-
-  const btnStateEmpty = document.getElementById('btn-state-empty');
-  if (btnStateEmpty) {
-    btnStateEmpty.addEventListener('click', toggleEmptyState);
-  }
+  // Close drawer or modal on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDrawer();
+      closeDisableModal();
+    }
+  });
 
   const userSearchInput = document.getElementById('user-search-input');
   if (userSearchInput) {
@@ -150,24 +110,22 @@ document.addEventListener('DOMContentLoaded', () => {
     btnResetUserFilter.addEventListener('click', resetUserFilter);
   }
 
-  // Row user actions
   document.querySelectorAll('[data-user-action]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.userAction;
       const username = btn.dataset.username || '';
       if (action === 'edit') {
-        showToast('Opening credential inspector for ' + username);
+        showToast('Editing user ' + username);
       } else if (action === 'reset') {
-        showToast('Temporary password token generated for ' + username);
+        showToast('Password reset requested for ' + username);
       } else if (action === 'disable') {
         promptDisableUser(username);
       } else if (action === 'enable') {
-        showToast('Principal ' + username + ' re-enabled successfully.');
+        showToast('User ' + username + ' re-enabled.');
       }
     });
   });
 
-  // Disable modal controls
   document.querySelectorAll('[data-close-disable-modal]').forEach((el) => {
     el.addEventListener('click', closeDisableModal);
   });
@@ -176,20 +134,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnConfirmDisable) {
     btnConfirmDisable.addEventListener('click', () => {
       closeDisableModal();
-      showToast(
-        'Principal ' + currentTargetUser + ' disabled. Revocation event appended to audit log.'
-      );
+      showToast('User ' + currentTargetUser + ' disabled.');
     });
   }
 
-  // Add user drawer form
   const addUserForm = document.getElementById('add-user-form');
   if (addUserForm) {
     addUserForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const username = document.getElementById('form-username')?.value || 'user';
       closeDrawer();
-      showToast('Account ' + username + ' created. Activation challenge staged.');
+      showToast('Account ' + username + ' created (prototype).');
     });
   }
 
@@ -197,25 +152,17 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnTogglePwd) {
     btnTogglePwd.addEventListener('click', () => {
       const pwdInput = document.getElementById('form-password');
-      const pwdIcon = document.getElementById('pwd-icon');
-      if (!pwdInput || !pwdIcon) return;
-      if (pwdInput.type === 'password') {
-        pwdInput.type = 'text';
-        pwdIcon.textContent = 'visibility_off';
-      } else {
-        pwdInput.type = 'password';
-        pwdIcon.textContent = 'visibility';
-      }
+      if (!pwdInput) return;
+      pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
     });
   }
 
-  // Audit filters & exports
   const auditFilterAction = document.getElementById('audit-filter-action');
   const auditFilterUser = document.getElementById('audit-filter-user');
   function applyAuditFilters() {
     const action = auditFilterAction ? auditFilterAction.value : 'ALL';
     const user = auditFilterUser ? auditFilterUser.value : 'ALL';
-    showToast('Applied ledger filter: ' + action + ' / ' + user);
+    showToast('Filtered audit log: ' + action + ' / ' + user);
   }
   if (auditFilterAction) auditFilterAction.addEventListener('change', applyAuditFilters);
   if (auditFilterUser) auditFilterUser.addEventListener('change', applyAuditFilters);
@@ -223,14 +170,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnExportAudit = document.getElementById('btn-export-audit');
   if (btnExportAudit) {
     btnExportAudit.addEventListener('click', () => {
-      showToast('Audit log CSV exported (SHA256 signature verified).');
+      showToast('Audit log CSV exported.');
     });
   }
 
   const btnExportUsers = document.getElementById('btn-export-users');
   if (btnExportUsers) {
     btnExportUsers.addEventListener('click', () => {
-      showToast('User directory roster exported as crypt-signed CSV.');
+      showToast('User list CSV exported.');
     });
   }
+
+  // Load users & audit log from data-service
+  window.NidsData.getUsers();
+  window.NidsData.getAudit();
 });

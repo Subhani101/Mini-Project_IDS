@@ -184,7 +184,7 @@
       if (row) {
         row.remove();
         filterTable();
-        showToast(`Rule ${ruleId} revoked and purged from eBPF maps.`, 'primary');
+        showToast(`Rule ${ruleId} removed from active list (simulated).`, 'primary');
       }
     }
   };
@@ -228,9 +228,7 @@
     }`;
 
     toast.innerHTML = `
-      <span class="material-symbols-outlined text-[16px] ${type === 'error' ? 'text-error' : 'text-primary'}">
-        ${type === 'error' ? 'error' : 'check_circle'}
-      </span>
+      ${window.NidsUI ? window.NidsUI.icon(type === "error" ? "error" : "check_circle", "16px") : ""}
       <span>${message}</span>
     `;
 

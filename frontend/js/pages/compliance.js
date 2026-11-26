@@ -11,7 +11,7 @@
     verifyButton.addEventListener('click', function () {
       var originalText = verifyButton.innerHTML;
       verifyButton.innerHTML =
-        '<span class="material-symbols-outlined text-[16px] animate-spin">refresh</span> Verifying Root Chain...';
+        '${window.NidsUI ? window.NidsUI.icon("refresh", "16px") : ""} Checking dataset status...';
       verifyButton.disabled = true;
 
       setTimeout(function () {
@@ -20,12 +20,12 @@
         verificationBox.innerHTML =
           '<div class="flex items-center justify-between text-primary font-semibold">' +
           '<span>STATUS: CERTIFIED AUTHENTIC</span>' +
-          '<span class="material-symbols-outlined text-[16px]">verified</span>' +
+          '${window.NidsUI ? window.NidsUI.icon("verified", "16px") : ""}' +
           '</div>' +
           '<div class="text-on-surface-variant">Verified Hash: ' +
           (hashInput.value.trim() || '0x8F9B-CAMPUS-NODE-EAST-42') +
           '</div>' +
-          '<div class="text-on-surface-variant">Kernel Module: xdp_scrub_v4.2.o (Checksum OK)</div>' +
+          '<div class="text-on-surface-variant">Dataset: NSL-KDD Test+ (Offline Prototype)</div>' +
           '<div class="text-on-surface-variant">Timestamp: ' +
           new Date().toISOString() +
           '</div>';
