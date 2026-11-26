@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<title>NIDS - Network Intrusion Detection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-surface-variant": "#3f484e", "error-container": "#ffdad6", outline: "#6f787e", "on-primary-container": "#005b78", "on-background": "#111b2f", "primary-fixed-dim": "#7bd1fa", "on-tertiary-container": "#66438b", "on-secondary": "#ffffff", "on-primary-fixed": "#001e2b", "on-surface": "#111b2f", "on-error-container": "#93000a", error: "#ba1a1a", "on-tertiary-fixed": "#2b024f", secondary: "#376479", "primary-fixed": "#c0e8ff", "on-primary": "#ffffff", tertiary: "#724e97", "tertiary-fixed": "#f0dbff", "surface-container-low": "#f1f3ff", "on-secondary-container": "#3c687e", "on-primary-fixed-variant": "#004d66", "on-error": "#ffffff", background: "#f9f9ff", surface: "#f9f9ff", "inverse-on-surface": "#edf0ff", "surface-container-high": "#e0e8ff", "inverse-primary": "#7bd1fa", "surface-tint": "#006686", "secondary-fixed-dim": "#a0cde5", "secondary-fixed": "#c0e8ff", "secondary-container": "#bae6ff", "surface-container": "#e9edff", "surface-bright": "#f9f9ff", "on-secondary-fixed": "#001e2b", "surface-container-highest": "#d8e2fd", "inverse-surface": "#263045", "surface-dim": "#d0daf5", "surface-variant": "#d8e2fd", "on-tertiary": "#ffffff", "primary-container": "#7dd3fc", "tertiary-container": "#ddbaff", "on-tertiary-fixed-variant": "#59367d", "outline-variant": "#bec8ce", primary: "#006686", "tertiary-fixed-dim": "#dcb8ff", "on-secondary-fixed-variant": "#1c4c60", "surface-container-lowest": "#ffffff"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"space-sm": "0.5rem", margin: "1.5rem", "space-md": "1rem", gutter: "1rem", "space-2xl": "2rem", "space-xs": "0.25rem", "margin-mobile": "1rem", "space-xxs": "0.125rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter-compact": "0.5rem"}, fontFamily: {"headline-lg": ["Inter"], "label-sm": ["Inter"], "body-sm": ["Inter"], "title-md": ["Inter"], "body-md": ["Inter"], "label-md": ["Inter"], "code-md": ["JetBrains Mono"], "headline-md": ["Inter"], "code-sm": ["JetBrains Mono"], "code-table": ["JetBrains Mono"], "headline-sm": ["Inter"]}, fontSize: {"headline-lg": ["32px", {lineHeight: "40px", fontWeight: "600"}], "label-sm": ["12px", {lineHeight: "16px", fontWeight: "500"}], "body-sm": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "title-md": ["13px", {lineHeight: "18px", letterSpacing: "0em", fontWeight: "600"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "label-md": ["12px", {lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500"}], "code-md": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "headline-md": ["18px", {lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600"}], "code-sm": ["11px", {lineHeight: "14px", letterSpacing: "0em", fontWeight: "400"}], "code-table": ["12px", {lineHeight: "16px", letterSpacing: "-0.01em", fontWeight: "500"}], "headline-sm": ["14px", {lineHeight: "20px", letterSpacing: "-0.005em", fontWeight: "600"}]}}}}
+</script>
+</head>
+<body class="bg-[#F4F6F8] font-body-md text-on-surface antialiased">
+<!-- Persistent Left Navigation Sidebar (240px wide, deep navy #0F2540) -->
+<aside class="fixed left-0 top-0 h-screen w-60 bg-[#0F2540] text-[#C9D3E0] z-50 flex flex-col justify-between select-none border-r border-[#17335A]">
+<div class="flex flex-col">
+<!-- Sidebar Brand -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-[#1E3A5F]">
+<img alt="NIDS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAQpQjex-7F-qYJbgwY41o6zLOKOiPU4JHrFvKLIufJtG0fRTmIjRwnK3J4CK-3RfGseI6J5-c2HUuGD8dCL84NxEMJrvYQHHnVpM_3agwhN7BkSt7AS8izceRoTASaOlZ_tsOm_SMtu3VLvVoHgrsxca1QMmKhFa4jMu9GdGj5ciRhObfv-FZ6-NYRbSdanKzrer8keSqG3dMx0FC7X6Uj9HEI-FLgP7EsBsciSWHi4Q"/>
+<div class="flex flex-col leading-tight">
+<span class="font-headline-sm text-white tracking-wide">NIDS</span>
+<span class="font-label-sm text-[#98A2B3] tracking-normal font-normal">Intrusion Detection</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<div class="px-2 py-3">
+<nav class="flex flex-col gap-1" data-active-classes="bg-[#1D4ED8] text-white font-medium">
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---overview" href="#">
+          Overview
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---alerts" href="#">
+          Alerts
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---analyse-file" href="#">
+          Analyse File
+        </a>
+<a aria-current="page" class="flex items-center justify-between px-3 py-2 rounded-lg transition-colors bg-[#1D4ED8] text-white font-medium" data-path="nids---models" href="#">
+          Models
+        </a>
+<div class="my-2 border-t border-[#1E3A5F]"></div>
+<div class="px-3 pb-1 pt-1">
+<span class="font-label-sm uppercase tracking-wider text-[#64748B]">ADMINISTRATION</span>
+</div>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---users-&amp;-audit" href="#">
+          Users &amp; Audit
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---settings" href="#">
+          Settings
+        </a>
+</nav>
+</div>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3 border-t border-[#1E3A5F] bg-[#0A1A2E]">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<img alt="Sarah Jenkins" class="w-8 h-8 rounded-full object-cover ring-1 ring-[#2C4A73]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvUjME8XSP1mtL7ciWEpOmF2xegeamb2E5cz-ykUyQHEY-zvIOPclBs3vtsVgPORZpJb0hQhb2N5bVB39BeEjTApEa6Ume62jgVWnCPGa_MPITeTuZRmtDoNYUTNIgZ5sZcOxk_s6EY3hVMiu0lBUUS1VxOTn0RBOjxEf-FdwvQjDGPvxR0dz9N7XudiHBXDUaeB-CCLZeE_Aop984WECWe-hGU5Hs2tlrNQc8jpLF"/>
+<div class="flex flex-col">
+<span class="font-title-md text-white leading-none">Sarah Jenkins</span>
+<div class="mt-1">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-[#C9D3E0] bg-[#1E3A5F] border border-[#2C4A73] leading-none">Analyst</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-code-sm text-[#64748B]">App Engine</span>
+<span class="font-code-sm text-[#64748B]">v1.0</span>
+</div>
+</div>
+</aside>
+<!-- Canvas Offset Container -->
+<div class="pl-60 min-h-screen bg-[#F4F6F8] flex flex-col">
+<!-- Header (48px flush height) -->
+<header class="fixed top-0 left-60 right-0 h-12 bg-white border-b border-[#D9DEE5] px-6 z-40 flex items-center justify-between shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 font-code-sm text-[#475467] bg-[#F2F4F7] border border-[#E4E7EC] px-2.5 py-1 rounded-[4px]">
+<span class="material-symbols-outlined text-[15px] text-[#475467]">router</span>
+<span class="font-medium text-[#101828]">Campus Border Gateway</span>
+<span class="text-[#98A2B3]">(eth0)</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48]">
+<span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+<span class="font-label-sm font-semibold">Monitoring: Active</span>
+</div>
+<div class="relative">
+<button aria-label="Notifications" class="w-8 h-8 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+<span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white font-label-sm font-semibold leading-none">3</span>
+</div>
+<div class="h-5 w-px bg-[#D9DEE5]"></div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col text-right">
+<span class="font-title-md text-[#101828] leading-none">Sarah Jenkins</span>
+<span class="font-label-sm text-[#64748B] leading-none mt-1 font-normal">Analyst</span>
+</div>
+<button class="font-label-md text-[#475467] hover:text-[#101828] px-2 py-1 rounded-[4px] hover:bg-[#F2F4F7] transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Logout</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Viewport Area with strict header height matching pt-12 -->
+<main class="w-full pt-12 flex-1 bg-[#F4F6F8]"><div class="flex flex-col w-full">
+<div class="w-full max-w-[1200px] mx-auto p-6 flex flex-col gap-4">
+<!-- Top State Switcher / Interactive Debug Utility -->
+<div class="flex items-center justify-between bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] px-3 py-1.5 text-body-sm">
+<div class="flex items-center gap-2">
+<span class="font-label-sm uppercase text-secondary font-semibold">Environment View:</span>
+<span class="font-body-sm text-on-surface-variant">Switch between populated benchmark telemetry and uninitialized state</span>
+</div>
+<div class="inline-flex items-center gap-1 bg-[#F4F6F8] p-0.5 rounded-[4px] border border-[#D9DEE5]">
+<button class="px-2.5 py-1 text-label-sm rounded-[3px] bg-white text-[#101828] font-semibold border border-[#D9DEE5] transition-colors" id="btn-state-default" onclick="toggleState('default')" type="button">Populated View</button>
+<button class="px-2.5 py-1 text-label-sm rounded-[3px] text-secondary hover:text-on-surface transition-colors" id="btn-state-empty" onclick="toggleState('empty')" type="button">Empty State</button>
+</div>
+</div>
+<!-- Page Header Area -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-2 border-b border-[#D9DEE5]">
+<div>
+<div class="flex items-center gap-2">
+<h1 class="font-headline-lg text-[#101828] font-semibold tracking-tight">Models</h1>
+<span class="font-label-sm px-1.5 py-0.5 bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] rounded-[3px]">5 Models Active</span>
+</div>
+<p class="font-body-sm text-secondary mt-0.5">Evaluated on the NSL-KDD test set</p>
+</div>
+<div class="flex items-center gap-3">
+<!-- Segmented Classification Scope Picker -->
+<div class="inline-flex h-9 rounded-[6px] border border-[#D9DEE5] bg-white p-0.5" role="group">
+<button class="h-full px-3.5 rounded-[4px] font-label-md bg-[#F4F6F8] text-[#101828] font-semibold transition-colors" id="scope-5class" onclick="switchScope('5-class')" type="button">
+            5-class
+          </button>
+<button class="h-full px-3.5 rounded-[4px] font-label-md text-secondary hover:text-[#101828] transition-colors" id="scope-binary" onclick="switchScope('binary')" type="button">
+            Binary
+          </button>
+</div>
+<button class="h-9 px-3 rounded-[4px] border border-[#D9DEE5] bg-white text-[#101828] font-label-md hover:bg-[#F4F6F8] transition-colors inline-flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">file_download</span>
+          Export Report
+        </button>
+</div>
+</div>
+<!-- EMPTY STATE CONTAINER (Hidden by default) -->
+<div class="hidden flex-col items-center justify-center p-12 bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] text-center my-6" id="empty-state-view">
+<div class="w-12 h-12 rounded-[4px] bg-[#F2F4F7] border border-[#D9DEE5] flex items-center justify-center text-secondary mb-4">
+<span class="material-symbols-outlined text-[24px]">model_training</span>
+</div>
+<h2 class="font-headline-md text-[#101828] mb-1">No trained models found</h2>
+<p class="font-body-md text-secondary max-w-md mb-6">Run training pipeline or upload model checkpoints to compute inference metrics against the NSL-KDD benchmark baseline.</p>
+<div class="flex items-center gap-3">
+<button class="h-8 px-4 rounded-[4px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-label-md transition-colors" onclick="toggleState('default')" type="button">
+          Run Training Pipeline
+        </button>
+<button class="h-8 px-3.5 rounded-[4px] border border-[#D9DEE5] bg-white text-[#101828] hover:bg-[#F4F6F8] font-label-md transition-colors" type="button">
+          Load Sample Data
+        </button>
+</div>
+</div>
+<!-- MAIN DATA DISPLAY SECTION -->
+<div class="flex flex-col gap-4" id="populated-view">
+<!-- CARD 1: Model Comparison Table -->
+<section class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="font-headline-md text-[#101828]">Model comparison</h2>
+<p class="font-body-sm text-secondary">Macro-averaged cross-entropy benchmark performance metrics on 22,544 test instances</p>
+</div>
+<span class="font-code-sm text-secondary bg-[#F2F4F7] px-2 py-1 rounded-[3px] border border-[#E4E7EC]">Test set split: NSL-KDD Test+</span>
+</div>
+<div class="overflow-x-auto border border-[#D9DEE5] rounded-[4px]">
+<table class="w-full border-collapse text-left font-body-sm">
+<thead>
+<tr class="h-10 bg-[#F9FAFB] border-b border-[#D9DEE5] font-label-sm text-[#475467] uppercase tracking-wider">
+<th class="px-4 py-2 font-semibold">Model</th>
+<th class="px-4 py-2 font-semibold text-right">Accuracy</th>
+<th class="px-4 py-2 font-semibold text-right">Precision (macro)</th>
+<th class="px-4 py-2 font-semibold text-right">Recall (macro)</th>
+<th class="px-4 py-2 font-semibold text-right">F1 (macro)</th>
+<th class="px-4 py-2 font-semibold text-right">False-positive rate</th>
+<th class="px-4 py-2 font-semibold text-right">Training time</th>
+<th class="px-4 py-2 font-semibold text-right">Prediction time</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#D9DEE5] text-[#101828]">
+<!-- 1. Random Forest -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-4 py-2">
+<div class="flex items-center gap-2">
+<span class="font-title-md">Random Forest</span>
+<span class="font-code-sm text-secondary text-[10px]">n=100</span>
+</div>
+</td>
+<td class="px-4 py-2 text-right font-code-table">98.84%</td>
+<td class="px-4 py-2 text-right font-code-table">98.40%</td>
+<td class="px-4 py-2 text-right font-code-table">97.92%</td>
+<td class="px-4 py-2 text-right font-code-table">0.9816</td>
+<td class="px-4 py-2 text-right font-code-table">0.42%</td>
+<td class="px-4 py-2 text-right font-code-table">42.1s</td>
+<td class="px-4 py-2 text-right font-code-table">0.84ms</td>
+</tr>
+<!-- 2. XGBoost -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-4 py-2">
+<div class="flex items-center gap-2">
+<span class="font-title-md">XGBoost</span>
+<span class="font-code-sm text-secondary text-[10px]">v1.7.3</span>
+</div>
+</td>
+<td class="px-4 py-2 text-right font-code-table">99.12%</td>
+<td class="px-4 py-2 text-right font-code-table">98.90%</td>
+<td class="px-4 py-2 text-right font-code-table">98.75%</td>
+<td class="px-4 py-2 text-right font-code-table">0.9882</td>
+<td class="px-4 py-2 text-right font-code-table">0.31%</td>
+<td class="px-4 py-2 text-right font-code-table">118.4s</td>
+<td class="px-4 py-2 text-right font-code-table">1.12ms</td>
+</tr>
+<!-- 3. LSTM -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-4 py-2">
+<div class="flex items-center gap-2">
+<span class="font-title-md">LSTM</span>
+<span class="font-code-sm text-secondary text-[10px]">2-layer</span>
+</div>
+</td>
+<td class="px-4 py-2 text-right font-code-table">97.65%</td>
+<td class="px-4 py-2 text-right font-code-table">96.80%</td>
+<td class="px-4 py-2 text-right font-code-table">96.20%</td>
+<td class="px-4 py-2 text-right font-code-table">0.9650</td>
+<td class="px-4 py-2 text-right font-code-table">0.88%</td>
+<td class="px-4 py-2 text-right font-code-table">420.5s</td>
+<td class="px-4 py-2 text-right font-code-table">3.45ms</td>
+</tr>
+<!-- 4. Transformer -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-4 py-2">
+<div class="flex items-center gap-2">
+<span class="font-title-md">Transformer</span>
+<span class="font-code-sm text-secondary text-[10px]">4-head self-attn</span>
+</div>
+</td>
+<td class="px-4 py-2 text-right font-code-table">98.15%</td>
+<td class="px-4 py-2 text-right font-code-table">97.55%</td>
+<td class="px-4 py-2 text-right font-code-table">97.10%</td>
+<td class="px-4 py-2 text-right font-code-table">0.9732</td>
+<td class="px-4 py-2 text-right font-code-table">0.65%</td>
+<td class="px-4 py-2 text-right font-code-table">640.2s</td>
+<td class="px-4 py-2 text-right font-code-table">4.20ms</td>
+</tr>
+<!-- 5. Ensemble (Production Model) -->
+<tr class="h-10 bg-[#F8FAFC] border-l-4 border-l-[#1D4ED8] hover:bg-[#F1F5F9] transition-colors">
+<td class="px-4 py-2">
+<div class="flex items-center gap-2">
+<span class="font-title-md font-semibold text-[#101828]">Ensemble</span>
+<span class="font-label-sm px-1.5 py-0.2 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] rounded-[2px] leading-tight">Production NIDS</span>
+</div>
+</td>
+<td class="px-4 py-2 text-right font-code-table font-semibold text-[#101828]">99.42%</td>
+<td class="px-4 py-2 text-right font-code-table font-semibold text-[#101828]">99.18%</td>
+<td class="px-4 py-2 text-right font-code-table font-semibold text-[#101828]">99.65%</td>
+<td class="px-4 py-2 text-right font-code-table font-semibold text-[#101828]">0.9941</td>
+<td class="px-4 py-2 text-right font-code-table font-semibold text-[#101828]">0.24%</td>
+<td class="px-4 py-2 text-right font-code-table">581.0s</td>
+<td class="px-4 py-2 text-right font-code-table">1.42ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="mt-3 flex items-center justify-between text-body-sm text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-[#B54708]">info</span>
+<span>Accuracy can hide weak performance on rare classes. See per-class results below.</span>
+</div>
+<span class="font-code-sm text-[11px] text-[#64748B]">Best scores indicated in bold figures</span>
+</div>
+</section>
+<!-- CARDS 2 & 3: Per-Class Performance and Confusion Matrix -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+<!-- CARD 2: Per-class results -->
+<section class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-[#D9DEE5] mb-4">
+<div>
+<h3 class="font-headline-sm text-[#101828]">Per-class results</h3>
+<p class="font-body-sm text-secondary">Class-conditioned precision, recall, and sample support</p>
+</div>
+<div class="relative">
+<select class="h-8 pl-2.5 pr-8 bg-white border border-[#D9DEE5] rounded-[4px] font-title-md text-[#101828] focus:border-[#1D4ED8] focus:ring-1 focus:ring-[#1D4ED8] appearance-none cursor-pointer" id="model-class-select" onchange="updateClassResults(this.value)">
+<option selected="" value="ensemble">Ensemble (active)</option>
+<option value="rf">Random Forest</option>
+<option value="xgb">XGBoost</option>
+<option value="lstm">LSTM</option>
+<option value="transformer">Transformer</option>
+</select>
+<span class="material-symbols-outlined absolute right-2 top-2 pointer-events-none text-[16px] text-secondary">expand_more</span>
+</div>
+</div>
+<div class="overflow-x-auto border border-[#D9DEE5] rounded-[4px]">
+<table class="w-full border-collapse text-left font-body-sm">
+<thead>
+<tr class="h-9 bg-[#F9FAFB] border-b border-[#D9DEE5] font-label-sm text-[#475467] uppercase tracking-wider">
+<th class="px-3.5 py-1.5 font-semibold">Class</th>
+<th class="px-3.5 py-1.5 font-semibold text-right">Precision</th>
+<th class="px-3.5 py-1.5 font-semibold text-right">Recall</th>
+<th class="px-3.5 py-1.5 font-semibold text-right">F1</th>
+<th class="px-3.5 py-1.5 font-semibold text-right">Samples</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#D9DEE5] text-[#101828]">
+<!-- Normal -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3.5 py-2 font-code-table font-semibold">Normal</td>
+<td class="px-3.5 py-2 text-right font-code-table">99.8%</td>
+<td class="px-3.5 py-2 text-right font-code-table">99.7%</td>
+<td class="px-3.5 py-2 text-right font-code-table">0.997</td>
+<td class="px-3.5 py-2 text-right font-code-table">67,343</td>
+</tr>
+<!-- DoS -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3.5 py-2 font-code-table font-semibold">DoS</td>
+<td class="px-3.5 py-2 text-right font-code-table">99.4%</td>
+<td class="px-3.5 py-2 text-right font-code-table">99.6%</td>
+<td class="px-3.5 py-2 text-right font-code-table">0.995</td>
+<td class="px-3.5 py-2 text-right font-code-table">45,927</td>
+</tr>
+<!-- Probe -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3.5 py-2 font-code-table font-semibold">Probe</td>
+<td class="px-3.5 py-2 text-right font-code-table">97.9%</td>
+<td class="px-3.5 py-2 text-right font-code-table">98.4%</td>
+<td class="px-3.5 py-2 text-right font-code-table">0.981</td>
+<td class="px-3.5 py-2 text-right font-code-table">11,656</td>
+</tr>
+<!-- R2L -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3.5 py-2">
+<div class="flex items-center gap-2">
+<span class="font-code-table font-semibold">R2L</span>
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#F2F4F7] text-[#475467] font-label-sm leading-none border border-[#E4E7EC]">Few training samples</span>
+</div>
+</td>
+<td class="px-3.5 py-2 text-right font-code-table">93.2%</td>
+<td class="px-3.5 py-2 text-right font-code-table">89.5%</td>
+<td class="px-3.5 py-2 text-right font-code-table">0.913</td>
+<td class="px-3.5 py-2 text-right font-code-table text-[#475467]">995</td>
+</tr>
+<!-- U2R -->
+<tr class="h-10 hover:bg-[#F8FAFC]">
+<td class="px-3.5 py-2">
+<div class="flex items-center gap-2">
+<span class="font-code-table font-semibold">U2R</span>
+<span class="px-1.5 py-0.5 rounded-[3px] bg-[#F2F4F7] text-[#475467] font-label-sm leading-none border border-[#E4E7EC]">Few training samples</span>
+</div>
+</td>
+<td class="px-3.5 py-2 text-right font-code-table">88.5%</td>
+<td class="px-3.5 py-2 text-right font-code-table">81.2%</td>
+<td class="px-3.5 py-2 text-right font-code-table">0.846</td>
+<td class="px-3.5 py-2 text-right font-code-table text-[#475467]">112</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-[#D9DEE5] flex items-center justify-between text-body-sm text-secondary">
+<span>Overall Support: <strong class="font-code-sm text-[#101828]">126,033 instances</strong></span>
+<span>Weighted Micro F1: <strong class="font-code-sm text-[#101828]">0.994</strong></span>
+</div>
+</section>
+<!-- CARD 3: Confusion Matrix -->
+<section class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)] flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-[#D9DEE5] mb-4">
+<div>
+<h3 class="font-headline-sm text-[#101828]">Confusion matrix (Ensemble)</h3>
+<p class="font-body-sm text-secondary">Rows: Actual class, Columns: Predicted class</p>
+</div>
+<span class="font-label-sm text-[#475467] px-2 py-0.5 bg-[#F2F4F7] rounded border border-[#E4E7EC]">Normalized Raw Counts</span>
+</div>
+<!-- 5x5 Matrix Layout with Single Hue Blue Intensity Scale -->
+<div class="overflow-x-auto">
+<div class="min-w-[420px] select-none">
+<!-- Column Header: Predicted Class Indicators -->
+<div class="grid grid-cols-6 gap-1 mb-1 text-center font-label-sm text-[#475467]">
+<div class="text-left font-semibold text-[10px] text-[#98A2B3] pt-1">ACTUAL \ PRED</div>
+<div class="font-code-sm font-semibold">Normal</div>
+<div class="font-code-sm font-semibold">DoS</div>
+<div class="font-code-sm font-semibold">Probe</div>
+<div class="font-code-sm font-semibold">R2L</div>
+<div class="font-code-sm font-semibold">U2R</div>
+</div>
+<!-- Matrix Rows -->
+<div class="flex flex-col gap-1 text-center font-code-sm">
+<!-- Row 1: Normal -->
+<div class="grid grid-cols-6 gap-1 items-center">
+<div class="text-left font-code-sm font-semibold text-[#101828] pr-2">Normal</div>
+<!-- Cell (Normal, Normal) 67,141 [Dark Blue Highest] -->
+<div class="h-10 flex items-center justify-center bg-[#1D4ED8] text-white font-semibold rounded-[3px] border-[1.5px] border-[#0F2540]">
+                      67,141
+                    </div>
+<!-- Cell (Normal, DoS) 84 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      84
+                    </div>
+<!-- Cell (Normal, Probe) 92 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      92
+                    </div>
+<!-- Cell (Normal, R2L) 18 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      18
+                    </div>
+<!-- Cell (Normal, U2R) 8 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      8
+                    </div>
+</div>
+<!-- Row 2: DoS -->
+<div class="grid grid-cols-6 gap-1 items-center">
+<div class="text-left font-code-sm font-semibold text-[#101828] pr-2">DoS</div>
+<!-- Cell (DoS, Normal) 112 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      112
+                    </div>
+<!-- Cell (DoS, DoS) 45,743 [Mid-High Blue] -->
+<div class="h-10 flex items-center justify-center bg-[#2563EB] text-white font-semibold rounded-[3px] border-[1.5px] border-[#0F2540]">
+                      45,743
+                    </div>
+<!-- Cell (DoS, Probe) 62 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      62
+                    </div>
+<!-- Cell (DoS, R2L) 6 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      6
+                    </div>
+<!-- Cell (DoS, U2R) 4 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      4
+                    </div>
+</div>
+<!-- Row 3: Probe -->
+<div class="grid grid-cols-6 gap-1 items-center">
+<div class="text-left font-code-sm font-semibold text-[#101828] pr-2">Probe</div>
+<!-- Cell (Probe, Normal) 98 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      98
+                    </div>
+<!-- Cell (Probe, DoS) 64 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      64
+                    </div>
+<!-- Cell (Probe, Probe) 11,470 [Mid Blue] -->
+<div class="h-10 flex items-center justify-center bg-[#60A5FA] text-white font-semibold rounded-[3px] border-[1.5px] border-[#0F2540]">
+                      11,470
+                    </div>
+<!-- Cell (Probe, R2L) 21 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      21
+                    </div>
+<!-- Cell (Probe, U2R) 3 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      3
+                    </div>
+</div>
+<!-- Row 4: R2L -->
+<div class="grid grid-cols-6 gap-1 items-center">
+<div class="text-left font-code-sm font-semibold text-[#101828] pr-2">R2L</div>
+<!-- Cell (R2L, Normal) 72 -->
+<div class="h-10 flex items-center justify-center bg-[#EFF6FF] text-[#101828] rounded-[3px] border border-[#DBEAFE]">
+                      72
+                    </div>
+<!-- Cell (R2L, DoS) 8 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      8
+                    </div>
+<!-- Cell (R2L, Probe) 14 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      14
+                    </div>
+<!-- Cell (R2L, R2L) 891 [Light-Mid Blue] -->
+<div class="h-10 flex items-center justify-center bg-[#BFDBFE] text-[#1E3A8A] font-semibold rounded-[3px] border-[1.5px] border-[#0F2540]">
+                      891
+                    </div>
+<!-- Cell (R2L, U2R) 10 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      10
+                    </div>
+</div>
+<!-- Row 5: U2R -->
+<div class="grid grid-cols-6 gap-1 items-center">
+<div class="text-left font-code-sm font-semibold text-[#101828] pr-2">U2R</div>
+<!-- Cell (U2R, Normal) 14 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      14
+                    </div>
+<!-- Cell (U2R, DoS) 1 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      1
+                    </div>
+<!-- Cell (U2R, Probe) 2 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      2
+                    </div>
+<!-- Cell (U2R, R2L) 4 -->
+<div class="h-10 flex items-center justify-center bg-[#F9FAFB] text-[#475467] rounded-[3px] border border-[#E4E7EC]">
+                      4
+                    </div>
+<!-- Cell (U2R, U2R) 91 [Light Blue] -->
+<div class="h-10 flex items-center justify-center bg-[#DBEAFE] text-[#1E3A8A] font-semibold rounded-[3px] border-[1.5px] border-[#0F2540]">
+                      91
+                    </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Heatmap Gradient Scale Bar -->
+<div class="mt-4 pt-3 border-t border-[#D9DEE5]">
+<div class="flex items-center justify-between text-body-sm text-secondary mb-1.5">
+<span class="font-label-sm text-[#475467]">Volume Scale (Diagonal counts)</span>
+<span class="font-code-sm text-[11px]">0 → 70k instances</span>
+</div>
+<div class="flex h-2 w-full rounded-[2px] overflow-hidden border border-[#D9DEE5]">
+<div class="w-1/5 bg-[#EFF6FF]"></div>
+<div class="w-1/5 bg-[#DBEAFE]"></div>
+<div class="w-1/5 bg-[#93C5FD]"></div>
+<div class="w-1/5 bg-[#3B82F6]"></div>
+<div class="w-1/5 bg-[#1D4ED8]"></div>
+</div>
+<div class="flex justify-between font-code-sm text-[10px] text-[#64748B] mt-1">
+<span>0</span>
+<span>1,000</span>
+<span>10,000</span>
+<span>45,000</span>
+<span>70,000+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- CARD 4: Training Configuration (Collapsible) -->
+<section class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-6 shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+<button class="w-full flex items-center justify-between text-left group" onclick="toggleConfig()" type="button">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-sm text-[#101828]">Training configuration</h3>
+<span class="font-label-sm px-1.5 py-0.2 bg-[#F2F4F7] text-[#475467] rounded-[3px] border border-[#E4E7EC]">Reproducibility Index</span>
+</div>
+<p class="font-body-sm text-secondary mt-0.5">NSL-KDD benchmark baseline parameters and pipeline hyperparameter bounds</p>
+</div>
+<div class="flex items-center gap-2 text-secondary group-hover:text-[#101828] transition-colors">
+<span class="font-label-md">Details</span>
+<span class="material-symbols-outlined text-[20px] transition-transform duration-200" id="config-chevron">expand_more</span>
+</div>
+</button>
+<div class="mt-4 pt-4 border-t border-[#D9DEE5] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-3 gap-x-6" id="config-content">
+<div class="flex flex-col p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+<span class="font-label-sm uppercase tracking-wider text-secondary">Dataset Identifier</span>
+<span class="font-code-table text-[#101828] mt-1 font-semibold">NSL-KDD (KDDTrain+)</span>
+</div>
+<div class="flex flex-col p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+<span class="font-label-sm uppercase tracking-wider text-secondary">Training Records</span>
+<span class="font-code-table text-[#101828] mt-1 font-semibold">125,973 network flows</span>
+</div>
+<div class="flex flex-col p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+<span class="font-label-sm uppercase tracking-wider text-secondary">Validation Split</span>
+<span class="font-code-table text-[#101828] mt-1 font-semibold">20% stratified (25,195 records)</span>
+</div>
+<div class="flex flex-col p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+<span class="font-label-sm uppercase tracking-wider text-secondary">Class Balancing Strategy</span>
+<span class="font-code-table text-[#101828] mt-1 font-semibold">SMOTE (k_neighbors=5) + weights</span>
+</div>
+<div class="flex flex-col p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+<span class="font-label-sm uppercase tracking-wider text-secondary">Feature Normalization Scaler</span>
+<span class="font-code-table text-[#101828] mt-1 font-semibold">RobustScaler (IQR 25-75)</span>
+</div>
+<div class="flex flex-col p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+<span class="font-label-sm uppercase tracking-wider text-secondary">Seed &amp; Checkpoint Time</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-code-table text-[#101828] font-semibold">seed=42</span>
+<span class="text-secondary text-[11px]">•</span>
+<span class="font-code-sm text-secondary">2026-05-14 08:30 UTC</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+  // UI Interactive States Toggle
+  function toggleState(mode) {
+    const defaultView = document.getElementById('populated-view');
+    const emptyView = document.getElementById('empty-state-view');
+    const btnDefault = document.getElementById('btn-state-default');
+    const btnEmpty = document.getElementById('btn-state-empty');
+
+    if (mode === 'empty') {
+      defaultView.classList.add('hidden');
+      emptyView.classList.remove('hidden');
+      emptyView.classList.add('flex');
+
+      btnEmpty.className = "px-2.5 py-1 text-label-sm rounded-[3px] bg-white text-[#101828] font-semibold border border-[#D9DEE5] transition-colors";
+      btnDefault.className = "px-2.5 py-1 text-label-sm rounded-[3px] text-secondary hover:text-on-surface transition-colors";
+    } else {
+      emptyView.classList.add('hidden');
+      emptyView.classList.remove('flex');
+      defaultView.classList.remove('hidden');
+
+      btnDefault.className = "px-2.5 py-1 text-label-sm rounded-[3px] bg-white text-[#101828] font-semibold border border-[#D9DEE5] transition-colors";
+      btnEmpty.className = "px-2.5 py-1 text-label-sm rounded-[3px] text-secondary hover:text-on-surface transition-colors";
+    }
+  }
+
+  // Classification Scope Switcher
+  function switchScope(scope) {
+    const scope5Class = document.getElementById('scope-5class');
+    const scopeBinary = document.getElementById('scope-binary');
+
+    if (scope === 'binary') {
+      scopeBinary.className = "h-full px-3.5 rounded-[4px] font-label-md bg-[#F4F6F8] text-[#101828] font-semibold transition-colors";
+      scope5Class.className = "h-full px-3.5 rounded-[4px] font-label-md text-secondary hover:text-[#101828] transition-colors";
+    } else {
+      scope5Class.className = "h-full px-3.5 rounded-[4px] font-label-md bg-[#F4F6F8] text-[#101828] font-semibold transition-colors";
+      scopeBinary.className = "h-full px-3.5 rounded-[4px] font-label-md text-secondary hover:text-[#101828] transition-colors";
+    }
+  }
+
+  // Collapsible Configuration Box
+  function toggleConfig() {
+    const content = document.getElementById('config-content');
+    const chevron = document.getElementById('config-chevron');
+    if (content.classList.contains('hidden')) {
+      content.classList.remove('hidden');
+      chevron.style.transform = 'rotate(0deg)';
+    } else {
+      content.classList.add('hidden');
+      chevron.style.transform = 'rotate(-90deg)';
+    }
+  }
+
+  function updateClassResults(modelKey) {
+    // Micro interaction handler for Per-class selector
+    // In production, would update data arrays dynamically
+  }
+</script></main>
+</div>
+</body></html>

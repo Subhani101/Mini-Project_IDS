@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_dashboard" name="shell-type"/>
+<title>NIDS - Network Intrusion Detection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-surface-variant": "#3f484e", "error-container": "#ffdad6", outline: "#6f787e", "on-primary-container": "#005b78", "on-background": "#111b2f", "primary-fixed-dim": "#7bd1fa", "on-tertiary-container": "#66438b", "on-secondary": "#ffffff", "on-primary-fixed": "#001e2b", "on-surface": "#111b2f", "on-error-container": "#93000a", error: "#ba1a1a", "on-tertiary-fixed": "#2b024f", secondary: "#376479", "primary-fixed": "#c0e8ff", "on-primary": "#ffffff", tertiary: "#724e97", "tertiary-fixed": "#f0dbff", "surface-container-low": "#f1f3ff", "on-secondary-container": "#3c687e", "on-primary-fixed-variant": "#004d66", "on-error": "#ffffff", background: "#f9f9ff", surface: "#f9f9ff", "inverse-on-surface": "#edf0ff", "surface-container-high": "#e0e8ff", "inverse-primary": "#7bd1fa", "surface-tint": "#006686", "secondary-fixed-dim": "#a0cde5", "secondary-fixed": "#c0e8ff", "secondary-container": "#bae6ff", "surface-container": "#e9edff", "surface-bright": "#f9f9ff", "on-secondary-fixed": "#001e2b", "surface-container-highest": "#d8e2fd", "inverse-surface": "#263045", "surface-dim": "#d0daf5", "surface-variant": "#d8e2fd", "on-tertiary": "#ffffff", "primary-container": "#7dd3fc", "tertiary-container": "#ddbaff", "on-tertiary-fixed-variant": "#59367d", "outline-variant": "#bec8ce", primary: "#006686", "tertiary-fixed-dim": "#dcb8ff", "on-secondary-fixed-variant": "#1c4c60", "surface-container-lowest": "#ffffff"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"space-sm": "0.5rem", margin: "1.5rem", "space-md": "1rem", gutter: "1rem", "space-2xl": "2rem", "space-xs": "0.25rem", "margin-mobile": "1rem", "space-xxs": "0.125rem", "space-xl": "2rem", "space-lg": "1.5rem", "gutter-compact": "0.5rem"}, fontFamily: {"headline-lg": ["Inter"], "label-sm": ["Inter"], "body-sm": ["Inter"], "title-md": ["Inter"], "body-md": ["Inter"], "label-md": ["Inter"], "code-md": ["JetBrains Mono"], "headline-md": ["Inter"], "code-sm": ["JetBrains Mono"], "code-table": ["JetBrains Mono"], "headline-sm": ["Inter"]}, fontSize: {"headline-lg": ["32px", {lineHeight: "40px", fontWeight: "600"}], "label-sm": ["12px", {lineHeight: "16px", fontWeight: "500"}], "body-sm": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "title-md": ["13px", {lineHeight: "18px", letterSpacing: "0em", fontWeight: "600"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "label-md": ["12px", {lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500"}], "code-md": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "headline-md": ["18px", {lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600"}], "code-sm": ["11px", {lineHeight: "14px", letterSpacing: "0em", fontWeight: "400"}], "code-table": ["12px", {lineHeight: "16px", letterSpacing: "-0.01em", fontWeight: "500"}], "headline-sm": ["14px", {lineHeight: "20px", letterSpacing: "-0.005em", fontWeight: "600"}]}}}}
+</script>
+</head>
+<body class="bg-[#F4F6F8] font-body-md text-on-surface antialiased">
+<!-- Persistent Left Navigation Sidebar (240px wide, deep navy #0F2540) -->
+<aside class="fixed left-0 top-0 h-screen w-60 bg-[#0F2540] text-[#C9D3E0] z-50 flex flex-col justify-between select-none border-r border-[#17335A]">
+<div class="flex flex-col">
+<!-- Sidebar Brand -->
+<div class="h-14 px-4 flex items-center gap-3 border-b border-[#1E3A5F]">
+<img alt="NIDS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAQpQjex-7F-qYJbgwY41o6zLOKOiPU4JHrFvKLIufJtG0fRTmIjRwnK3J4CK-3RfGseI6J5-c2HUuGD8dCL84NxEMJrvYQHHnVpM_3agwhN7BkSt7AS8izceRoTASaOlZ_tsOm_SMtu3VLvVoHgrsxca1QMmKhFa4jMu9GdGj5ciRhObfv-FZ6-NYRbSdanKzrer8keSqG3dMx0FC7X6Uj9HEI-FLgP7EsBsciSWHi4Q"/>
+<div class="flex flex-col leading-tight">
+<span class="font-headline-sm text-white tracking-wide">NIDS</span>
+<span class="font-label-sm text-[#98A2B3] tracking-normal font-normal">Intrusion Detection</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<div class="px-2 py-3">
+<nav class="flex flex-col gap-1" data-active-classes="bg-[#1D4ED8] text-white font-medium">
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---overview" href="#">
+          Overview
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---alerts" href="#">
+          Alerts
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---analyse-file" href="#">
+          Analyse File
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---models" href="#">
+          Models
+        </a>
+<div class="my-2 border-t border-[#1E3A5F]"></div>
+<div class="px-3 pb-1 pt-1">
+<span class="font-label-sm uppercase tracking-wider text-[#64748B]">ADMINISTRATION</span>
+</div>
+<a aria-current="page" class="flex items-center justify-between px-3 py-2 rounded-lg transition-colors bg-[#1D4ED8] text-white font-medium" data-path="nids---users-&amp;-audit" href="#">
+          Users &amp; Audit
+        </a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md" data-path="nids---settings" href="#">
+          Settings
+        </a>
+</nav>
+</div>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-3 border-t border-[#1E3A5F] bg-[#0A1A2E]">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<img alt="Sarah Jenkins" class="w-8 h-8 rounded-full object-cover ring-1 ring-[#2C4A73]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvUjME8XSP1mtL7ciWEpOmF2xegeamb2E5cz-ykUyQHEY-zvIOPclBs3vtsVgPORZpJb0hQhb2N5bVB39BeEjTApEa6Ume62jgVWnCPGa_MPITeTuZRmtDoNYUTNIgZ5sZcOxk_s6EY3hVMiu0lBUUS1VxOTn0RBOjxEf-FdwvQjDGPvxR0dz9N7XudiHBXDUaeB-CCLZeE_Aop984WECWe-hGU5Hs2tlrNQc8jpLF"/>
+<div class="flex flex-col">
+<span class="font-title-md text-white leading-none">Sarah Jenkins</span>
+<div class="mt-1">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] font-label-sm text-[#C9D3E0] bg-[#1E3A5F] border border-[#2C4A73] leading-none">Analyst</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-code-sm text-[#64748B]">App Engine</span>
+<span class="font-code-sm text-[#64748B]">v1.0</span>
+</div>
+</div>
+</aside>
+<!-- Canvas Offset Container -->
+<div class="pl-60 min-h-screen bg-[#F4F6F8] flex flex-col">
+<!-- Header (48px flush height) -->
+<header class="fixed top-0 left-60 right-0 h-12 bg-white border-b border-[#D9DEE5] px-6 z-40 flex items-center justify-between shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 font-code-sm text-[#475467] bg-[#F2F4F7] border border-[#E4E7EC] px-2.5 py-1 rounded-[4px]">
+<span class="material-symbols-outlined text-[15px] text-[#475467]">router</span>
+<span class="font-medium text-[#101828]">Campus Border Gateway</span>
+<span class="text-[#98A2B3]">(eth0)</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48]">
+<span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+<span class="font-label-sm font-semibold">Monitoring: Active</span>
+</div>
+<div class="relative">
+<button aria-label="Notifications" class="w-8 h-8 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+<span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white font-label-sm font-semibold leading-none">3</span>
+</div>
+<div class="h-5 w-px bg-[#D9DEE5]"></div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col text-right">
+<span class="font-title-md text-[#101828] leading-none">Sarah Jenkins</span>
+<span class="font-label-sm text-[#64748B] leading-none mt-1 font-normal">Analyst</span>
+</div>
+<button class="font-label-md text-[#475467] hover:text-[#101828] px-2 py-1 rounded-[4px] hover:bg-[#F2F4F7] transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Logout</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Viewport Area with strict header height matching pt-12 -->
+<main class="w-full pt-12 flex-1 bg-[#F4F6F8]"><div class="flex flex-col w-full">
+<!-- Interactive View State Controller Bar -->
+<div class="w-full bg-surface-container border-b border-outline-variant px-6 py-2">
+<div class="max-w-[1200px] mx-auto flex items-center justify-between gap-4">
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-secondary uppercase tracking-wider">State Switcher:</span>
+<div class="inline-flex bg-surface rounded-[4px] border border-outline-variant p-0.5" role="group">
+<button class="px-2.5 py-1 text-label-sm font-label-sm bg-primary text-on-primary rounded-[3px] transition-colors" id="btn-state-users" onclick="switchMainTab('users')" type="button">
+            1. Users Table
+          </button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-surface-container-high rounded-[3px] transition-colors" id="btn-state-drawer" onclick="openDrawer()" type="button">
+            2. Add User Drawer
+          </button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-surface-container-high rounded-[3px] transition-colors" id="btn-state-modal" onclick="openDisableModal()" type="button">
+            3. Disable Dialog
+          </button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-surface-container-high rounded-[3px] transition-colors" id="btn-state-audit" onclick="switchMainTab('audit')" type="button">
+            4. Audit Log
+          </button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-surface-container-high rounded-[3px] transition-colors" id="btn-state-empty" onclick="toggleEmptyState()" type="button">
+            5. Empty/Filter View
+          </button>
+</div>
+</div>
+<div class="flex items-center gap-2 font-code-sm text-secondary">
+<span>Active Scope:</span>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-surface-container-highest text-on-surface font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          SYS-ADMIN-IMMUTABLE
+        </span>
+</div>
+</div>
+</div>
+<!-- Primary Page Body Container -->
+<div class="w-full max-w-[1200px] mx-auto p-6 flex flex-col gap-6">
+<!-- Page Header & Persistent Navigation Tabs -->
+<div class="flex flex-col gap-4 border-b border-outline-variant pb-0">
+<div class="flex items-center justify-between">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Users and Audit</h1>
+<p class="font-body-sm text-body-sm text-secondary">Manage administrative access accounts and inspect the cryptographic tamper-evident operational ledger.</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-secondary">Node:</span>
+<span class="font-code-sm text-code-sm bg-surface-container-high text-on-surface px-2 py-0.5 rounded-[3px] border border-outline-variant">gateway.campus.internal</span>
+</div>
+</div>
+<!-- Tab Navigation Line -->
+<div class="flex items-center gap-8 -mb-px">
+<button class="pb-3 border-b-2 border-primary font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2" id="nav-tab-users" onclick="switchMainTab('users')" type="button">
+<span>Users</span>
+<span class="font-code-sm text-code-sm bg-surface-container-highest text-on-surface px-1.5 py-0.2 rounded-[3px]">4</span>
+</button>
+<button class="pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2" id="nav-tab-audit" onclick="switchMainTab('audit')" type="button">
+<span>Audit log</span>
+<span class="font-code-sm text-code-sm bg-surface-container-highest text-secondary px-1.5 py-0.2 rounded-[3px]">1,280</span>
+</button>
+</div>
+</div>
+<!-- TAB 1: USERS SECTION -->
+<div class="flex flex-col gap-4" id="tab-users-content">
+<!-- Toolbar Filter & Action -->
+<div class="flex items-center justify-between gap-4">
+<div class="relative w-80">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-[6px] border border-outline-variant bg-surface text-body-md font-body-md placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="user-search-input" onkeyup="filterUserTable()" placeholder="Search by username, name, or role..." type="text"/>
+</div>
+<div class="flex items-center gap-3">
+<button class="h-9 px-3 rounded-[6px] border border-outline-variant bg-surface text-title-md font-title-md text-on-surface hover:bg-surface-container transition-colors flex items-center gap-1.5" onclick="exportUsersMock()" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Export Roster</span>
+</button>
+<button class="h-9 px-3.5 rounded-[6px] bg-primary text-on-primary text-title-md font-title-md hover:bg-primary-container transition-colors flex items-center gap-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]" onclick="openDrawer()" type="button">
+<span class="material-symbols-outlined text-[16px]">person_add</span>
+<span>Add user</span>
+</button>
+</div>
+</div>
+<!-- Users Table Card -->
+<div class="w-full bg-surface-container-lowest rounded-[6px] border border-outline-variant overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="users-table">
+<thead>
+<tr class="h-10 bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Username</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Full name</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Role</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Status</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Last login</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="user-rows-body">
+<!-- Row 1: admin -->
+<tr class="h-12 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4">
+<span class="font-code-table text-code-table text-on-surface font-semibold">admin</span>
+</td>
+<td class="px-4 font-body-md text-body-md text-on-surface">Naveen M</td>
+<td class="px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[4px] font-label-sm text-label-sm text-secondary bg-surface-container-high border border-outline-variant">Admin</span>
+</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-[#027A48]">
+<span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-4 font-code-sm text-code-sm text-secondary">26 Nov 2026, 10:58</td>
+<td class="px-4 text-right">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-primary hover:underline" onclick="editUser('admin')" type="button">Edit</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-primary hover:underline" onclick="resetUserPassword('admin')" type="button">Reset password</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-secondary hover:text-error transition-colors" onclick="promptDisableUser('admin')" type="button">Disable</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: analyst1 -->
+<tr class="h-12 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4">
+<span class="font-code-table text-code-table text-on-surface font-semibold">analyst1</span>
+</td>
+<td class="px-4 font-body-md text-body-md text-on-surface">Karthik B</td>
+<td class="px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[4px] font-label-sm text-label-sm text-secondary bg-surface-container-high border border-outline-variant">Analyst</span>
+</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-[#027A48]">
+<span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-4 font-code-sm text-code-sm text-secondary">26 Nov 2026, 09:40</td>
+<td class="px-4 text-right">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-primary hover:underline" onclick="editUser('analyst1')" type="button">Edit</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-primary hover:underline" onclick="resetUserPassword('analyst1')" type="button">Reset password</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-secondary hover:text-error transition-colors" onclick="promptDisableUser('analyst1')" type="button">Disable</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: analyst2 -->
+<tr class="h-12 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4">
+<span class="font-code-table text-code-table text-on-surface font-semibold">analyst2</span>
+</td>
+<td class="px-4 font-body-md text-body-md text-on-surface">Md Mubashir Ahmed</td>
+<td class="px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[4px] font-label-sm text-label-sm text-secondary bg-surface-container-high border border-outline-variant">Analyst</span>
+</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-[#027A48]">
+<span class="w-2 h-2 rounded-full bg-[#027A48]"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-4 font-code-sm text-code-sm text-secondary">25 Nov 2026, 17:12</td>
+<td class="px-4 text-right">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-primary hover:underline" onclick="editUser('analyst2')" type="button">Edit</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-primary hover:underline" onclick="resetUserPassword('analyst2')" type="button">Reset password</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-secondary hover:text-error transition-colors" onclick="promptDisableUser('analyst2')" type="button">Disable</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: analyst3 (Disabled) -->
+<tr class="h-12 bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+<td class="px-4">
+<span class="font-code-table text-code-table text-secondary font-medium line-through">analyst3</span>
+</td>
+<td class="px-4 font-body-md text-body-md text-secondary">Mohammed Subhani</td>
+<td class="px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-[4px] font-label-sm text-label-sm text-secondary bg-surface-container border border-outline-variant">Analyst</span>
+</td>
+<td class="px-4">
+<span class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-outline">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+                    Disabled
+                  </span>
+</td>
+<td class="px-4 font-code-sm text-code-sm text-outline">20 Nov 2026, 11:05</td>
+<td class="px-4 text-right">
+<div class="inline-flex items-center gap-3">
+<button class="font-label-md text-label-md text-secondary hover:underline" onclick="editUser('analyst3')" type="button">Edit</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-secondary hover:underline" onclick="resetUserPassword('analyst3')" type="button">Reset password</button>
+<span class="text-outline-variant">·</span>
+<button class="font-label-md text-label-md text-[#027A48] hover:underline font-medium" onclick="enableUser('analyst3')" type="button">Enable</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Count -->
+<div class="h-10 px-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-secondary">Displaying 4 managed principal records</span>
+<span class="font-label-sm text-label-sm text-secondary">RBAC Directory: Local PAM + Token Auth</span>
+</div>
+</div>
+<!-- Empty State Mock (Hidden by default, triggered by toggle) -->
+<div class="hidden w-full bg-surface-container-lowest rounded-[6px] border border-outline-variant p-12 text-center flex flex-col items-center justify-center gap-3" id="users-empty-state">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[24px]">group_off</span>
+</div>
+<div class="flex flex-col gap-1 max-w-sm">
+<span class="font-title-md text-title-md text-on-surface">No users matched query</span>
+<p class="font-body-sm text-body-sm text-secondary">Clear filter criteria or assign a new system operator using the Add user button above.</p>
+</div>
+<button class="h-8 px-3 rounded-[4px] border border-outline-variant bg-surface font-title-md text-title-md text-on-surface hover:bg-surface-container mt-2" onclick="resetUserFilter()" type="button">
+          Reset filter query
+        </button>
+</div>
+</div>
+<!-- TAB 2: AUDIT LOG SECTION (Hidden by default) -->
+<div class="hidden flex flex-col gap-4" id="tab-audit-content">
+<!-- Audit Filters Header Box -->
+<div class="w-full bg-surface-container-lowest rounded-[6px] border border-outline-variant p-4 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_2px_rgba(16,24,40,0.02)]">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Action filter dropdown -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Action</label>
+<select class="h-9 px-3 rounded-[4px] border border-outline-variant bg-surface text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary" id="audit-filter-action" onchange="applyAuditFilters()">
+<option value="ALL">All Actions</option>
+<option value="LOGIN_SUCCESS">Login success</option>
+<option value="LOGIN_FAILED">Login failed</option>
+<option value="REVIEW_SAVED">Review saved</option>
+<option value="USER_CREATED">User created</option>
+<option value="USER_DISABLED">User disabled</option>
+<option value="SETTINGS_CHANGED">Settings changed</option>
+</select>
+</div>
+<!-- User filter dropdown -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Principal</label>
+<select class="h-9 px-3 rounded-[4px] border border-outline-variant bg-surface text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary" id="audit-filter-user" onchange="applyAuditFilters()">
+<option value="ALL">All Users</option>
+<option value="admin">admin</option>
+<option value="analyst1">analyst1</option>
+<option value="analyst2">analyst2</option>
+<option value="analyst3">analyst3</option>
+</select>
+</div>
+<!-- Date range selector -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Timeframe</label>
+<div class="flex items-center h-9 px-3 rounded-[4px] border border-outline-variant bg-surface gap-2 text-body-md font-body-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">calendar_today</span>
+<span>26 Nov 2026 (Today)</span>
+</div>
+</div>
+</div>
+<div class="flex items-end self-end">
+<button class="h-9 px-3 rounded-[4px] border border-outline-variant bg-surface text-title-md font-title-md text-on-surface hover:bg-surface-container transition-colors flex items-center gap-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.03)]" onclick="exportAuditCsv()" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Export CSV</span>
+</button>
+</div>
+</div>
+<!-- Audit Ledger Table -->
+<div class="w-full bg-surface-container-lowest rounded-[6px] border border-outline-variant overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse" id="audit-table">
+<thead>
+<tr class="h-10 bg-surface-container-low border-b border-outline-variant">
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary w-28">Time</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary w-32">User</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary w-44">Action</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Details</th>
+<th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary w-36 text-right">IP Address</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="audit-table-body">
+<!-- Audit Entry 1 -->
+<tr class="h-10 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4 font-code-table text-code-table text-secondary">11:02:14</td>
+<td class="px-4 font-code-table text-code-table text-on-surface font-medium">admin</td>
+<td class="px-4">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm text-[#027A48] bg-[#ECFDF3] border border-[#A6F4C5]">Login success</span>
+</td>
+<td class="px-4 font-body-sm text-body-sm text-outline">-</td>
+<td class="px-4 font-code-table text-code-table text-secondary text-right">10.20.1.50</td>
+</tr>
+<!-- Audit Entry 2 -->
+<tr class="h-10 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4 font-code-table text-code-table text-secondary">10:58:41</td>
+<td class="px-4 font-code-table text-code-table text-on-surface font-medium">analyst2</td>
+<td class="px-4">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm text-error bg-[#FEF3F2] border border-[#FECDCA]">Login failed</span>
+</td>
+<td class="px-4 font-body-sm text-body-sm text-on-surface font-medium">Wrong password (attempt 3)</td>
+<td class="px-4 font-code-table text-code-table text-secondary text-right">10.20.3.22</td>
+</tr>
+<!-- Audit Entry 3 -->
+<tr class="h-10 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4 font-code-table text-code-table text-secondary">10:40:09</td>
+<td class="px-4 font-code-table text-code-table text-on-surface font-medium">analyst1</td>
+<td class="px-4">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm text-primary bg-primary-fixed border border-primary-fixed-dim">Review saved</span>
+</td>
+<td class="px-4 font-body-sm text-body-sm text-on-surface">
+                  Alert <span class="font-code-sm text-code-sm font-semibold text-primary">#1038</span> marked confirmed (SYN flood signature)
+                </td>
+<td class="px-4 font-code-table text-code-table text-secondary text-right">10.20.3.18</td>
+</tr>
+<!-- Audit Entry 4 -->
+<tr class="h-10 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4 font-code-table text-code-table text-secondary">10:12:30</td>
+<td class="px-4 font-code-table text-code-table text-on-surface font-medium">admin</td>
+<td class="px-4">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm text-error bg-[#FEF3F2] border border-[#FECDCA]">User disabled</span>
+</td>
+<td class="px-4 font-body-sm text-body-sm text-on-surface">
+                  Account <span class="font-code-sm text-code-sm font-semibold text-secondary">analyst3</span> revoked by administrator
+                </td>
+<td class="px-4 font-code-table text-code-table text-secondary text-right">10.20.1.50</td>
+</tr>
+<!-- Audit Entry 5 -->
+<tr class="h-10 hover:bg-surface-container-lowest transition-colors">
+<td class="px-4 font-code-table text-code-table text-secondary">09:15:02</td>
+<td class="px-4 font-code-table text-code-table text-on-surface font-medium">admin</td>
+<td class="px-4">
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] font-label-sm text-label-sm text-secondary bg-surface-container-high border border-outline-variant">Settings changed</span>
+</td>
+<td class="px-4 font-body-sm text-body-sm text-on-surface">Updated ingress packet capture threshold: 100k pps</td>
+<td class="px-4 font-code-table text-code-table text-secondary text-right">10.20.1.50</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="h-10 px-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-secondary">Sequence index: #92014-92018 (SHA-256 verified)</span>
+<div class="flex items-center gap-1">
+<button class="w-6 h-6 rounded-[3px] border border-outline-variant flex items-center justify-center text-outline disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+</button>
+<span class="font-code-sm text-code-sm text-on-surface px-2">Page 1 of 64</span>
+<button class="w-6 h-6 rounded-[3px] border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container">
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Immutable note badge -->
+<div class="flex items-center gap-2 pt-1 text-secondary">
+<span class="material-symbols-outlined text-[16px] text-outline">lock</span>
+<span class="font-body-sm text-body-sm text-outline">Audit entries cannot be edited or deleted. System enforces append-only storage policy.</span>
+</div>
+</div>
+</div>
+<!-- RIGHT-SIDE DRAWER: ADD USER -->
+<div class="fixed inset-0 z-50 pointer-events-none hidden transition-opacity duration-200" id="drawer-add-user">
+<!-- Backdrop overlay -->
+<div class="absolute inset-0 bg-[#0F2540]/40 pointer-events-auto transition-opacity" onclick="closeDrawer()"></div>
+<!-- Panel Container (420px fixed) -->
+<aside class="absolute top-0 right-0 h-full w-[420px] bg-surface-container-lowest border-l border-outline-variant flex flex-col justify-between shadow-[-4px_0_12px_rgba(16,24,40,0.06)] pointer-events-auto z-10">
+<!-- Drawer Header -->
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+<div class="flex flex-col">
+<h2 class="font-headline-md text-headline-md text-on-surface leading-tight">Add user</h2>
+<span class="font-label-sm text-label-sm text-secondary">Create identity and PAM grant</span>
+</div>
+<button aria-label="Close drawer" class="w-8 h-8 rounded-[4px] border border-outline-variant bg-surface flex items-center justify-center text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" onclick="closeDrawer()" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Drawer Form Body -->
+<form class="p-6 flex-1 overflow-y-auto flex flex-col gap-4" id="add-user-form" onsubmit="handleCreateUser(event)">
+<p class="font-body-sm text-body-sm text-secondary">
+          Create credentials for a security analyst or system administrator. All accounts require MFA on initial connection.
+        </p>
+<!-- Field: Username -->
+<div class="flex flex-col gap-1.5">
+<label class="font-title-md text-title-md text-on-surface flex items-center justify-between" for="form-username">
+<span>Username</span>
+<span class="font-code-sm text-code-sm text-outline font-normal">Unix style</span>
+</label>
+<input class="h-9 px-3 rounded-[4px] border border-outline-variant bg-surface font-code-md text-code-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="form-username" placeholder="e.g. analyst4" required="" type="text"/>
+</div>
+<!-- Field: Full Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-title-md text-title-md text-on-surface" for="form-fullname">Full name</label>
+<input class="h-9 px-3 rounded-[4px] border border-outline-variant bg-surface font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="form-fullname" placeholder="e.g. Priya Sharma" required="" type="text"/>
+</div>
+<!-- Field: Role -->
+<div class="flex flex-col gap-1.5">
+<label class="font-title-md text-title-md text-on-surface" for="form-role">Role</label>
+<select class="h-9 px-3 rounded-[4px] border border-outline-variant bg-surface font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary" id="form-role">
+<option selected="" value="Analyst">Analyst (Read telemetry &amp; acknowledge alerts)</option>
+<option value="Admin">Admin (Full administrative controls &amp; auditing)</option>
+</select>
+</div>
+<!-- Field: Temporary Password -->
+<div class="flex flex-col gap-1.5">
+<label class="font-title-md text-title-md text-on-surface" for="form-password">Temporary password</label>
+<div class="relative">
+<input class="w-full h-9 pl-3 pr-10 rounded-[4px] border border-outline-variant bg-surface font-code-md text-code-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="form-password" minlength="12" required="" type="password" value="K9#mQ7$vX2!p"/>
+<button aria-label="Toggle password view" class="absolute right-2 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[16px]" id="pwd-icon">visibility</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-secondary">
+            Password must be at least 12 characters and include alphanumeric symbols.
+          </p>
+</div>
+<div class="mt-2 p-3 bg-surface-container rounded-[4px] border border-outline-variant flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-primary mt-0.5">verified_user</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Forced Rotation Active</span>
+<span class="font-body-sm text-body-sm text-secondary">User must establish private public-key authentication or reset passphrase upon first dashboard handshake.</span>
+</div>
+</div>
+</form>
+<!-- Drawer Footer Actions -->
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-3">
+<button class="h-9 px-4 rounded-[4px] border border-outline-variant bg-surface text-title-md font-title-md text-on-surface hover:bg-surface-container transition-colors" onclick="closeDrawer()" type="button">
+          Cancel
+        </button>
+<button class="h-9 px-4 rounded-[4px] bg-primary text-on-primary text-title-md font-title-md hover:bg-primary-container transition-colors shadow-[0_1px_2px_rgba(16,24,40,0.05)]" form="add-user-form" type="submit">
+          Create user
+        </button>
+</div>
+</aside>
+</div>
+<!-- CONFIRMATION DIALOG: DISABLE USER MODAL -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center" id="modal-disable-user">
+<!-- Backdrop filter -->
+<div class="absolute inset-0 bg-[#0F2540]/40" onclick="closeDisableModal()"></div>
+<!-- Centered Card Container (400px wide) -->
+<div class="relative w-[400px] bg-surface-container-lowest rounded-[6px] border border-outline-variant p-6 flex flex-col gap-4 shadow-[0_4px_12px_rgba(16,24,40,0.12)] z-10">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-[4px] bg-[#FEF3F2] border border-[#FECDCA] flex items-center justify-center text-error flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">person_off</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Disable user</h3>
+<p class="font-body-sm text-body-sm text-secondary">
+            Disable <span class="font-code-sm text-code-sm font-semibold text-on-surface" id="disable-target-name">analyst3</span>? They will immediately lose access and active websocket sessions will be terminated.
+          </p>
+</div>
+</div>
+<div class="p-2.5 bg-surface-container rounded-[4px] border border-outline-variant">
+<span class="font-label-sm text-label-sm text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-outline">history</span>
+          Action will be permanently recorded in immutable audit log.
+        </span>
+</div>
+<!-- Action Row -->
+<div class="flex items-center justify-end gap-3 pt-2">
+<button class="h-8 px-3 rounded-[4px] border border-outline-variant bg-surface text-title-md font-title-md text-on-surface hover:bg-surface-container transition-colors" onclick="closeDisableModal()" type="button">
+          Cancel
+        </button>
+<button class="h-8 px-3 rounded-[4px] border border-[#FECDCA] bg-surface text-error text-title-md font-title-md hover:bg-[#FEF3F2] transition-colors" onclick="confirmDisableUserAction()" type="button">
+          Disable user
+        </button>
+</div>
+</div>
+</div>
+<!-- Notification Toast feedback container -->
+<div class="fixed bottom-6 right-6 z-50 hidden bg-[#0F2540] text-white px-4 py-2.5 rounded-[4px] border border-[#1E3A5F] shadow-lg flex items-center gap-2.5 font-body-sm text-body-sm" id="system-toast">
+<span class="material-symbols-outlined text-[18px] text-[#A7F3D0]">check_circle</span>
+<span id="system-toast-msg">Operation completed successfully.</span>
+</div>
+<script>
+    let currentTargetUser = 'analyst3';
+
+    function switchMainTab(tab) {
+      const usersTabBtn = document.getElementById('nav-tab-users');
+      const auditTabBtn = document.getElementById('nav-tab-audit');
+      const usersContent = document.getElementById('tab-users-content');
+      const auditContent = document.getElementById('tab-audit-content');
+      const stateBtnUsers = document.getElementById('btn-state-users');
+      const stateBtnAudit = document.getElementById('btn-state-audit');
+
+      if (tab === 'users') {
+        usersContent.classList.remove('hidden');
+        auditContent.classList.add('hidden');
+        
+        usersTabBtn.className = "pb-3 border-b-2 border-primary font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2";
+        auditTabBtn.className = "pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2";
+        
+        stateBtnUsers.className = "px-2.5 py-1 text-label-sm font-label-sm bg-primary text-on-primary rounded-[3px] transition-colors";
+        stateBtnAudit.className = "px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-surface-container-high rounded-[3px] transition-colors";
+      } else {
+        usersContent.classList.add('hidden');
+        auditContent.classList.remove('hidden');
+        
+        auditTabBtn.className = "pb-3 border-b-2 border-primary font-title-md text-title-md text-on-surface transition-colors flex items-center gap-2";
+        usersTabBtn.className = "pb-3 border-b-2 border-transparent font-title-md text-title-md text-secondary hover:text-on-surface transition-colors flex items-center gap-2";
+        
+        stateBtnAudit.className = "px-2.5 py-1 text-label-sm font-label-sm bg-primary text-on-primary rounded-[3px] transition-colors";
+        stateBtnUsers.className = "px-2.5 py-1 text-label-sm font-label-sm text-on-surface hover:bg-surface-container-high rounded-[3px] transition-colors";
+      }
+    }
+
+    function openDrawer() {
+      switchMainTab('users');
+      const drawer = document.getElementById('drawer-add-user');
+      drawer.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('drawer-add-user');
+      drawer.classList.add('hidden');
+    }
+
+    function openDisableModal() {
+      promptDisableUser('analyst3');
+    }
+
+    function promptDisableUser(username) {
+      currentTargetUser = username;
+      document.getElementById('disable-target-name').textContent = username;
+      document.getElementById('modal-disable-user').classList.remove('hidden');
+    }
+
+    function closeDisableModal() {
+      document.getElementById('modal-disable-user').classList.add('hidden');
+    }
+
+    function confirmDisableUserAction() {
+      closeDisableModal();
+      showToast('Principal ' + currentTargetUser + ' disabled. Revocation event appended to audit log.');
+    }
+
+    function enableUser(username) {
+      showToast('Principal ' + username + ' re-enabled successfully.');
+    }
+
+    function editUser(username) {
+      showToast('Opening credential inspector for ' + username);
+    }
+
+    function resetUserPassword(username) {
+      showToast('Temporary password token generated for ' + username);
+    }
+
+    function togglePasswordVisibility() {
+      const pwdInput = document.getElementById('form-password');
+      const pwdIcon = document.getElementById('pwd-icon');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        pwdIcon.textContent = 'visibility_off';
+      } else {
+        pwdInput.type = 'password';
+        pwdIcon.textContent = 'visibility';
+      }
+    }
+
+    function handleCreateUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('form-username').value;
+      closeDrawer();
+      showToast('Account ' + username + ' created. Activation challenge staged.');
+    }
+
+    function filterUserTable() {
+      const query = document.getElementById('user-search-input').value.toLowerCase();
+      const rows = document.querySelectorAll('#user-rows-body tr');
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        if (text.includes(query)) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      const emptyState = document.getElementById('users-empty-state');
+      const tableCard = document.getElementById('users-table').parentElement.parentElement;
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+        tableCard.classList.add('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        tableCard.classList.remove('hidden');
+      }
+    }
+
+    function toggleEmptyState() {
+      switchMainTab('users');
+      const search = document.getElementById('user-search-input');
+      if (search.value === 'xyz_nomatch') {
+        resetUserFilter();
+      } else {
+        search.value = 'xyz_nomatch';
+        filterUserTable();
+      }
+    }
+
+    function resetUserFilter() {
+      const search = document.getElementById('user-search-input');
+      search.value = '';
+      filterUserTable();
+    }
+
+    function applyAuditFilters() {
+      const action = document.getElementById('audit-filter-action').value;
+      const user = document.getElementById('audit-filter-user').value;
+      showToast('Applied ledger filter: ' + action + ' / ' + user);
+    }
+
+    function exportAuditCsv() {
+      showToast('Audit log CSV exported (SHA256 signature verified).');
+    }
+
+    function exportUsersMock() {
+      showToast('User directory roster exported as crypt-signed CSV.');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('system-toast');
+      const msg = document.getElementById('system-toast-msg');
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3400);
+    }
+  </script>
+</div></main>
+</div>
+</body></html>

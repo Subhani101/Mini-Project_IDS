@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"inverse-surface": "#263045", primary: "#006686", outline: "#6f787e", "tertiary-fixed": "#f0dbff", "surface-tint": "#006686", "inverse-primary": "#7bd1fa", "on-primary": "#ffffff", "on-tertiary-container": "#66438b", "primary-fixed": "#c0e8ff", "secondary-container": "#bae6ff", "surface-container-high": "#e0e8ff", "on-surface-variant": "#3f484e", "on-primary-fixed-variant": "#004d66", "on-primary-fixed": "#001e2b", tertiary: "#724e97", "primary-fixed-dim": "#7bd1fa", "inverse-on-surface": "#edf0ff", secondary: "#376479", "on-background": "#111b2f", "on-tertiary": "#ffffff", "on-primary-container": "#005b78", "tertiary-fixed-dim": "#dcb8ff", "on-error-container": "#93000a", "outline-variant": "#bec8ce", "secondary-fixed": "#c0e8ff", "on-secondary-container": "#3c687e", "surface-container-highest": "#d8e2fd", "on-tertiary-fixed": "#2b024f", "error-container": "#ffdad6", "secondary-fixed-dim": "#a0cde5", surface: "#f9f9ff", "on-secondary-fixed": "#001e2b", "surface-variant": "#d8e2fd", background: "#f9f9ff", "primary-container": "#7dd3fc", "surface-container-lowest": "#ffffff", "on-tertiary-fixed-variant": "#59367d", "surface-container": "#e9edff", "on-secondary": "#ffffff", "tertiary-container": "#ddbaff", "on-surface": "#111b2f", "surface-bright": "#f9f9ff", "surface-dim": "#d0daf5", "on-error": "#ffffff", error: "#ba1a1a", "surface-container-low": "#f1f3ff", "on-secondary-fixed-variant": "#1c4c60"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"space-lg": "1.5rem", "space-2xl": "2rem", "space-xxs": "0.125rem", "space-xs": "0.25rem", "margin-mobile": "1rem", gutter: "1rem", "gutter-compact": "0.5rem", "space-md": "1rem", "space-sm": "0.5rem", margin: "1.5rem", "space-xl": "2rem"}, fontFamily: {"code-md": ["JetBrains Mono"], "body-md": ["Inter"], "body-sm": ["Inter"], "title-md": ["Inter"], "label-sm": ["Inter"], "headline-lg": ["Inter"], "code-table": ["JetBrains Mono"], "label-md": ["Inter"], "headline-md": ["Inter"], "code-sm": ["JetBrains Mono"], "headline-sm": ["Inter"]}, fontSize: {"code-md": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "body-sm": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "title-md": ["13px", {lineHeight: "18px", letterSpacing: "0em", fontWeight: "600"}], "label-sm": ["12px", {lineHeight: "16px", fontWeight: "500"}], "headline-lg": ["32px", {lineHeight: "40px", fontWeight: "600"}], "code-table": ["12px", {lineHeight: "16px", letterSpacing: "-0.01em", fontWeight: "500"}], "label-md": ["12px", {lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500"}], "headline-md": ["18px", {lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600"}], "code-sm": ["11px", {lineHeight: "14px", letterSpacing: "0em", fontWeight: "400"}], "headline-sm": ["14px", {lineHeight: "20px", letterSpacing: "-0.005em", fontWeight: "600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-[232px] bg-[#0F2540] text-white z-50 flex flex-col justify-between select-none border-r border-[#17335A]"><div class="flex flex-col"><div class="h-14 px-space-md border-b border-[#17335A] flex items-center gap-space-sm"><div class="w-7 h-7 rounded bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-[18px]">shield</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm font-semibold tracking-wider text-white leading-none">NIDS</span><span class="font-label-sm text-label-sm text-[#8DA0BA] uppercase tracking-wider text-[10px] leading-tight">Intrusion Detection</span></div></div><div class="px-space-xs py-space-sm"><nav class="flex flex-col gap-space-xxs" data-active-classes="bg-primary-container text-on-primary font-medium rounded"><a class="flex items-center gap-space-sm px-space-sm py-[7px] text-[#A6B8CE] hover:bg-[#153457] hover:text-white rounded transition-colors font-body-sm text-body-sm" data-path="overview" href="#"><span class="material-symbols-outlined text-[18px]">dashboard</span><span>Overview</span></a><a aria-current="page" class="flex items-center justify-between px-space-sm py-[7px] transition-colors bg-primary-container text-on-primary font-medium rounded" data-path="alert-detail" href="#"> <div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[18px]">warning</span><span>Alerts</span></div><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#B42318] text-white">14</span></a><a class="flex items-center gap-space-sm px-space-sm py-[7px] text-[#A6B8CE] hover:bg-[#153457] hover:text-white rounded transition-colors font-body-sm text-body-sm" data-path="analyse-file" href="#"><span class="material-symbols-outlined text-[18px]">upload_file</span><span>Analyse File</span></a><a class="flex items-center gap-space-sm px-space-sm py-[7px] text-[#A6B8CE] hover:bg-[#153457] hover:text-white rounded transition-colors font-body-sm text-body-sm" data-path="models" href="#"><span class="material-symbols-outlined text-[18px]">model_training</span><span>Models</span></a></nav><div class="my-space-sm border-t border-[#17335A]"></div><div class="px-space-sm pb-space-xs"><span class="font-label-sm text-label-sm text-[#6C829E] tracking-wider uppercase text-[10px]">ADMINISTRATION</span></div><nav class="flex flex-col gap-space-xxs" data-active-classes="bg-primary-container text-on-primary font-medium rounded"><a class="flex items-center gap-space-sm px-space-sm py-[7px] text-[#A6B8CE] hover:bg-[#153457] hover:text-white rounded transition-colors font-body-sm text-body-sm" data-path="users-and-audit" href="#"><span class="material-symbols-outlined text-[18px]">manage_accounts</span><span>Users &amp; Audit</span></a><a class="flex items-center gap-space-sm px-space-sm py-[7px] text-[#A6B8CE] hover:bg-[#153457] hover:text-white rounded transition-colors font-body-sm text-body-sm" data-path="settings" href="#"><span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></a></nav></div></div><div class="p-space-sm border-t border-[#17335A] bg-[#0A1B2F]"><div class="flex items-center gap-space-sm mb-space-xs"><div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[16px]">person</span></div><div class="flex flex-col min-w-0 leading-tight"><span class="font-title-md text-title-md text-white truncate text-[12px]">Sarah Jenkins</span><div class="flex items-center gap-1.5 mt-0.5"><span class="px-1 rounded text-[9px] font-semibold bg-[#1E3A5F] text-[#93C5FD] uppercase tracking-wide">Analyst</span></div></div></div><div class="pt-space-xs flex items-center justify-between font-code-sm text-code-sm text-[#627D98]"><span>App Engine</span><span class="text-[#829AB1]">v1.0</span></div></div></aside><div class="pl-[232px]"><header class="fixed top-0 left-[232px] right-0 h-14 bg-surface-container-lowest border-b border-[#D9DEE5] z-40 flex items-center justify-between px-space-md shadow-[0_1px_2px_rgba(16,24,40,0.05)]"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs px-2.5 py-1 bg-[#F4F6F8] border border-[#D9DEE5] rounded"><span class="material-symbols-outlined text-[16px] text-secondary">router</span><span class="font-code-table text-code-table text-on-surface">Campus Border Gateway (eth0)</span></div><div class="flex items-center gap-1.5 px-2.5 py-1 bg-[#ECFDF3] border border-[#A6F4C5] rounded"><span class="w-2 h-2 rounded-full bg-[#12B76A]"></span><span class="font-label-sm text-label-sm text-[#027A48]">Monitoring: Active</span></div></div><div class="flex items-center gap-space-md"><div class="relative flex items-center"><button class="w-8 h-8 rounded border border-[#D9DEE5] bg-surface-container-lowest flex items-center justify-center text-secondary hover:text-on-surface hover:bg-[#F4F6F8] transition-colors"><span class="material-symbols-outlined text-[18px]">notifications</span></button><span class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded text-[10px] font-semibold bg-error text-on-error flex items-center justify-center">3</span></div><div class="h-5 w-[1px] bg-[#D9DEE5]"></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="flex flex-col text-left"><span class="font-title-md text-title-md text-on-surface text-[12px] leading-none">Sarah Jenkins</span><span class="font-label-sm text-label-sm text-secondary text-[10px] leading-tight">Analyst</span></div><button class="ml-space-xs text-secondary hover:text-error transition-colors flex items-center" title="Logout"><span class="material-symbols-outlined text-[18px]">logout</span></button></div></div></header><main class="w-full pt-14 bg-[#F4F6F8] min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive State Bar (Inspection Tool for NOC Engineers) -->
+<div class="w-full bg-surface-container-lowest px-6 py-2 border-b border-[#D9DEE5] flex items-center justify-between text-body-sm font-body-sm">
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm uppercase text-[#475467] tracking-wider">UI State Preview:</span>
+<div class="inline-flex rounded border border-[#D9DEE5] p-0.5 bg-[#F4F6F8]">
+<button class="px-2.5 py-1 text-[11px] font-label-sm font-semibold rounded-[3px] bg-white text-[#101828] shadow-[0_1px_2px_rgba(16,24,40,0.05)] border border-[#D9DEE5] transition-colors" id="btn-state-default" onclick="switchState('default')">1. Default Alert Detail</button>
+<button class="px-2.5 py-1 text-[11px] font-label-sm font-semibold rounded-[3px] text-[#475467] hover:text-[#101828] transition-colors" id="btn-state-loading" onclick="switchState('loading')">2. Loading Skeleton</button>
+<button class="px-2.5 py-1 text-[11px] font-label-sm font-semibold rounded-[3px] text-[#475467] hover:text-[#101828] transition-colors" id="btn-state-notfound" onclick="switchState('notfound')">3. Alert Not Found</button>
+<button class="px-2.5 py-1 text-[11px] font-label-sm font-semibold rounded-[3px] text-[#475467] hover:text-[#101828] transition-colors" id="btn-state-saved" onclick="switchState('saved')">4. Review Saved State</button>
+</div>
+</div>
+<div class="flex items-center gap-3 font-code-sm text-code-sm text-secondary">
+<span>INGEST_ID: 0x884F_NEP</span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-[#12B76A]"></span>
+<span>REALTIME STREAM</span>
+</div>
+</div>
+<!-- STATE 1 & 4: MAIN VIEW CONTAINER -->
+<div class="p-6 flex flex-col gap-4 max-w-[1600px] w-full mx-auto" id="view-main">
+<!-- Breadcrumb and Top Action Bar -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[#D9DEE5]">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-body-sm font-body-sm text-[#475467]">
+<a class="hover:text-primary hover:underline transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[15px]">arrow_back</span>
+            Alerts
+          </a>
+<span class="text-[#98A2B3]">/</span>
+<span class="text-on-surface font-medium">Alert #1042</span>
+</div>
+<div class="flex items-center flex-wrap gap-3 mt-0.5">
+<h1 class="text-headline-lg font-headline-lg text-[#101828] tracking-tight">Alert #1042</h1>
+<span class="px-2 py-0.5 text-[11px] font-label-sm font-semibold rounded-[3px] border border-[#FECDCA] bg-[#FEF3F2] text-[#B42318] tracking-wider uppercase">High</span>
+<span class="text-body-sm font-body-sm text-[#475467]">Detected 26 Nov 2026, 11:42:03 UTC</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-9 px-3.5 bg-surface-container-lowest border border-[#D9DEE5] text-[#101828] font-title-md text-title-md rounded-[4px] hover:bg-[#F4F6F8] active:bg-[#ECEFF3] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors flex items-center gap-1.5" id="btn-false-positive" onclick="handleFalsePositive()">
+<span class="material-symbols-outlined text-[16px] text-secondary">cancel</span>
+          Mark as false positive
+        </button>
+<button class="h-9 px-4 bg-primary-container text-white font-title-md text-title-md rounded-[4px] hover:bg-[#1E40AF] active:bg-[#172554] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors flex items-center gap-1.5" id="btn-confirm-attack" onclick="handleConfirmAttack()">
+<span class="material-symbols-outlined text-[16px] text-white">gavel</span>
+          Confirm attack
+        </button>
+</div>
+</div>
+<!-- Confirmation Toast Bar (Collapsible/Hidden by default unless in saved state) -->
+<div class="hidden w-full bg-[#ECFDF3] border border-[#A6F4C5] rounded-[4px] p-3 flex items-center justify-between" id="inline-alert-banner">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#027A48] text-[20px]">check_circle</span>
+<span class="font-title-md text-title-md text-[#027A48]">Review updated successfully</span>
+<span class="font-body-sm text-body-sm text-[#475467]">| Analyst signature appended to audit index</span>
+</div>
+<button class="text-secondary hover:text-on-surface" onclick="document.getElementById('inline-alert-banner').classList.add('hidden')">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- TOP SUMMARY ROW: 3 Cards Equal Width -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Card 1: Detection -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-[#475467] uppercase tracking-wider">DETECTION</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">radar</span>
+</div>
+<div class="flex items-baseline gap-2 mb-3">
+<span class="text-headline-md font-headline-md text-[#101828]">DoS</span>
+<span class="px-1.5 py-0.5 text-[11px] font-code-sm text-code-sm font-semibold rounded-[3px] border border-[#FED7AA] bg-[#FFF7ED] text-[#C2410C]">neptune</span>
+</div>
+<div class="flex items-center justify-between text-body-sm font-body-sm mb-1">
+<span class="text-[#475467]">Ensemble Confidence</span>
+<span class="font-code-table text-code-table font-semibold text-[#101828]">99.1%</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1 rounded-full overflow-hidden mb-3">
+<div class="bg-primary-container h-full rounded-full" style="width: 99.1%;"></div>
+</div>
+</div>
+<div class="pt-2 border-t border-[#D9DEE5] text-body-sm font-body-sm text-[#475467] flex items-center justify-between">
+<span>Model Engine</span>
+<span class="font-medium text-[#101828]">XGBoost + LSTM ensemble</span>
+</div>
+</div>
+<!-- Card 2: Priority -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-[#475467] uppercase tracking-wider">PRIORITY</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">priority_high</span>
+</div>
+<div class="flex items-baseline justify-between mb-3">
+<span class="text-headline-md font-headline-md text-[#101828] font-code-table">0.79 <span class="text-body-sm font-body-sm text-[#475467]">/ 1.00</span></span>
+<span class="px-2 py-0.5 text-[11px] font-label-sm font-semibold rounded-[3px] border border-[#FECDCA] bg-[#FEF3F2] text-[#B42318] uppercase">High</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1 rounded-full overflow-hidden mb-3">
+<div class="bg-[#B42318] h-full rounded-full" style="width: 79%;"></div>
+</div>
+</div>
+<div class="pt-2 border-t border-[#D9DEE5] text-body-sm font-body-sm text-[#475467] flex items-center justify-between">
+<span>Weight Matrix</span>
+<span class="font-code-sm text-code-sm text-[#475467]">Severity weight 0.8 x conf 0.99</span>
+</div>
+</div>
+<!-- Card 3: Connection -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-[#475467] uppercase tracking-wider">CONNECTION</span>
+<span class="material-symbols-outlined text-[16px] text-secondary">hub</span>
+</div>
+<div class="flex flex-col gap-1.5 mb-2 font-code-table text-code-table">
+<div class="flex items-center justify-between">
+<span class="text-[#475467] text-[11px] uppercase">SRC:</span>
+<span class="text-[#101828] font-semibold bg-[#F4F6F8] px-1.5 py-0.5 rounded border border-[#D9DEE5]">10.20.4.17 : 51822</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-[#475467] text-[11px] uppercase">DST:</span>
+<span class="text-[#101828] font-semibold bg-[#F4F6F8] px-1.5 py-0.5 rounded border border-[#D9DEE5]">10.20.1.5 : 80</span>
+</div>
+</div>
+</div>
+<div class="pt-2 border-t border-[#D9DEE5] grid grid-cols-4 gap-1 text-center font-code-sm text-code-sm">
+<div class="bg-[#F8FAFC] py-1 rounded">
+<span class="block text-[10px] text-[#475467] uppercase">PROTO</span>
+<span class="font-semibold text-[#101828]">tcp</span>
+</div>
+<div class="bg-[#F8FAFC] py-1 rounded">
+<span class="block text-[10px] text-[#475467] uppercase">SVC</span>
+<span class="font-semibold text-[#101828]">http</span>
+</div>
+<div class="bg-[#F8FAFC] py-1 rounded">
+<span class="block text-[10px] text-[#475467] uppercase">FLAG</span>
+<span class="font-semibold text-[#B42318]">S0</span>
+</div>
+<div class="bg-[#F8FAFC] py-1 rounded">
+<span class="block text-[10px] text-[#475467] uppercase">DUR</span>
+<span class="font-semibold text-[#101828]">0 s</span>
+</div>
+</div>
+</div>
+</div>
+<!-- MAIN AREA: 60% Left / 40% Right -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<!-- LEFT COLUMN (60% ~ 7 cols of 12) -->
+<div class="lg:col-span-7 flex flex-col gap-4">
+<!-- Card: Why was this flagged? -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-5">
+<div class="flex items-center justify-between pb-3 border-b border-[#D9DEE5]">
+<h2 class="text-headline-sm font-headline-sm text-[#101828]">Why was this flagged?</h2>
+<div class="flex items-center gap-1.5 px-2 py-0.5 bg-[#F4F6F8] border border-[#D9DEE5] rounded text-[11px] font-code-sm text-[#475467]">
+<span>Vector: SYN_FLOOD</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-body-md font-body-md font-medium text-[#101828]">Top 5 contributing features</h3>
+<div class="flex items-center gap-3 text-[11px] font-label-sm text-[#475467]">
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 bg-[#C2410C] rounded-[2px]"></span>
+<span>Attack (+)</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-2.5 h-2.5 bg-[#94A3B8] rounded-[2px]"></span>
+<span>Normal (-)</span>
+</div>
+</div>
+</div>
+<!-- Divergence Horizontal Bar Chart with Fixed Zero Axis -->
+<div class="border border-[#D9DEE5] rounded-[4px] bg-[#FFFFFF] p-3 font-code-table text-code-table">
+<div class="flex flex-col gap-2.5">
+<!-- Feature 1 -->
+<div class="grid grid-cols-12 items-center text-xs">
+<div class="col-span-4 truncate text-[#101828]">
+<span class="font-semibold">serror_rate</span>
+<span class="text-[#475467] text-[11px] ml-1">= 1.00</span>
+</div>
+<div class="col-span-6 relative flex items-center h-4">
+<div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#CBD5E1]"></div>
+<!-- Right positive bar: starts at left:50% -->
+<div class="absolute left-1/2 h-2.5 bg-[#C2410C] rounded-r-[2px]" style="width: 42%;"></div>
+</div>
+<div class="col-span-2 text-right font-semibold text-[#C2410C]">+0.42</div>
+</div>
+<!-- Feature 2 -->
+<div class="grid grid-cols-12 items-center text-xs">
+<div class="col-span-4 truncate text-[#101828]">
+<span class="font-semibold">count</span>
+<span class="text-[#475467] text-[11px] ml-1">= 511</span>
+</div>
+<div class="col-span-6 relative flex items-center h-4">
+<div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#CBD5E1]"></div>
+<div class="absolute left-1/2 h-2.5 bg-[#C2410C] rounded-r-[2px]" style="width: 31%;"></div>
+</div>
+<div class="col-span-2 text-right font-semibold text-[#C2410C]">+0.31</div>
+</div>
+<!-- Feature 3 -->
+<div class="grid grid-cols-12 items-center text-xs">
+<div class="col-span-4 truncate text-[#101828]">
+<span class="font-semibold">same_srv_rate</span>
+<span class="text-[#475467] text-[11px] ml-1">= 1.00</span>
+</div>
+<div class="col-span-6 relative flex items-center h-4">
+<div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#CBD5E1]"></div>
+<div class="absolute left-1/2 h-2.5 bg-[#C2410C] rounded-r-[2px]" style="width: 18%;"></div>
+</div>
+<div class="col-span-2 text-right font-semibold text-[#C2410C]">+0.18</div>
+</div>
+<!-- Feature 4 -->
+<div class="grid grid-cols-12 items-center text-xs">
+<div class="col-span-4 truncate text-[#101828]">
+<span class="font-semibold">dst_host_srv_count</span>
+<span class="text-[#475467] text-[11px] ml-1">= 9</span>
+</div>
+<div class="col-span-6 relative flex items-center h-4">
+<div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#CBD5E1]"></div>
+<div class="absolute left-1/2 h-2.5 bg-[#C2410C] rounded-r-[2px]" style="width: 11%;"></div>
+</div>
+<div class="col-span-2 text-right font-semibold text-[#C2410C]">+0.11</div>
+</div>
+<!-- Feature 5 (Negative divergence toward normal) -->
+<div class="grid grid-cols-12 items-center text-xs">
+<div class="col-span-4 truncate text-[#101828]">
+<span class="font-semibold">logged_in</span>
+<span class="text-[#475467] text-[11px] ml-1">= 0</span>
+</div>
+<div class="col-span-6 relative flex items-center h-4">
+<div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-[#CBD5E1]"></div>
+<!-- Left negative bar: ends at left:50% -->
+<div class="absolute right-1/2 h-2.5 bg-[#94A3B8] rounded-l-[2px]" style="width: 5%;"></div>
+</div>
+<div class="col-span-2 text-right font-semibold text-[#475467]">-0.05</div>
+</div>
+</div>
+<div class="flex justify-between items-center text-[10px] text-[#475467] pt-2 mt-2 border-t border-[#F2F4F7]">
+<span>← Normal impact</span>
+<span class="font-mono text-[#98A2B3]">baseline = 0</span>
+<span>Attack impact →</span>
+</div>
+</div>
+<p class="mt-2 text-body-sm font-body-sm text-[#475467]">
+              Explanation method: <span class="font-medium text-[#101828]">TreeSHAP (KDD'99 trained ensemble)</span>. Contribution shows how much each raw connection feature moved the log-odds prediction from the operational baseline.
+            </p>
+<!-- Plain English Summary Box -->
+<div class="mt-4 bg-[#F9FAFB] border border-[#EAECF0] rounded-[6px] p-3 flex gap-2.5 items-start">
+<span class="material-symbols-outlined text-[18px] text-[#1D4ED8] shrink-0 mt-0.5">info</span>
+<div class="flex flex-col text-body-sm font-body-sm text-[#101828] leading-relaxed">
+<span class="font-medium mb-0.5 text-[#1D4ED8]">Automated Triage Assessment</span>
+                This connection opened many half-open TCP connections to the same host in a short time, which is typical of a SYN flood (DoS). State flag <span class="font-code-sm text-code-sm bg-white px-1 border border-[#D9DEE5] rounded">S0</span> indicates no reply to initial SYN packet across 511 subsequent attempts.
+              </div>
+</div>
+</div>
+</div>
+<!-- Raw Packet Snippet (Utilitarian NOC Hex Container) -->
+<div class="bg-[#0A1626] border border-[#17335A] rounded-[6px] p-4 text-[#C9D3E0] font-code-sm text-code-sm">
+<div class="flex items-center justify-between pb-2 border-b border-[#17335A] mb-3">
+<span class="text-[#8DA0BA] uppercase tracking-wider text-[10px] font-semibold">Live Capture Frame #5882 (Header Inspection)</span>
+<span class="text-[#627D98]">Length: 60 bytes</span>
+</div>
+<div class="space-y-1 overflow-x-auto text-[11px] leading-5">
+<div class="flex gap-4">
+<span class="text-[#627D98] select-none">0000</span>
+<span class="text-[#93C5FD]">45 00 00 3c 1a 8f 40 00</span>
+<span class="text-[#93C5FD]">40 06 b6 51 0a 14 04 11</span>
+<span class="text-[#829AB1] select-none">E..&lt;@.@..Q...</span>
+</div>
+<div class="flex gap-4">
+<span class="text-[#627D98] select-none">0010</span>
+<span class="text-[#93C5FD]">0a 14 01 05 ca 6e 00 50</span>
+<span class="text-[#FCA5A5]">f9 32 a4 19 00 00 00 00</span>
+<span class="text-[#829AB1] select-none">.....n.P.2......</span>
+</div>
+<div class="flex gap-4">
+<span class="text-[#627D98] select-none">0020</span>
+<span class="text-[#FCA5A5]">a0 02 72 10 c5 48 00 00</span>
+<span class="text-[#93C5FD]">02 04 05 b4 04 02 08 0a</span>
+<span class="text-[#829AB1] select-none">..r..H..........</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN (40% ~ 5 cols of 12) -->
+<div class="lg:col-span-5 flex flex-col gap-4">
+<!-- Card: Probability by class -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4">
+<div class="flex items-center justify-between pb-2 border-b border-[#D9DEE5] mb-3">
+<h2 class="text-headline-sm font-headline-sm text-[#101828]">Probability by class</h2>
+<span class="font-code-sm text-code-sm text-[#475467]">Softmax output</span>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm">
+<!-- Row 1: DoS -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-medium text-[#101828]">DoS</span>
+<span class="font-code-table text-code-table font-semibold text-[#C2410C]">99.1%</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1.5 rounded-full overflow-hidden">
+<div class="bg-[#C2410C] h-full rounded-full" style="width: 99.1%;"></div>
+</div>
+</div>
+<!-- Row 2: Normal -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-medium text-[#101828]">Normal</span>
+<span class="font-code-table text-code-table text-[#475467]">0.6%</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1.5 rounded-full overflow-hidden">
+<div class="bg-[#94A3B8] h-full rounded-full" style="width: 0.6%;"></div>
+</div>
+</div>
+<!-- Row 3: Probe -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-medium text-[#101828]">Probe</span>
+<span class="font-code-table text-code-table text-[#475467]">0.2%</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1.5 rounded-full overflow-hidden">
+<div class="bg-[#1D4ED8] h-full rounded-full" style="width: 0.2%;"></div>
+</div>
+</div>
+<!-- Row 4: R2L -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-medium text-[#101828]">R2L</span>
+<span class="font-code-table text-code-table text-[#475467]">0.1%</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1.5 rounded-full overflow-hidden">
+<div class="bg-[#0F766E] h-full rounded-full" style="width: 0.1%;"></div>
+</div>
+</div>
+<!-- Row 5: U2R -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-medium text-[#101828]">U2R</span>
+<span class="font-code-table text-code-table text-[#475467]">0.0%</span>
+</div>
+<div class="w-full bg-[#F2F4F7] h-1.5 rounded-full overflow-hidden">
+<div class="bg-[#A16207] h-full rounded-full" style="width: 0.05%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card: Review -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-2 border-b border-[#D9DEE5] mb-3">
+<h2 class="text-headline-sm font-headline-sm text-[#101828]">Review</h2>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-[#F2F4F7] border border-[#E4E7EC] text-body-sm font-body-sm text-[#475467]" id="status-pill">
+<span class="w-2 h-2 rounded-full bg-[#98A2B3]" id="status-dot"></span>
+<span class="font-medium" id="status-text">Unreviewed</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 mb-3">
+<label class="font-label-sm text-label-sm text-[#475467]" for="analyst-note">Analyst Note</label>
+<textarea class="w-full h-20 p-2.5 text-body-md font-body-md bg-white border border-[#D9DEE5] rounded-[4px] focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container resize-none placeholder:text-[#98A2B3]" id="analyst-note" placeholder="Add a note for the record..."></textarea>
+</div>
+<div class="flex items-center justify-between mb-4">
+<button class="h-9 px-4 bg-primary-container text-white font-title-md text-title-md rounded-[4px] hover:bg-[#1E40AF] active:bg-[#172554] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors flex items-center gap-1.5" id="btn-save-review" onclick="handleSaveReview()">
+<span class="material-symbols-outlined text-[16px]">save</span>
+                Save review
+              </button>
+<span class="hidden text-body-sm font-body-sm font-medium text-[#027A48] flex items-center gap-1" id="saved-inline-feedback">
+<span class="material-symbols-outlined text-[16px]">done</span>
+                Saved
+              </span>
+</div>
+</div>
+<div class="pt-3 border-t border-[#D9DEE5]">
+<span class="font-label-sm text-label-sm text-[#475467] uppercase tracking-wider block mb-2">Audit History</span>
+<div class="space-y-1.5 font-body-sm text-body-sm text-[#475467]" id="audit-history-list">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-[#101828]">11:42:03</span>
+<span>Detected by system (Suricata-NG v4.2)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- BOTTOM: Collapsible Card "All features (41)" -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">database</span>
+<h2 class="text-headline-sm font-headline-sm text-[#101828]">All features (41)</h2>
+<span class="text-body-sm font-body-sm text-[#475467]">Full KDDCup99 / NSL feature telemetry set</span>
+</div>
+<button class="text-body-sm font-body-sm text-primary-container hover:underline flex items-center gap-1 font-medium" id="btn-toggle-features" onclick="toggleFeatures()">
+<span id="toggle-features-text">Hide</span>
+<span class="material-symbols-outlined text-[16px]" id="toggle-features-icon">expand_less</span>
+</button>
+</div>
+<!-- Feature Key/Value Grid (Expanded by default) -->
+<div class="mt-4 pt-3 border-t border-[#D9DEE5] grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 font-code-table text-code-table text-xs" id="features-grid-content">
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">duration</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">protocol_type</span>
+<span class="font-semibold text-[#101828]">tcp</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">service</span>
+<span class="font-semibold text-[#101828]">http</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">flag</span>
+<span class="font-semibold text-[#B42318]">S0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">src_bytes</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_bytes</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">wrong_fragment</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">urgent</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">hot</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">num_failed_logins</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">logged_in</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">num_compromised</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">root_shell</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">su_attempted</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">num_root</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">num_file_creations</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">count</span>
+<span class="font-semibold text-[#C2410C]">511</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">srv_count</span>
+<span class="font-semibold text-[#C2410C]">511</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">serror_rate</span>
+<span class="font-semibold text-[#C2410C]">1.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">srv_serror_rate</span>
+<span class="font-semibold text-[#C2410C]">1.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">rerror_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">srv_rerror_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">same_srv_rate</span>
+<span class="font-semibold text-[#C2410C]">1.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">diff_srv_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">srv_diff_host_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_count</span>
+<span class="font-semibold text-[#101828]">255</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_srv_count</span>
+<span class="font-semibold text-[#101828]">9</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_same_srv_rate</span>
+<span class="font-semibold text-[#101828]">0.04</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_diff_srv_rate</span>
+<span class="font-semibold text-[#101828]">0.07</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_same_src_port_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_srv_diff_host_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_serror_rate</span>
+<span class="font-semibold text-[#C2410C]">1.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_srv_serror_rate</span>
+<span class="font-semibold text-[#C2410C]">1.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_rerror_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">dst_host_srv_rerror_rate</span>
+<span class="font-semibold text-[#101828]">0.00</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">is_guest_login</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">land</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">num_access_files</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">num_outbound_cmds</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-[#F8FAFC] rounded border border-[#E2E8F0]">
+<span class="text-[#475467]">is_host_login</span>
+<span class="font-semibold text-[#101828]">0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- STATE 2: LOADING SKELETON (Hidden by default) -->
+<div class="hidden p-6 flex flex-col gap-4 max-w-[1600px] w-full mx-auto animate-pulse" id="view-loading">
+<!-- Breadcrumb Skeleton -->
+<div class="flex items-center justify-between pb-2 border-b border-[#D9DEE5]">
+<div class="flex flex-col gap-2">
+<div class="h-4 w-32 bg-[#E2E8F0] rounded"></div>
+<div class="flex items-center gap-3">
+<div class="h-8 w-44 bg-[#CBD5E1] rounded"></div>
+<div class="h-6 w-16 bg-[#E2E8F0] rounded"></div>
+</div>
+</div>
+<div class="flex gap-2">
+<div class="h-9 w-36 bg-[#E2E8F0] rounded"></div>
+<div class="h-9 w-32 bg-[#E2E8F0] rounded"></div>
+</div>
+</div>
+<!-- 3 Summary Cards Skeleton -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="h-36 bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div class="h-3 w-20 bg-[#E2E8F0] rounded"></div>
+<div class="h-6 w-32 bg-[#CBD5E1] rounded"></div>
+<div class="h-2 w-full bg-[#E2E8F0] rounded"></div>
+</div>
+<div class="h-36 bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div class="h-3 w-20 bg-[#E2E8F0] rounded"></div>
+<div class="h-6 w-28 bg-[#CBD5E1] rounded"></div>
+<div class="h-2 w-full bg-[#E2E8F0] rounded"></div>
+</div>
+<div class="h-36 bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 flex flex-col justify-between">
+<div class="h-3 w-20 bg-[#E2E8F0] rounded"></div>
+<div class="h-6 w-40 bg-[#CBD5E1] rounded"></div>
+<div class="h-4 w-full bg-[#E2E8F0] rounded"></div>
+</div>
+</div>
+<!-- Main Content Skeleton -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<div class="lg:col-span-7 bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-5 h-96">
+<div class="h-4 w-48 bg-[#E2E8F0] rounded mb-6"></div>
+<div class="space-y-4">
+<div class="h-5 w-full bg-[#F1F5F9] rounded"></div>
+<div class="h-5 w-full bg-[#F1F5F9] rounded"></div>
+<div class="h-5 w-full bg-[#F1F5F9] rounded"></div>
+<div class="h-5 w-full bg-[#F1F5F9] rounded"></div>
+<div class="h-5 w-full bg-[#F1F5F9] rounded"></div>
+</div>
+</div>
+<div class="lg:col-span-5 flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 h-44">
+<div class="h-4 w-36 bg-[#E2E8F0] rounded mb-4"></div>
+<div class="space-y-2">
+<div class="h-2.5 w-full bg-[#F1F5F9] rounded"></div>
+<div class="h-2.5 w-full bg-[#F1F5F9] rounded"></div>
+<div class="h-2.5 w-full bg-[#F1F5F9] rounded"></div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 h-52">
+<div class="h-4 w-28 bg-[#E2E8F0] rounded mb-3"></div>
+<div class="h-20 w-full bg-[#F1F5F9] rounded mb-3"></div>
+<div class="h-9 w-28 bg-[#E2E8F0] rounded"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- STATE 3: ALERT NOT FOUND (Hidden by default) -->
+<div class="hidden p-6 flex flex-col items-center justify-center min-h-[500px] max-w-[600px] mx-auto text-center" id="view-notfound">
+<div class="w-12 h-12 rounded-[6px] bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] flex items-center justify-center mb-4">
+<span class="material-symbols-outlined text-[28px]">search_off</span>
+</div>
+<span class="font-code-sm text-code-sm uppercase tracking-wider text-[#475467] mb-1">Error 404 / Telemetry Miss</span>
+<h2 class="text-headline-md font-headline-md text-[#101828] mb-2">Alert #1042 Not Found</h2>
+<p class="text-body-md font-body-md text-[#475467] mb-6">
+      The specified alert identifier could not be retrieved from the active packet capture ring buffer or the persistence index. It may have expired per the 7-day campus NOC retention policy or purged during rollover.
+    </p>
+<div class="flex items-center gap-3">
+<a class="h-9 px-4 bg-primary-container text-white font-title-md text-title-md rounded-[4px] hover:bg-[#1E40AF] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors flex items-center gap-1.5" href="#" onclick="switchState('default')">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        Back to Alerts
+      </a>
+<button class="h-9 px-3.5 bg-surface-container-lowest border border-[#D9DEE5] text-[#101828] font-title-md text-title-md rounded-[4px] hover:bg-[#F4F6F8]" onclick="location.reload()">
+        Retry Query
+      </button>
+</div>
+</div>
+</div>
+<script>
+  function switchState(stateName) {
+    const mainView = document.getElementById('view-main');
+    const loadingView = document.getElementById('view-loading');
+    const notfoundView = document.getElementById('view-notfound');
+
+    const btnDefault = document.getElementById('btn-state-default');
+    const btnLoading = document.getElementById('btn-state-loading');
+    const btnNotfound = document.getElementById('btn-state-notfound');
+    const btnSaved = document.getElementById('btn-state-saved');
+
+    // Reset button states
+    [btnDefault, btnLoading, btnNotfound, btnSaved].forEach(btn => {
+      btn.className = "px-2.5 py-1 text-[11px] font-label-sm font-semibold rounded-[3px] text-[#475467] hover:text-[#101828] transition-colors";
+    });
+
+    const activeClasses = "px-2.5 py-1 text-[11px] font-label-sm font-semibold rounded-[3px] bg-white text-[#101828] shadow-[0_1px_2px_rgba(16,24,40,0.05)] border border-[#D9DEE5]";
+
+    mainView.classList.add('hidden');
+    loadingView.classList.add('hidden');
+    notfoundView.classList.add('hidden');
+
+    if (stateName === 'default') {
+      mainView.classList.remove('hidden');
+      btnDefault.className = activeClasses;
+      resetSavedStateUI(false);
+    } else if (stateName === 'loading') {
+      loadingView.classList.remove('hidden');
+      btnLoading.className = activeClasses;
+    } else if (stateName === 'notfound') {
+      notfoundView.classList.remove('hidden');
+      btnNotfound.className = activeClasses;
+    } else if (stateName === 'saved') {
+      mainView.classList.remove('hidden');
+      btnSaved.className = activeClasses;
+      applySavedStateUI();
+    }
+  }
+
+  function applySavedStateUI() {
+    const statusPill = document.getElementById('status-pill');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const noteArea = document.getElementById('analyst-note');
+    const auditList = document.getElementById('audit-history-list');
+    const banner = document.getElementById('inline-alert-banner');
+    const inlineSaved = document.getElementById('saved-inline-feedback');
+
+    statusPill.className = "flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-[#ECFDF3] border border-[#A6F4C5] text-body-sm font-body-sm text-[#027A48]";
+    statusDot.className = "w-2 h-2 rounded-full bg-[#12B76A]";
+    statusText.innerText = "Confirmed Attack (DoS)";
+    noteArea.value = "SYN flood signature verified against Gateway router eth0 queue drop logs. Confirmed malicious origin from external host 10.20.4.17. Null-route requested.";
+    
+    banner.classList.remove('hidden');
+    inlineSaved.classList.remove('hidden');
+
+    if (!document.getElementById('audit-saved-entry')) {
+      const entry = document.createElement('div');
+      entry.id = 'audit-saved-entry';
+      entry.className = "flex items-center justify-between text-[#101828]";
+      entry.innerHTML = `<span class="font-code-sm text-code-sm font-semibold">11:45:10</span><span>Reviewed by Sarah Jenkins (Analyst): Confirmed Attack</span>`;
+      auditList.appendChild(entry);
+    }
+  }
+
+  function resetSavedStateUI(clearNote = true) {
+    const statusPill = document.getElementById('status-pill');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const banner = document.getElementById('inline-alert-banner');
+    const inlineSaved = document.getElementById('saved-inline-feedback');
+    const savedEntry = document.getElementById('audit-saved-entry');
+
+    statusPill.className = "flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-[#F2F4F7] border border-[#E4E7EC] text-body-sm font-body-sm text-[#475467]";
+    statusDot.className = "w-2 h-2 rounded-full bg-[#98A2B3]";
+    statusText.innerText = "Unreviewed";
+    banner.classList.add('hidden');
+    inlineSaved.classList.add('hidden');
+
+    if (clearNote) {
+      document.getElementById('analyst-note').value = "";
+    }
+    if (savedEntry) {
+      savedEntry.remove();
+    }
+  }
+
+  function handleSaveReview() {
+    applySavedStateUI();
+  }
+
+  function handleConfirmAttack() {
+    const noteArea = document.getElementById('analyst-note');
+    if (!noteArea.value.trim()) {
+      noteArea.value = "High confidence DoS flood verified. Escalated to Tier-2 incident response.";
+    }
+    applySavedStateUI();
+  }
+
+  function handleFalsePositive() {
+    const statusPill = document.getElementById('status-pill');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const noteArea = document.getElementById('analyst-note');
+    const banner = document.getElementById('inline-alert-banner');
+    const inlineSaved = document.getElementById('saved-inline-feedback');
+
+    statusPill.className = "flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-[#F2F4F7] border border-[#CBD5E1] text-body-sm font-body-sm text-[#475467]";
+    statusDot.className = "w-2 h-2 rounded-full bg-[#64748B]";
+    statusText.innerText = "False Positive (Suppressed)";
+    noteArea.value = "Benign performance load benchmark acknowledged on border interface.";
+    banner.classList.remove('hidden');
+    inlineSaved.classList.remove('hidden');
+  }
+
+  function toggleFeatures() {
+    const content = document.getElementById('features-grid-content');
+    const btnText = document.getElementById('toggle-features-text');
+    const btnIcon = document.getElementById('toggle-features-icon');
+
+    if (content.classList.contains('hidden')) {
+      content.classList.remove('hidden');
+      btnText.innerText = 'Hide';
+      btnIcon.innerText = 'expand_less';
+    } else {
+      content.classList.add('hidden');
+      btnText.innerText = 'Show all (41)';
+      btnIcon.innerText = 'expand_more';
+    }
+  }
+</script></main></div></body></html>

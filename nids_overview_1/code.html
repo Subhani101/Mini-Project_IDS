@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {surface: "#f9f9ff", "on-tertiary-fixed-variant": "#59367d", "inverse-on-surface": "#edf0ff", tertiary: "#724e97", "surface-container": "#e9edff", "on-secondary": "#ffffff", "on-surface": "#111b2f", outline: "#6f787e", "primary-fixed": "#c0e8ff", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#f0dbff", "secondary-fixed-dim": "#a0cde5", "surface-container-high": "#e0e8ff", "surface-dim": "#d0daf5", "inverse-surface": "#263045", error: "#ba1a1a", background: "#f9f9ff", "on-primary-fixed-variant": "#004d66", "tertiary-fixed-dim": "#dcb8ff", "surface-tint": "#006686", "surface-variant": "#d8e2fd", "on-tertiary-fixed": "#2b024f", "primary-fixed-dim": "#7bd1fa", "on-primary": "#ffffff", "secondary-fixed": "#c0e8ff", "on-error": "#ffffff", "surface-container-highest": "#d8e2fd", "outline-variant": "#bec8ce", "on-surface-variant": "#3f484e", "on-secondary-fixed": "#001e2b", "primary-container": "#7dd3fc", "on-secondary-fixed-variant": "#1c4c60", "inverse-primary": "#7bd1fa", primary: "#006686", "on-secondary-container": "#3c687e", "surface-container-low": "#f1f3ff", "surface-bright": "#f9f9ff", "on-primary-fixed": "#001e2b", "secondary-container": "#bae6ff", "on-primary-container": "#005b78", "on-tertiary": "#ffffff", "on-error-container": "#93000a", "on-tertiary-container": "#66438b", "error-container": "#ffdad6", secondary: "#376479", "on-background": "#111b2f", "tertiary-container": "#ddbaff"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"margin-mobile": "1rem", "gutter-compact": "0.5rem", "space-xl": "2rem", "space-lg": "1.5rem", gutter: "1rem", "space-xxs": "0.125rem", "space-2xl": "2rem", "space-md": "1rem", "space-xs": "0.25rem", margin: "1.5rem", "space-sm": "0.5rem"}, fontFamily: {"headline-sm": ["Inter"], "code-sm": ["JetBrains Mono"], "code-md": ["JetBrains Mono"], "body-sm": ["Inter"], "code-table": ["JetBrains Mono"], "headline-md": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "title-md": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"]}, fontSize: {"headline-sm": ["14px", {lineHeight: "20px", letterSpacing: "-0.005em", fontWeight: "600"}], "code-sm": ["11px", {lineHeight: "14px", letterSpacing: "0em", fontWeight: "400"}], "code-md": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "body-sm": ["12px", {lineHeight: "16px", letterSpacing: "0em", fontWeight: "400"}], "code-table": ["12px", {lineHeight: "16px", letterSpacing: "-0.01em", fontWeight: "500"}], "headline-md": ["18px", {lineHeight: "24px", letterSpacing: "-0.01em", fontWeight: "600"}], "label-md": ["12px", {lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "500"}], "label-sm": ["12px", {lineHeight: "16px", fontWeight: "500"}], "title-md": ["13px", {lineHeight: "18px", letterSpacing: "0em", fontWeight: "600"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "headline-lg": ["32px", {lineHeight: "40px", fontWeight: "600"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-[232px] bg-[#0F2540] text-[#C9D3E0] z-50 flex flex-col justify-between select-none border-r border-[#17335A]"><div class="flex flex-col"><div class="h-14 px-4 flex items-center gap-3 border-b border-[#1E3A5F]"><img alt="NIDS Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAQpQjex-7F-qYJbgwY41o6zLOKOiPU4JHrFvKLIufJtG0fRTmIjRwnK3J4CK-3RfGseI6J5-c2HUuGD8dCL84NxEMJrvYQHHnVpM_3agwhN7BkSt7AS8izceRoTASaOlZ_tsOm_SMtu3VLvVoHgrsxca1QMmKhFa4jMu9GdGj5ciRhObfv-FZ6-NYRbSdanKzrer8keSqG3dMx0FC7X6Uj9HEI-FLgP7EsBsciSWHi4Q"/><div class="flex flex-col leading-tight"><span class="font-headline-sm text-headline-sm text-white tracking-wide">NIDS</span><span class="font-label-sm text-[11px] text-[#98A2B3] tracking-normal">Intrusion Detection</span></div></div><div class="px-2 py-3"><nav class="flex flex-col gap-1" data-active-classes="bg-[#17335A] text-white border-l-[3px] border-[#3B82F6] font-medium"><a aria-current="page" class="flex items-center justify-between px-3 py-2 rounded-r-[6px] transition-colors bg-[#17335A] text-white border-l-[3px] border-[#3B82F6] font-medium" data-path="overview" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">grid_view</span><span>Overview</span></div></a><a class="flex items-center justify-between px-3 py-2 rounded-r-[6px] text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md font-body-md" data-path="alerts" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">warning</span><span>Alerts</span></div><span class="px-1.5 py-0.5 rounded-[3px] text-[11px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none">14</span></a><a class="flex items-center justify-between px-3 py-2 rounded-r-[6px] text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md font-body-md" data-path="analyse-file" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">upload_file</span><span>Analyse File</span></div></a><a class="flex items-center justify-between px-3 py-2 rounded-r-[6px] text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md font-body-md" data-path="models" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">memory</span><span>Models</span></div></a><div class="my-2 border-t border-[#1E3A5F]"></div><div class="px-3 pb-1 pt-1"><span class="font-label-sm text-[11px] font-medium tracking-[0.05em] uppercase text-[#64748B]">ADMINISTRATION</span></div><a class="flex items-center justify-between px-3 py-2 rounded-r-[6px] text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md font-body-md" data-path="users-and-audit" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">group</span><span>Users &amp; Audit</span></div></a><a class="flex items-center justify-between px-3 py-2 rounded-r-[6px] text-[#C9D3E0] hover:bg-[#FFFFFF0F] hover:text-white transition-colors text-body-md font-body-md" data-path="settings" href="#"><div class="flex items-center gap-2.5"><span class="material-symbols-outlined text-[18px]">settings</span><span>Settings</span></div></a></nav></div></div><div class="p-3 border-t border-[#1E3A5F] bg-[#0A1A2E]"><div class="flex items-center justify-between mb-2"><div class="flex items-center gap-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-[#2C4A73]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvUjME8XSP1mtL7ciWEpOmF2xegeamb2E5cz-ykUyQHEY-zvIOPclBs3vtsVgPORZpJb0hQhb2N5bVB39BeEjTApEa6Ume62jgVWnCPGa_MPITeTuZRmtDoNYUTNIgZ5sZcOxk_s6EY3hVMiu0lBUUS1VxOTn0RBOjxEf-FdwvQjDGPvxR0dz9N7XudiHBXDUaeB-CCLZeE_Aop984WECWe-hGU5Hs2tlrNQc8jpLF"/><div class="flex flex-col"><span class="font-title-md text-title-md text-white font-medium leading-none">Sarah Jenkins</span><div class="mt-1"><span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm text-[#C9D3E0] bg-[#1E3A5F] border border-[#2C4A73] leading-none">Analyst</span></div></div></div></div><div class="flex items-center justify-between pt-1"><span class="font-code-sm text-code-sm text-[#64748B]">App Engine</span><span class="font-code-sm text-code-sm text-[#64748B]">v1.0</span></div></div></aside><div class="pl-[232px] min-h-screen bg-[#F4F6F8] flex flex-col"><header class="fixed top-0 left-[232px] right-0 h-14 bg-surface-container-lowest border-b border-[#D9DEE5] px-6 z-40 flex items-center justify-between shadow-[0_1px_2px_rgba(16,24,40,0.05)]"><div class="flex items-center gap-3"><div class="flex items-center gap-2 font-code-md text-code-md text-[#475467] bg-[#F2F4F7] border border-[#E4E7EC] px-2.5 py-1 rounded-[4px]"><span class="material-symbols-outlined text-[16px] text-[#475467]">router</span><span class="font-medium text-[#101828]">Campus Border Gateway</span><span class="text-[#98A2B3]">(eth0)</span></div></div><div class="flex items-center gap-4"><div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48]"><span class="w-2 h-2 rounded-full bg-[#027A48]"></span><span class="font-label-sm text-label-sm font-semibold">Monitoring: Active</span></div><div class="relative"><button class="w-8 h-8 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-surface-container-lowest text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">notifications</span></button><span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[10px] font-semibold leading-none">3</span></div><div class="h-5 w-px bg-[#D9DEE5]"></div><div class="flex items-center gap-3"><div class="flex flex-col text-right"><span class="font-title-md text-title-md text-[#101828] leading-none">Sarah Jenkins</span><span class="font-label-sm text-[11px] text-[#64748B] leading-none mt-1">Analyst</span></div><button class="font-label-sm text-label-sm text-[#475467] hover:text-[#101828] px-2 py-1 rounded-[4px] hover:bg-[#F2F4F7] transition-colors flex items-center gap-1" type="button"><span class="material-symbols-outlined text-[16px]">logout</span><span>Logout</span></button></div></div></header><main class="w-full pt-14 flex-1 bg-[#F4F6F8]"><div class="max-w-[1400px] mx-auto p-6"><div class="flex flex-col w-full gap-5">
+<!-- Top Summary Banner & Context Bar -->
+<div class="bg-surface-container-lowest border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-[#101828]">Border Gateway Telemetry</span>
+<span class="px-2 py-0.5 rounded-[3px] text-label-sm font-label-sm bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5] font-semibold">SYNCHRONIZED</span>
+</div>
+<p class="font-code-sm text-code-sm text-[#475467] flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-[#64748B]">dns</span>
+<span>Real-time telemetry from border edge router <span class="text-[#101828] font-medium">core-gw-01.oit.campus.edu</span> (10.0.0.0/16)</span>
+</p>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Time Window Selector -->
+<div aria-label="Time window selector" class="inline-flex rounded-[6px] border border-[#D9DEE5] bg-[#FFFFFF] p-0.5 h-9" role="group">
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors" type="button">Last 15m</button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm bg-[#1D4ED8] text-white rounded-[4px] font-semibold" type="button">Last 1h</button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors" type="button">Last 6h</button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors" type="button">Last 24h</button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors" type="button">Custom</button>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-2">
+<button class="h-9 px-3 bg-[#FFFFFF] border border-[#D9DEE5] text-[#101828] font-label-sm text-label-sm rounded-[4px] hover:bg-[#F4F6F8] transition-colors flex items-center gap-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]" type="button">
+<span class="material-symbols-outlined text-[16px] text-[#475467]">download</span>
+<span>Export PCAP</span>
+</button>
+<button class="h-9 px-3 bg-[#1D4ED8] text-white font-label-sm text-label-sm rounded-[4px] hover:bg-[#1E40AF] transition-colors flex items-center gap-1.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]" type="button">
+<span class="material-symbols-outlined text-[16px] text-white">videocam</span>
+<span>Force Packet Capture</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Stat Cards Grid (4 columns) -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Card 1 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-[#475467]">TOTAL TRAFFIC (INGRESS)</span>
+<span class="material-symbols-outlined text-[18px] text-[#64748B]">speed</span>
+</div>
+<div class="mt-2 mb-1">
+<span class="font-headline-lg text-headline-lg font-semibold text-[#101828] tracking-tight">842.6 Mbps</span>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-[#F2F4F7]">
+<span class="font-label-sm text-label-sm text-[#027A48] flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>+12.4% vs last hour
+        </span>
+<span class="font-code-sm text-code-sm text-[#64748B]">142,890 pkts/s</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-[#475467]">ACTIVE ALERTS</span>
+<span class="material-symbols-outlined text-[18px] text-[#B42318]">notifications_active</span>
+</div>
+<div class="mt-2 mb-1 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-semibold text-[#101828]">14</span>
+<span class="font-body-sm text-body-sm text-[#64748B]">unacknowledged</span>
+</div>
+<div class="flex items-center gap-1.5 pt-1 border-t border-[#F2F4F7]">
+<span class="px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">3 High</span>
+<span class="px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">7 Med</span>
+<span class="px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">4 Low</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-[#475467]">ATTACK CLASSIFICATIONS (24H)</span>
+<span class="material-symbols-outlined text-[18px] text-[#64748B]">shield_with_heart</span>
+</div>
+<div class="mt-2 mb-1">
+<span class="font-headline-lg text-headline-lg font-semibold text-[#101828]">318</span>
+</div>
+<div class="grid grid-cols-4 gap-1 pt-1 border-t border-[#F2F4F7] font-code-sm text-code-sm">
+<div class="text-[#C2410C]"><span class="text-[#64748B]">DoS:</span> 184</div>
+<div class="text-[#1D4ED8]"><span class="text-[#64748B]">Prb:</span> 89</div>
+<div class="text-[#0F766E]"><span class="text-[#64748B]">R2L:</span> 38</div>
+<div class="text-[#A16207]"><span class="text-[#64748B]">U2R:</span> 7</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-[#475467]">MODEL INFERENCE LATENCY</span>
+<span class="material-symbols-outlined text-[18px] text-[#64748B]">memory</span>
+</div>
+<div class="mt-2 mb-1">
+<span class="font-headline-lg text-headline-lg font-semibold text-[#101828]">1.42 ms</span>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-[#F2F4F7]">
+<span class="font-body-sm text-body-sm text-[#475467] truncate">RF + XGBoost Ensemble</span>
+<span class="font-code-sm text-code-sm text-[#027A48]">0.00% drop</span>
+</div>
+</div>
+</div>
+<!-- Mid Section: 2-column layout (7:5 ratio) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+<!-- Left Column (7 cols): Network Traffic & Anomaly Detection Rate -->
+<div class="lg:col-span-7 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#D9DEE5] gap-2">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-[#101828]">Network Traffic &amp; Anomaly Detection Rate</h2>
+<p class="font-body-sm text-body-sm text-[#475467]">Ingress throughput vs baseline anomaly threshold</p>
+</div>
+<!-- Legend -->
+<div class="flex items-center gap-3 text-label-sm font-label-sm text-[#475467]">
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-[2px] bg-[#1D4ED8] inline-block"></span>
+<span>Observed (Mbps)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-0 border-t-2 border-dashed border-[#B42318] inline-block"></span>
+<span>Threshold (950)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3.5 h-0 border-t-2 border-dotted border-[#94A3B8] inline-block"></span>
+<span>Baseline</span>
+</div>
+</div>
+</div>
+<!-- SVG Chart -->
+<div class="w-full pt-4">
+<svg class="w-full h-56" fill="none" preserveaspectratio="none" viewbox="0 0 680 200">
+<!-- Horizontal Grid Lines -->
+<line stroke="#E5E7EB" stroke-width="1" x1="40" x2="670" y1="20" y2="20"></line>
+<line stroke="#E5E7EB" stroke-width="1" x1="40" x2="670" y1="60" y2="60"></line>
+<line stroke="#E5E7EB" stroke-width="1" x1="40" x2="670" y1="100" y2="100"></line>
+<line stroke="#E5E7EB" stroke-width="1" x1="40" x2="670" y1="140" y2="140"></line>
+<line stroke="#E5E7EB" stroke-width="1" x1="40" x2="670" y1="175" y2="175"></line>
+<!-- Y Axis Labels -->
+<text class="text-[10px] fill-[#64748B] font-code-sm" text-anchor="end" x="32" y="24">1000M</text>
+<text class="text-[10px] fill-[#64748B] font-code-sm" text-anchor="end" x="32" y="64">750M</text>
+<text class="text-[10px] fill-[#64748B] font-code-sm" text-anchor="end" x="32" y="104">500M</text>
+<text class="text-[10px] fill-[#64748B] font-code-sm" text-anchor="end" x="32" y="144">250M</text>
+<text class="text-[10px] fill-[#64748B] font-code-sm" text-anchor="end" x="32" y="178">0</text>
+<!-- Dashed Anomaly Threshold (at 950 Mbps => y=30) -->
+<line stroke="#B42318" stroke-dasharray="4 3" stroke-width="1.5" x1="40" x2="670" y1="30" y2="30"></line>
+<!-- Expected Baseline Dotted Line -->
+<polyline fill="none" points="40,115 100,112 160,110 220,105 280,102 340,98 400,95 460,92 520,90 580,94 640,92 670,90" stroke="#94A3B8" stroke-dasharray="2 3" stroke-width="1.5"></polyline>
+<!-- Observed Traffic Solid Line -->
+<polyline fill="none" points="40,130 90,122 140,128 190,115 240,108 290,112 340,94 390,82 440,78 490,46 540,58 590,52 640,48 670,44" stroke="#1D4ED8" stroke-width="2"></polyline>
+<!-- Peak Alert Dot Indicator -->
+<circle cx="490" cy="46" fill="#B42318" r="3.5" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="670" cy="44" fill="#1D4ED8" r="3"></circle>
+<!-- Time Labels (X Axis) -->
+<text class="text-[11px] fill-[#475467] font-code-sm" x="45" y="194">10:00</text>
+<text class="text-[11px] fill-[#475467] font-code-sm" x="195" y="194">10:15</text>
+<text class="text-[11px] fill-[#475467] font-code-sm" x="345" y="194">10:30</text>
+<text class="text-[11px] fill-[#475467] font-code-sm" x="495" y="194">10:45</text>
+<text class="text-[11px] fill-[#475467] font-code-sm" x="645" y="194">11:00</text>
+</svg>
+</div>
+<!-- Quick Metrics Strip below chart -->
+<div class="mt-auto pt-3 border-t border-[#F2F4F7] flex flex-wrap items-center justify-between text-body-sm font-body-sm text-[#475467]">
+<div class="flex items-center gap-1">
+<span>Observed Mean:</span>
+<span class="font-code-sm text-code-sm font-medium text-[#101828]">614.2 Mbps</span>
+</div>
+<div class="flex items-center gap-1">
+<span>Peak Spike:</span>
+<span class="font-code-sm text-code-sm font-medium text-[#B42318]">912.8 Mbps @ 10:48</span>
+</div>
+<div class="flex items-center gap-1">
+<span>Active Interface:</span>
+<span class="font-code-sm text-code-sm font-medium text-[#101828]">eth0 (10GbE SFP+)</span>
+</div>
+</div>
+</div>
+<!-- Right Column (5 cols): Attack Type Breakdown -->
+<div class="lg:col-span-5 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col justify-between">
+<div>
+<div class="pb-3 border-b border-[#D9DEE5] flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-[#101828]">Attack Type Breakdown</h2>
+<p class="font-body-sm text-body-sm text-[#475467]">Classified Incidents (KDD/NSL Schema)</p>
+</div>
+<span class="font-code-sm text-code-sm text-[#64748B]">N=318 total</span>
+</div>
+<!-- Proportional Stacked Bar -->
+<div class="w-full mt-4">
+<div class="w-full h-3 bg-[#E5E7EB] rounded-[3px] overflow-hidden flex">
+<div class="h-full bg-[#C2410C]" style="width: 58%;" title="DoS 58%"></div>
+<div class="h-full bg-[#1D4ED8]" style="width: 28%;" title="Probe 28%"></div>
+<div class="h-full bg-[#0F766E]" style="width: 11%;" title="R2L 11%"></div>
+<div class="h-full bg-[#A16207]" style="width: 3%;" title="U2R 3%"></div>
+</div>
+<div class="flex justify-between items-center text-[10px] font-code-sm text-[#64748B] mt-1">
+<span>0%</span>
+<span>50%</span>
+<span>100%</span>
+</div>
+</div>
+<!-- Classification List -->
+<div class="mt-4 flex flex-col divide-y divide-[#F2F4F7]">
+<!-- DoS -->
+<div class="py-2.5 flex items-start justify-between">
+<div class="flex items-start gap-2.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#C2410C] mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-[#101828]">DoS</span>
+<span class="text-body-sm font-body-sm text-[#475467]">(Denial of Service)</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#64748B]">SYN Flood, smurf, pod, back</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-code-table text-code-table font-semibold text-[#101828]">184</span>
+<span class="font-code-sm text-code-sm text-[#64748B] block">58%</span>
+</div>
+</div>
+<!-- Probe -->
+<div class="py-2.5 flex items-start justify-between">
+<div class="flex items-start gap-2.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#1D4ED8] mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-[#101828]">Probe</span>
+<span class="text-body-sm font-body-sm text-[#475467]">(Surveillance)</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#64748B]">nmap, portsweep, ipsweep</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-code-table text-code-table font-semibold text-[#101828]">89</span>
+<span class="font-code-sm text-code-sm text-[#64748B] block">28%</span>
+</div>
+</div>
+<!-- R2L -->
+<div class="py-2.5 flex items-start justify-between">
+<div class="flex items-start gap-2.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#0F766E] mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-[#101828]">R2L</span>
+<span class="text-body-sm font-body-sm text-[#475467]">(Remote to Local)</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#64748B]">ftp_write, guess_passwd, imap</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-code-table text-code-table font-semibold text-[#101828]">38</span>
+<span class="font-code-sm text-code-sm text-[#64748B] block">11%</span>
+</div>
+</div>
+<!-- U2R -->
+<div class="py-2.5 flex items-start justify-between">
+<div class="flex items-start gap-2.5">
+<span class="w-2.5 h-2.5 rounded-[2px] bg-[#A16207] mt-1 shrink-0"></span>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-[#101828]">U2R</span>
+<span class="text-body-sm font-body-sm text-[#475467]">(User to Root)</span>
+</div>
+<span class="font-code-sm text-code-sm text-[#64748B]">buffer_overflow, loadmodule, perl</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-code-table text-code-table font-semibold text-[#101828]">7</span>
+<span class="font-code-sm text-code-sm text-[#64748B] block">3%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-3 border-t border-[#F2F4F7] flex items-center justify-between text-body-sm font-body-sm text-[#64748B]">
+<span>NSL-KDD Feature Set v2</span>
+<button class="text-label-sm font-label-sm text-[#1D4ED8] hover:underline flex items-center gap-0.5" type="button">
+<span>View Matrix</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Recent High-Priority Security Incidents -->
+<div class="bg-[#FFFFFF] border border-[#D9DEE5] rounded-[6px] shadow-[0_1px_2px_rgba(16,24,40,0.05)] flex flex-col">
+<!-- Card Header with Search and Filter -->
+<div class="p-4 border-b border-[#D9DEE5] flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-[#101828]">Recent High-Priority Security Incidents</h2>
+<p class="font-body-sm text-body-sm text-[#475467]">Real-time detection events flagged by anomaly classifier pipeline</p>
+</div>
+<div class="flex items-center gap-2.5">
+<!-- Search filter input -->
+<div class="relative w-64 md:w-80">
+<span class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none text-[#98A2B3]">
+<span class="material-symbols-outlined text-[16px]">search</span>
+</span>
+<input class="w-full h-8 pl-8 pr-3 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] font-body-md text-body-md text-[#101828] placeholder-[#98A2B3] focus:outline-none focus:border-[#1D4ED8]" placeholder="Filter by IP, signature, or subnet..." type="text"/>
+</div>
+<!-- Severity dropdown filter -->
+<div class="relative">
+<select class="h-8 pl-2.5 pr-8 bg-[#FFFFFF] border border-[#D9DEE5] rounded-[4px] font-label-sm text-label-sm text-[#101828] focus:outline-none focus:border-[#1D4ED8] appearance-none cursor-pointer">
+<option>All Severities</option>
+<option>High Severity only</option>
+<option>Medium &amp; High</option>
+<option>Low Severity</option>
+</select>
+<span class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-[#64748B]">
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</span>
+</div>
+</div>
+</div>
+<!-- Data Table Container -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="h-8 bg-[#F4F6F8] border-b border-[#D9DEE5]">
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Alert ID</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Timestamp (UTC)</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Severity</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Attack Class</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Source IP:Port</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Destination IP:Port</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider">Detected Signature</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider text-right">Confidence</th>
+<th class="px-3 text-label-sm font-label-sm text-[#475467] uppercase tracking-wider text-center">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#D9DEE5] text-[13px]">
+<!-- Row 1 -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table font-semibold text-[#1D4ED8]">ALT-9402</td>
+<td class="px-3 font-code-sm text-code-sm text-[#475467]">2025-05-14 10:42:18</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FFECE5] text-[#C2410C]">DoS</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">198.51.100.44:44321</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.8.2:80</td>
+<td class="px-3 text-[#101828] font-body-sm text-body-sm">TCP SYN Flood (&gt;18k syn/s)</td>
+<td class="px-3 font-code-table text-code-table text-right text-[#101828]">99.4%</td>
+<td class="px-3 text-center">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px] transition-colors" type="button">Inspect</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table font-semibold text-[#1D4ED8]">ALT-9401</td>
+<td class="px-3 font-code-sm text-code-sm text-[#475467]">2025-05-14 10:38:02</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#E6F4F2] text-[#0F766E]">R2L</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">203.0.113.89:51224</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.12.105:21</td>
+<td class="px-3 text-[#101828] font-body-sm text-body-sm">FTP anonymous auth brute-force</td>
+<td class="px-3 font-code-table text-code-table text-right text-[#101828]">96.8%</td>
+<td class="px-3 text-center">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px] transition-colors" type="button">Inspect</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table font-semibold text-[#1D4ED8]">ALT-9398</td>
+<td class="px-3 font-code-sm text-code-sm text-[#475467]">2025-05-14 10:29:45</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">Medium</span>
+</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#EFF4FE] text-[#1D4ED8]">Probe</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">192.0.2.14:38902</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.0.0/24:multiple</td>
+<td class="px-3 text-[#101828] font-body-sm text-body-sm">Stealth FIN Scan across 1,024 ports</td>
+<td class="px-3 font-code-table text-code-table text-right text-[#101828]">92.1%</td>
+<td class="px-3 text-center">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px] transition-colors" type="button">Inspect</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table font-semibold text-[#1D4ED8]">ALT-9395</td>
+<td class="px-3 font-code-sm text-code-sm text-[#475467]">2025-05-14 10:14:11</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">High</span>
+</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FEF9EE] text-[#A16207]">U2R</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.102.45:49110</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.2.1:22</td>
+<td class="px-3 text-[#101828] font-body-sm text-body-sm">Privilege Escalation via SUID exploit</td>
+<td class="px-3 font-code-table text-code-table text-right text-[#101828]">98.2%</td>
+<td class="px-3 text-center">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px] transition-colors" type="button">Inspect</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table font-semibold text-[#1D4ED8]">ALT-9390</td>
+<td class="px-3 font-code-sm text-code-sm text-[#475467]">2025-05-14 09:55:22</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">Medium</span>
+</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#FFECE5] text-[#C2410C]">DoS</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">198.51.100.180:53</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.8.10:53</td>
+<td class="px-3 text-[#101828] font-body-sm text-body-sm">DNS Amplification query reflection</td>
+<td class="px-3 font-code-table text-code-table text-right text-[#101828]">94.5%</td>
+<td class="px-3 text-center">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px] transition-colors" type="button">Inspect</button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="h-10 hover:bg-[#F8FAFC] transition-colors">
+<td class="px-3 font-code-table text-code-table font-semibold text-[#1D4ED8]">ALT-9386</td>
+<td class="px-3 font-code-sm text-code-sm text-[#475467]">2025-05-14 09:41:07</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">Low</span>
+</td>
+<td class="px-3">
+<span class="inline-block px-1.5 py-0.5 rounded-[3px] text-[11px] font-label-sm font-semibold bg-[#EFF4FE] text-[#1D4ED8]">Probe</span>
+</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">198.51.100.99:58102</td>
+<td class="px-3 font-code-table text-code-table text-[#101828]">10.14.100.1:8080</td>
+<td class="px-3 text-[#101828] font-body-sm text-body-sm">HTTP OPTIONS method enumeration</td>
+<td class="px-3 font-code-table text-code-table text-right text-[#101828]">84.0%</td>
+<td class="px-3 text-center">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px] transition-colors" type="button">Inspect</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="px-4 py-3 border-t border-[#D9DEE5] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<span class="font-body-sm text-body-sm text-[#475467]">
+        Showing <span class="font-medium text-[#101828]">6</span> of <span class="font-medium text-[#101828]">14</span> active alerts
+      </span>
+<div class="flex items-center gap-1">
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] text-[#98A2B3] rounded-[3px] font-label-sm text-[11px] cursor-not-allowed" disabled="" type="button">
+          Previous
+        </button>
+<button class="h-7 px-2.5 bg-[#1D4ED8] text-white rounded-[3px] font-label-sm text-[11px] font-semibold" type="button">
+          1
+        </button>
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px]" type="button">
+          2
+        </button>
+<button class="h-7 px-2.5 bg-[#FFFFFF] border border-[#D9DEE5] hover:bg-[#F2F4F7] text-[#101828] rounded-[3px] font-label-sm text-[11px]" type="button">
+          Next
+        </button>
+</div>
+</div>
+</div>
+</div></div></main></div></body></html>
