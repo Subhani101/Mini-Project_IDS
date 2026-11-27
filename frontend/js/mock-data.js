@@ -7,17 +7,17 @@ window.NidsMock = {
 
   /* ── Current user ── */
   currentUser: {
-    id: 'usr-001',
-    name: 'Sarah Jenkins',
-    email: 'sarah.jenkins@campus.edu',
+    id: 'usr-002',
+    name: 'Analyst 01',
+    email: 'analyst01@campus.edu',
     role: 'Analyst',
     avatar: null,
     lastLogin: '2026-11-26T09:14:00Z',
   },
 
-  /* ── Prototype credentials (shown as a hint on the login page) ── */
+  /* ── Prototype credentials ── */
   credentials: [
-    { email: 'sarah.jenkins@campus.edu', password: 'nids2026', role: 'Analyst' },
+    { email: 'analyst01@campus.edu', password: 'nids2026', role: 'Analyst' },
     { email: 'admin@campus.edu', password: 'admin2026', role: 'Admin' },
   ],
 
@@ -169,18 +169,18 @@ window.NidsMock = {
 
   /* ── Users ── */
   users: [
-    { id: 'usr-001', name: 'Sarah Jenkins', email: 'sarah.jenkins@campus.edu', role: 'Analyst', status: 'Active', lastActive: '2026-11-26T11:38:00Z' },
-    { id: 'usr-002', name: 'James Morgan', email: 'james.morgan@campus.edu', role: 'Admin', status: 'Active', lastActive: '2026-11-26T10:05:00Z' },
-    { id: 'usr-003', name: 'Priya Sharma', email: 'priya.sharma@campus.edu', role: 'Viewer', status: 'Active', lastActive: '2026-11-25T16:22:00Z' },
+    { id: 'usr-001', name: 'Administrator', email: 'admin@campus.edu', role: 'Admin', status: 'Active', lastActive: '2026-11-26T10:05:00Z' },
+    { id: 'usr-002', name: 'Analyst 01', email: 'analyst01@campus.edu', role: 'Analyst', status: 'Active', lastActive: '2026-11-26T11:38:00Z' },
+    { id: 'usr-003', name: 'Analyst 02', email: 'analyst02@campus.edu', role: 'Analyst', status: 'Active', lastActive: '2026-11-25T16:22:00Z' },
   ],
 
   /* ── Audit log ── */
   auditLog: [
-    { id: 'aud-001', timestamp: '2026-11-26T11:38:00Z', user: 'Sarah Jenkins', action: 'Reviewed alert ALT-1040', category: 'Alert' },
-    { id: 'aud-002', timestamp: '2026-11-26T10:05:00Z', user: 'James Morgan', action: 'Updated detection threshold', category: 'Settings' },
-    { id: 'aud-003', timestamp: '2026-11-25T16:22:00Z', user: 'Priya Sharma', action: 'Exported weekly report', category: 'Report' },
-    { id: 'aud-004', timestamp: '2026-11-25T09:30:00Z', user: 'James Morgan', action: 'Added user Priya Sharma', category: 'User' },
-    { id: 'aud-005', timestamp: '2026-11-24T14:11:00Z', user: 'Sarah Jenkins', action: 'Started NSL-KDD replay', category: 'Replay' },
+    { id: 'aud-001', timestamp: '2026-11-26T11:38:00Z', user: 'Analyst 01', action: 'Reviewed alert ALT-1040', category: 'Alert' },
+    { id: 'aud-002', timestamp: '2026-11-26T10:05:00Z', user: 'Administrator', action: 'Updated detection threshold', category: 'Settings' },
+    { id: 'aud-003', timestamp: '2026-11-25T16:22:00Z', user: 'Analyst 02', action: 'Exported weekly report', category: 'Report' },
+    { id: 'aud-004', timestamp: '2026-11-25T09:30:00Z', user: 'Administrator', action: 'Added user Analyst 02', category: 'User' },
+    { id: 'aud-005', timestamp: '2026-11-24T14:11:00Z', user: 'Analyst 01', action: 'Started NSL-KDD replay', category: 'Replay' },
   ],
 
   /* ── Reports ── */
@@ -202,8 +202,8 @@ window.NidsMock = {
 
   /* ── Profile ── */
   profile: {
-    name: 'Sarah Jenkins',
-    email: 'sarah.jenkins@campus.edu',
+    name: 'Analyst 01',
+    email: 'analyst01@campus.edu',
     role: 'Analyst',
     mfaEnabled: false,
     notificationPrefs: { email: true, dashboard: true },

@@ -13,7 +13,7 @@
   var USE_MOCK = true;
   var API_BASE_URL = '/api/v1';
   var MOCK_DELAY_MS = 180;
-  var STORE_KEY = 'nids_mock_state_v1';
+  var STORE_KEY = 'nids_mock_state_v2';
 
   function getConfig() {
     var c = window.NidsConfig || {};
@@ -61,8 +61,13 @@
   /* ── Mock JSON loader with sessionStorage state persistence ── */
   var memoryStore = null;
 
+  function getMockPath(filename) {
+    var p = (window.location && window.location.pathname) || '';
+    return p.indexOf('/pages/') !== -1 ? ('../js/mock/' + filename) : ('js/mock/' + filename);
+  }
+
   function loadJson(filename) {
-    return fetch('../js/mock/' + filename)
+    return fetch(getMockPath(filename))
       .then(function (r) {
         if (!r.ok) throw new Error('Failed to load ' + filename);
         return r.json();
@@ -73,6 +78,13 @@
         if (filename === 'users.json') return { mockOtp: '123456', users: m.users || [] };
         if (filename === 'alerts.json') return { alerts: m.alerts || [] };
         if (filename === 'models.json') return m.modelsData || { activeModelId: 'ensemble', models: m.models || [], confusionMatrix5Class: { labels: [], matrix: [] } };
+        if (filename === 'sensors.json') return { sensors: (m.systemData && m.systemData.sensors) || [] };
+        if (filename === 'incidents.json') return { incidents: (m.systemData && m.systemData.incidents) || [] };
+        if (filename === 'rules.json') return { rules: (m.systemData && m.systemData.rules) || [] };
+        if (filename === 'audit.json') return { audit: (m.systemData && m.systemData.audit) || [] };
+        if (filename === 'reports.json') return { reports: (m.systemData && m.systemData.reports) || [] };
+        if (filename === 'tokens.json') return { tokens: [] };
+        if (filename === 'sessions.json') return { sessions: [] };
         if (filename === 'system.json') return m.systemData || { sensors: [], incidents: [], rules: [], audit: [], reports: [] };
         return {};
       });
@@ -92,23 +104,36 @@
       loadJson('users.json'),
       loadJson('alerts.json'),
       loadJson('models.json'),
-      loadJson('system.json'),
+      loadJson('sensors.json'),
+      loadJson('incidents.json'),
+      loadJson('rules.json'),
+      loadJson('audit.json'),
+      loadJson('reports.json'),
+      loadJson('tokens.json'),
+      loadJson('sessions.json'),
     ]).then(function (parts) {
       var usersDoc = parts[0] || {};
       var alertsDoc = parts[1] || {};
       var modelsDoc = parts[2] || {};
-      var sysDoc = parts[3] || {};
+      var sensorsDoc = parts[3] || {};
+      var incidentsDoc = parts[4] || {};
+      var rulesDoc = parts[5] || {};
+      var auditDoc = parts[6] || {};
+      var reportsDoc = parts[7] || {};
+      var tokensDoc = parts[8] || {};
+      var sessionsDoc = parts[9] || {};
 
       memoryStore = {
         mockOtp: usersDoc.mockOtp || '123456',
         users: usersDoc.users || [],
         alerts: alertsDoc.alerts || [],
         modelsData: modelsDoc,
-        sensors: sysDoc.sensors || [],
-        incidents: sysDoc.incidents || [],
-        rules: sysDoc.rules || [],
-        audit: sysDoc.audit || [],
-        reports: sysDoc.reports || [],
+        sensors: sensorsDoc.sensors || [],
+        incidents: incidentsDoc.incidents || [],
+        rules: rulesDoc.rules || [],
+        audit: auditDoc.audit || [],
+        reports: reportsDoc.reports || [],
+        tokens: tokensDoc.tokens || [],
         resetTokens: {},
         settings: {
           gatewayName: 'Campus Border Gateway',
@@ -117,9 +142,8 @@
           retentionDays: 30,
           alertThreshold: 0.75,
         },
-        sessions: [
-          { id: 'SES-01', device: 'Windows · Edge Browser', ip: '10.0.2.14', current: true, lastActive: 'Just now' },
-          { id: 'SES-02', device: 'Linux · SOC Terminal', ip: '10.0.2.21', current: false, lastActive: '2 hours ago' },
+        sessions: sessionsDoc.sessions || [
+          { id: 'SES-01', device: 'Windows · Edge Browser', ip: '10.0.2.14', started: 'Today', current: true, lastActive: 'Active now' },
         ],
       };
       saveMockState();
@@ -298,7 +322,8 @@
       return wait().then(ensureMockState).then(function (s) {
         var list = s.alerts.slice();
         if (filters) {
-          if (filters.type && filters.type !== 'all') list = list.filter(function (a) { return a.attack_type === filters.type; });
+          var fType = filters.type || filters.attackType;
+          if (fType && fType !== 'all') list = list.filter(function (a) { return a.attack_type === fType; });
           if (filters.priority && filters.priority !== 'all') list = list.filter(function (a) { return a.priority_label === filters.priority; });
           if (filters.status && filters.status !== 'all') list = list.filter(function (a) { return a.status === filters.status; });
           if (filters.search) {
@@ -334,8 +359,9 @@
       return wait().then(ensureMockState).then(function (s) {
         var found = s.alerts.find(function (a) { return a.id === id; });
         if (!found) return fail('Alert not found.');
-        found.status = decision === 'confirm' ? 'Confirmed' : 'False positive';
-        addAuditEntry(s, decision === 'confirm' ? 'ALERT_CONFIRM' : 'ALERT_FALSE_POSITIVE', id, reason || ('Marked ' + found.status));
+        var isConfirm = decision === 'confirm' || decision === 'Confirmed Attack' || decision === 'Confirmed';
+        found.status = isConfirm ? 'Confirmed' : 'False Positive';
+        addAuditEntry(s, isConfirm ? 'ALERT_CONFIRM' : 'ALERT_FALSE_POSITIVE', id, reason || ('Marked ' + found.status));
         saveMockState();
         return ok(Object.assign({}, found));
       });
@@ -633,11 +659,19 @@
             return a.actor.toLowerCase().includes(q) || a.action.toLowerCase().includes(q) || a.target.toLowerCase().includes(q) || a.details.toLowerCase().includes(q);
           });
         }
-        if (filters && filters.action && filters.action !== 'all') {
+        if (filters && filters.action && filters.action !== 'all' && filters.action !== 'ALL') {
           list = list.filter(function (a) { return a.action === filters.action; });
+        }
+        if (filters && filters.user && filters.user !== 'all' && filters.user !== 'ALL') {
+          list = list.filter(function (a) { return a.actor === filters.user || a.user === filters.user; });
         }
         return ok(list);
       });
+    },
+
+    getTokens: function () {
+      if (!getConfig().USE_MOCK) return realFetch('GET', '/auth/tokens');
+      return wait(100).then(ensureMockState).then(function (s) { return ok((s.tokens || []).slice()); });
     },
 
     /* ── Settings (Admin only) ── */

@@ -41,7 +41,7 @@
         var idLower = String(email || '').trim().toLowerCase();
         var match = creds.find(function (c) {
           var shortName = c.email.split('@')[0].toLowerCase();
-          var alias = shortName === 'sarah.jenkins' ? 'sjenkins' : shortName;
+          var alias = shortName;
           return (c.email.toLowerCase() === idLower || shortName === idLower || alias === idLower) && c.password === password;
         });
         if (match) return delay({ token: 'mock-jwt-' + Date.now(), user: Object.assign({}, mock().currentUser, { email: match.email, role: match.role, name: match.role === 'Admin' ? 'System Admin' : mock().currentUser.name }) });
