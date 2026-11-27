@@ -195,9 +195,83 @@
     }, 3500);
   }
 
+  /** Safe DOM element builder (never uses raw innerHTML for text) */
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === 'className') node.className = attrs[k];
+        else if (k === 'text') node.textContent = attrs[k];
+        else if (k.indexOf('on') === 0 && typeof attrs[k] === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+        } else {
+          node.setAttribute(k, attrs[k]);
+        }
+      });
+    }
+    if (children) {
+      (Array.isArray(children) ? children : [children]).forEach(function (c) {
+        if (c == null) return;
+        node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      });
+    }
+    return node;
+  }
+
+  /** Accessible modal dialog */
+  function openModal(opts) {
+    var backdrop = el('div', { className: 'nids-modal-backdrop', role: 'dialog', 'aria-modal': 'true' });
+    var modal = el('div', { className: 'nids-modal' });
+    var header = el('div', { className: 'flex items-center justify-between mb-4' }, [
+      el('h3', { className: 'text-[16px] font-semibold text-[#101828]', text: opts.title || 'Confirm' }),
+      el('button', {
+        type: 'button',
+        className: 'text-[#64748B] hover:text-[#101828] px-2 py-1 text-[16px]',
+        'aria-label': 'Close',
+        text: '✕',
+        onClick: close,
+      }),
+    ]);
+    var body = el('div', { className: 'mb-5 text-[14px] text-[#475467]' });
+    if (typeof opts.body === 'string') body.textContent = opts.body;
+    else if (opts.body) body.appendChild(opts.body);
+
+    var footer = el('div', { className: 'flex items-center justify-end gap-2' });
+    var cancelBtn = el('button', { type: 'button', className: 'nids-btn-secondary', text: opts.cancelLabel || 'Cancel', onClick: close });
+    var confirmBtn = el('button', {
+      type: 'button',
+      className: opts.confirmClass || 'nids-btn-primary',
+      text: opts.confirmLabel || 'Confirm',
+      onClick: async function () {
+        if (opts.onConfirm) {
+          var keepOpen = await opts.onConfirm(close);
+          if (keepOpen === false) return;
+        }
+        close();
+      },
+    });
+    footer.appendChild(cancelBtn);
+    footer.appendChild(confirmBtn);
+    modal.appendChild(header);
+    modal.appendChild(body);
+    modal.appendChild(footer);
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+    }
+    return close;
+  }
+
   window.NidsUI = {
     icon: icon,
     icons: icons,
+    el: el,
+    openModal: openModal,
     withState: withState,
     formatDate: formatDate,
     formatNumber: formatNumber,
