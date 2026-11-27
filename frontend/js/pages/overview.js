@@ -33,18 +33,22 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!tbody) return;
     tbody.textContent = '';
     alerts.slice(0, 6).forEach(function (a) {
+      var srcIp = a.src_ip || a.srcIp || '—';
+      var dstIp = a.dst_ip || a.dstIp || '—';
+      var atype = a.attack_type || a.attackType || 'Unknown';
+      var prioLabel = a.priority_label || (typeof a.priority === 'string' ? a.priority : 'Low');
       var tr = window.NidsUI.el('tr', {
         className: 'cursor-pointer hover:bg-[#F8FAFC] transition-colors',
         onClick: function () {
           window.location.href = 'alert-detail.html?id=' + encodeURIComponent(a.id);
         },
       }, [
-        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#475467]' }, (a.timestamp || '').slice(11, 19) || '—'),
-        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#101828]' }, a.srcIp || '—'),
-        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#101828]' }, a.dstIp || '—'),
-        window.NidsUI.el('td', { className: 'px-4 text-[#101828] font-medium' }, (a.attackType || 'Unknown') + (a.subtype ? ' (' + a.subtype + ')' : '')),
-        window.NidsUI.el('td', { className: 'px-4' }, [prioBadge(a.priority)]),
-        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] font-medium text-right text-[#101828]' }, ((Number(a.confidence || 0) * 100).toFixed(1)) + '%'),
+        window.NidsUI.el('td', { className: 'px-4 text-[13px] text-[#475467] whitespace-nowrap' }, (a.timestamp || '').replace('T', ' ').slice(0, 19) || '—'),
+        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#101828]' }, srcIp),
+        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#101828]' }, dstIp),
+        window.NidsUI.el('td', { className: 'px-4 text-[#101828] font-medium' }, atype + (a.subtype ? ' (' + a.subtype + ')' : '')),
+        window.NidsUI.el('td', { className: 'px-4' }, [prioBadge(prioLabel)]),
+        window.NidsUI.el('td', { className: 'px-4 text-[13px] font-medium text-right text-[#101828]' }, ((Number(a.confidence || 0) * 100).toFixed(1)) + '%'),
       ]);
       tbody.appendChild(tr);
     });

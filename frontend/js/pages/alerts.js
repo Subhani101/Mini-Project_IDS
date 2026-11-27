@@ -24,8 +24,12 @@ document.addEventListener('DOMContentLoaded', function () {
   var retryBtn = document.getElementById('btn-retry-alerts');
   var exportBtn = document.getElementById('alerts-export-btn');
   var tbody = document.querySelector('#view-default tbody');
-  var pageSizeSelect = document.querySelector('#view-default select');
-  var paginationWrap = document.querySelector('#view-default .flex.items-center.gap-1');
+  var pageSizeSelect = document.getElementById('alerts-page-size');
+  var paginationWrap = document.getElementById('alerts-pagination');
+  var totalBadge = document.getElementById('alerts-total-badge');
+  var showingStart = document.getElementById('alerts-showing-start');
+  var showingEnd = document.getElementById('alerts-showing-end');
+  var showingTotal = document.getElementById('alerts-showing-total');
 
   var allAlerts = [];
   var sortKey = 'priority';
@@ -44,9 +48,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function statusBadge(st) {
     var cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#F2F4F7] text-[#475467]';
-    if (st === 'Confirmed Attack') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#FEF3F2] text-[#B42318]';
+    if (st === 'Confirmed Attack' || st === 'Confirmed') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#FEF3F2] text-[#B42318]';
     else if (st === 'Quarantined') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#FFFAEB] text-[#B54708]';
     else if (st === 'Revoked') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#F5F3FF] text-[#6D28D9]';
+    else if (st === 'False Positive') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#ECFDF3] text-[#027A48]';
     return window.NidsUI.el('span', { className: cls }, st || 'Unreviewed');
   }
 
@@ -83,8 +88,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var va = a[sortKey];
       var vb = b[sortKey];
       if (sortKey === 'priority') {
-        va = PRIO_RANK[a.priority] || 0;
-        vb = PRIO_RANK[b.priority] || 0;
+        va = Number(a.priority || 0) || (PRIO_RANK[a.priority_label] || 0);
+        vb = Number(b.priority || 0) || (PRIO_RANK[b.priority_label] || 0);
       } else if (sortKey === 'confidence') {
         va = Number(a.confidence || 0);
         vb = Number(b.confidence || 0);
@@ -97,18 +102,30 @@ document.addEventListener('DOMContentLoaded', function () {
       return 0;
     });
 
-    var totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+    var totalCount = sorted.length;
+    var totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
     if (currentPage > totalPages) currentPage = totalPages;
     var start = (currentPage - 1) * pageSize;
     var pageItems = sorted.slice(start, start + pageSize);
 
+    if (totalBadge) totalBadge.textContent = totalCount.toLocaleString() + ' alert' + (totalCount === 1 ? '' : 's');
+    if (showingStart) showingStart.textContent = totalCount ? String(start + 1) : '0';
+    if (showingEnd) showingEnd.textContent = String(start + pageItems.length);
+    if (showingTotal) showingTotal.textContent = totalCount.toLocaleString();
+
     if (!pageItems.length) {
       showView('empty');
+      if (paginationWrap) paginationWrap.textContent = '';
       return;
     }
     showView('default');
 
     pageItems.forEach(function (a) {
+      var prioLabel = a.priority_label || (typeof a.priority === 'string' ? a.priority : 'Low');
+      var srcIp = a.src_ip || a.srcIp || '—';
+      var dstIp = a.dst_ip || a.dstIp || '—';
+      var proto = (a.protocol_type || a.protocol || 'TCP').toUpperCase();
+      var atype = a.attack_type || a.attackType || 'Unknown';
       var fpBtn = window.NidsUI.el('button', {
         type: 'button',
         className: 'nids-btn-sm nids-btn-secondary',
@@ -145,7 +162,7 @@ document.addEventListener('DOMContentLoaded', function () {
           openReasonModal('Emergency Quarantine — ' + a.id, 'Quarantine', function (reason) {
             window.NidsApi.quarantineAlert(a.id, reason).then(function (r) {
               if (r && r.ok) {
-                window.NidsUI.showToast('Quarantined ' + a.srcIp + '.', 'info');
+                window.NidsUI.showToast('Quarantined ' + srcIp + '.', 'info');
                 loadAlerts();
               }
             });
@@ -180,14 +197,14 @@ document.addEventListener('DOMContentLoaded', function () {
           window.location.href = 'alert-detail.html?id=' + encodeURIComponent(a.id);
         },
       }, [
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [prioBadge(a.priority)]),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#475467]' }, (a.timestamp || '').slice(11, 19) || '—'),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#101828] font-medium' }, a.srcIp || '—'),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#101828]' }, a.dstIp || '—'),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#475467]' }, a.protocol || 'TCP'),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [prioBadge(prioLabel)]),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[13px] text-[#475467]' }, (a.timestamp || '').replace('T', ' ').slice(0, 19) || '—'),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#101828] font-medium' }, srcIp),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#101828]' }, dstIp),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#475467]' }, proto),
         window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#475467]' }, a.service || '—'),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#101828] font-medium' }, (a.attackType || 'Unknown') + (a.subtype ? ' (' + a.subtype + ')' : '')),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-right text-[#101828]' }, ((Number(a.confidence || 0) * 100).toFixed(1)) + '%'),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#101828] font-medium' }, atype + (a.subtype ? ' (' + a.subtype + ')' : '')),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[13px] text-right text-[#101828]' }, ((Number(a.confidence || 0) * 100).toFixed(1)) + '%'),
         window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [statusBadge(a.status)]),
         window.NidsUI.el('td', { className: 'px-3 py-2 whitespace-nowrap text-right' }, [
           window.NidsUI.el('div', { className: 'inline-flex items-center gap-1' }, actions),
@@ -204,15 +221,41 @@ document.addEventListener('DOMContentLoaded', function () {
         disabled: currentPage <= 1,
         onClick: function () { currentPage -= 1; renderTable(); },
       }, 'Previous');
-      var info = window.NidsUI.el('span', { className: 'px-2 text-[13px] text-[#475467]' }, 'Page ' + currentPage + ' of ' + totalPages);
+      paginationWrap.appendChild(prev);
+
+      var pages = [];
+      if (totalPages <= 7) {
+        for (var p = 1; p <= totalPages; p++) pages.push(p);
+      } else {
+        pages.push(1);
+        if (currentPage > 3) pages.push('...');
+        var winStart = Math.max(2, currentPage - 1);
+        var winEnd = Math.min(totalPages - 1, currentPage + 1);
+        for (var w = winStart; w <= winEnd; w++) pages.push(w);
+        if (currentPage < totalPages - 2) pages.push('...');
+        pages.push(totalPages);
+      }
+      pages.forEach(function (item) {
+        if (item === '...') {
+          paginationWrap.appendChild(window.NidsUI.el('span', { className: 'px-1.5 text-[#98A2B3]' }, '…'));
+          return;
+        }
+        var isCurr = item === currentPage;
+        paginationWrap.appendChild(window.NidsUI.el('button', {
+          type: 'button',
+          className: isCurr
+            ? 'h-[30px] min-w-[30px] px-2 rounded-[4px] bg-[#17335A] text-white text-[13px] font-semibold flex items-center justify-center'
+            : 'h-[30px] min-w-[30px] px-2 rounded-[4px] border border-[#D9DEE5] bg-white text-[13px] font-medium text-[#344054] hover:bg-[#F9FAFB] flex items-center justify-center',
+          onClick: function () { currentPage = item; renderTable(); },
+        }, String(item)));
+      });
+
       var next = window.NidsUI.el('button', {
         type: 'button',
         className: 'nids-btn-sm nids-btn-secondary',
         disabled: currentPage >= totalPages,
         onClick: function () { currentPage += 1; renderTable(); },
       }, 'Next');
-      paginationWrap.appendChild(prev);
-      paginationWrap.appendChild(info);
       paginationWrap.appendChild(next);
     }
   }
@@ -239,7 +282,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Wire sortable headers
-  var colKeys = ['priority', 'timestamp', 'srcIp', 'dstIp', 'protocol', 'service', 'attackType', 'confidence', 'status'];
+  var colKeys = ['priority', 'timestamp', 'src_ip', 'dst_ip', 'protocol_type', 'service', 'attack_type', 'confidence', 'status'];
   document.querySelectorAll('#view-default thead th').forEach(function (th, idx) {
     var key = colKeys[idx];
     if (!key) return;

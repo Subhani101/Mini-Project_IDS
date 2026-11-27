@@ -88,21 +88,21 @@ document.addEventListener('DOMContentLoaded', () => {
         : `<span class="text-xs text-tertiary" title="Download restricted">—</span>`;
 
       tr.innerHTML = `
-        <td class="px-4 py-2.5 font-medium text-on-surface">${escTxt(r.name)}</td>
+        <td class="px-4 py-2.5 font-medium text-on-surface">${escTxt(r.title || r.name)}</td>
         <td class="px-3 py-2.5">
           <span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
             ${escTxt(r.type || 'REPORT')}
           </span>
         </td>
-        <td class="px-3 py-2.5 font-code-sm text-code-sm text-tertiary">${escTxt(r.createdAt || '—')}</td>
+        <td class="px-3 py-2.5 text-[13px] text-tertiary whitespace-nowrap">${escTxt((r.createdAt || '—').replace('T', ' ').slice(0, 19))}</td>
         <td class="px-3 py-2.5">
-          <span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] bg-surface-container-high text-primary font-code-sm text-code-sm font-semibold">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded-[3px] bg-surface-container-high text-primary text-[12px] font-semibold">
             ${escTxt(r.format || 'PDF')}
           </span>
         </td>
-        <td class="px-3 py-2.5 font-code-sm text-code-sm text-right text-tertiary">${escTxt(r.size || '—')}</td>
-        <td class="px-4 py-2.5 text-on-surface-variant font-code-sm text-code-sm">${escTxt(r.scope || '—')}</td>
-        <td class="px-3 py-2.5 text-tertiary" id="report-author-${escTxt(r.id)}">—</td>
+        <td class="px-3 py-2.5 text-[13px] text-right text-tertiary whitespace-nowrap">${escTxt(r.size || '—')}</td>
+        <td class="px-4 py-2.5 text-on-surface-variant text-[13px]">${escTxt(r.range || r.scope || '—')}</td>
+        <td class="px-3 py-2.5 text-tertiary" id="report-author-${escTxt(r.id)}">${escTxt(r.createdBy || '—')}</td>
         <td class="px-4 py-2.5 text-right">
           <div class="inline-flex items-center gap-1.5">${dlBtn}</div>
         </td>`;
