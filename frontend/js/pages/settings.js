@@ -5,7 +5,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   if (window.NidsAuth && !window.NidsAuth.requireAdmin()) return;
 
-  window.NidsData.getSettings().then((s) => {
+  (window.NidsApi ? window.NidsApi.getSettings() : Promise.resolve(null)).then((s) => {
     const medInput = document.getElementById('input-thresh-med');
     if (medInput && s && s.mediumThreshold != null) {
       medInput.value = String(s.mediumThreshold);
@@ -34,7 +34,7 @@ window.saveSettings = function () {
     replaySpeed: slider ? Number(slider.value) : 20,
   };
 
-  window.NidsData.saveSettings(payload).then(() => {
+  (window.NidsApi ? window.NidsApi.saveSettings(payload) : Promise.resolve()).then(() => {
     if (noticeSaved) noticeSaved.classList.remove('hidden');
     if (noticeWarning) noticeWarning.classList.add('hidden');
     if (window.NidsUI) window.NidsUI.showToast('Settings saved.');
