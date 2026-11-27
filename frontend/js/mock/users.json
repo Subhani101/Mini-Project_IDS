@@ -1,0 +1,51 @@
+{
+  "_notice": "MOCK ONLY: remove when real authentication is connected",
+  "mockOtp": "123456",
+  "users": [
+    {
+      "id": "usr-001",
+      "name": "Sarah Jenkins",
+      "email": "sarah.jenkins@campus.edu",
+      "password": "nids2026",
+      "role": "Analyst",
+      "jobTitle": "SOC Security Analyst",
+      "shift": "Day Shift (08:00–16:00 UTC)",
+      "station": "SOC-ANALYST-01",
+      "gateway": "Campus Border Gateway (eth0)",
+      "status": "Active",
+      "mfaEnabled": true,
+      "canDownloadReports": false,
+      "lastLogin": "2026-11-27T08:14:00Z"
+    },
+    {
+      "id": "usr-002",
+      "name": "David Chen",
+      "email": "admin@campus.edu",
+      "password": "admin2026",
+      "role": "Admin",
+      "jobTitle": "Lead NIDS Administrator",
+      "shift": "On-Call / Core Hours",
+      "station": "SOC-ADMIN-01",
+      "gateway": "Campus Border Gateway (eth0)",
+      "status": "Active",
+      "mfaEnabled": true,
+      "canDownloadReports": true,
+      "lastLogin": "2026-11-27T09:02:00Z"
+    },
+    {
+      "id": "usr-003",
+      "name": "Priya Patel",
+      "email": "priya.patel@campus.edu",
+      "password": "nids2026",
+      "role": "Analyst",
+      "jobTitle": "Junior Traffic Analyst",
+      "shift": "Evening Shift (16:00–00:00 UTC)",
+      "station": "SOC-ANALYST-02",
+      "gateway": "Campus Border Gateway (eth0)",
+      "status": "Active",
+      "mfaEnabled": true,
+      "canDownloadReports": true,
+      "lastLogin": "2026-11-26T16:05:00Z"
+    }
+  ]
+}

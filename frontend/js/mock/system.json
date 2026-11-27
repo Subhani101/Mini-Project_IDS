@@ -1,0 +1,54 @@
+{
+  "sensors": [
+    { "id": "SNS-01", "name": "Campus Border Sensor", "interface": "eth0", "gateway": "Campus Border Gateway", "status": "Online", "lastSeen": "2026-11-27T11:42:00Z", "packetsPerSec": 1420 },
+    { "id": "SNS-02", "name": "Core Switch Mirror", "interface": "eth1", "gateway": "Core Switch Tap", "status": "Online", "lastSeen": "2026-11-27T11:41:55Z", "packetsPerSec": 980 },
+    { "id": "SNS-03", "name": "Lab Subnet Probe", "interface": "wlan0", "gateway": "CS Lab Gateway", "status": "Degraded", "lastSeen": "2026-11-27T11:39:10Z", "packetsPerSec": 210 }
+  ],
+  "incidents": [
+    {
+      "id": "INC-204",
+      "title": "SYN Flood Targeting HTTP Gateway",
+      "alertId": "ALT-1042",
+      "attackType": "DoS",
+      "severity": "High",
+      "status": "Containment",
+      "assignee": "Sarah Jenkins",
+      "srcIp": "192.168.14.82",
+      "dstIp": "10.0.1.5",
+      "createdAt": "2026-11-27T11:39:00Z",
+      "timeline": [
+        { "time": "11:38:22", "actor": "Ensemble Model", "note": "Flagged SYN flood (97% confidence)" },
+        { "time": "11:39:05", "actor": "Sarah Jenkins", "note": "Moved to Containment; rate-limit rule queued" }
+      ]
+    },
+    {
+      "id": "INC-203",
+      "title": "ICMP Sweep Across Campus Subnet",
+      "alertId": "ALT-1040",
+      "attackType": "Probe",
+      "severity": "Low",
+      "status": "Triage",
+      "assignee": "Priya Patel",
+      "srcIp": "172.16.4.205",
+      "dstIp": "10.0.1.1",
+      "createdAt": "2026-11-27T11:33:00Z",
+      "timeline": [
+        { "time": "11:32:14", "actor": "LSTM Model", "note": "Detected port/host probe" },
+        { "time": "11:33:10", "actor": "Priya Patel", "note": "Confirmed attack; verifying host ownership" }
+      ]
+    }
+  ],
+  "rules": [
+    { "id": "RULE-01", "name": "Drop SYN Flood > 400/s", "pattern": "proto=tcp AND serror_rate>0.9", "action": "Quarantine", "createdBy": "David Chen", "createdAt": "2026-11-25T10:00:00Z" },
+    { "id": "RULE-02", "name": "Alert on Root Shell Attempts", "pattern": "root_shell=1 OR su_attempted=1", "action": "Escalate High", "createdBy": "Sarah Jenkins", "createdAt": "2026-11-26T14:20:00Z" }
+  ],
+  "audit": [
+    { "id": "AUD-901", "timestamp": "2026-11-27T11:39:05Z", "actor": "Sarah Jenkins", "role": "Analyst", "action": "INCIDENT_CONTAIN", "target": "INC-204", "details": "Moved incident to Containment" },
+    { "id": "AUD-900", "timestamp": "2026-11-27T11:33:10Z", "actor": "Priya Patel", "role": "Analyst", "action": "ALERT_CONFIRM", "target": "ALT-1040", "details": "Confirmed Probe attack" },
+    { "id": "AUD-899", "timestamp": "2026-11-27T09:10:00Z", "actor": "David Chen", "role": "Admin", "action": "MODEL_SWITCH", "target": "ensemble", "details": "Set active model to Ensemble (RF + XGBoost + LSTM)" }
+  ],
+  "reports": [
+    { "id": "RPT-301", "title": "Weekly Threat & Traffic Summary", "type": "Threat Summary", "range": "Last 7 days", "createdAt": "2026-11-27T08:00:00Z", "createdBy": "David Chen" },
+    { "id": "RPT-300", "title": "NSL-KDD Evaluation Compliance Log", "type": "Compliance", "range": "Last 30 days", "createdAt": "2026-11-24T17:30:00Z", "createdBy": "Sarah Jenkins" }
+  ]
+}
