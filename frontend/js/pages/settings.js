@@ -1,6 +1,6 @@
 /**
  * System Settings page interactions.
- * Wires NidsAuth admin guard, NidsData.getSettings / saveSettings, notice dismissal, slider sync, and defaults reset.
+ * Wires NidsAuth admin guard, NidsApi.getSettings / saveSettings, notice dismissal, slider sync, and defaults reset.
  */
 document.addEventListener('DOMContentLoaded', () => {
   if (window.NidsAuth && !window.NidsAuth.requireAdmin()) return;
