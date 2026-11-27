@@ -150,3 +150,14 @@ document.addEventListener('DOMContentLoaded', function () {
     window.NidsCharts.init();
   }
 });
+
+// Prevent browser Back button (bfcache) from showing authenticated pages after logout
+window.addEventListener('pageshow', function (event) {
+  var sidebar = document.getElementById('nids-sidebar');
+  var currentPage = document.body ? document.body.dataset.page : '';
+  if (sidebar && window.NidsAuth && currentPage !== 'access-denied' && currentPage !== 'not-found') {
+    if (!window.NidsAuth.isLoggedIn() || event.persisted && !window.NidsAuth.isLoggedIn()) {
+      window.location.replace('login.html');
+    }
+  }
+});

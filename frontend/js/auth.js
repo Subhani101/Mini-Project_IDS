@@ -179,7 +179,7 @@
     logout: function () {
       this.clearSession();
       this.setFlashToast('You have been signed out.', 'info');
-      this.goToLogin();
+      window.location.replace('login.html');
     },
   };
 
