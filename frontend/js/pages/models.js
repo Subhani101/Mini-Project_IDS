@@ -1,10 +1,15 @@
-document.addEventListener('DOMContentLoaded', () => {
+/**
+ * Models & Evaluation page interactions.
+ * Loads model metrics & confusion matrix via NidsApi.getModels and allows Admin-only active model switching.
+ */
+document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
 
-  const defaultView = document.getElementById('populated-view');
-  const emptyView = document.getElementById('empty-state-view');
-  const scope5Class = document.getElementById('scope-5class');
-  const scopeBinary = document.getElementById('scope-binary');
+  var isAdmin = window.NidsAuth && window.NidsAuth.isAdmin();
+  var defaultView = document.getElementById('populated-view');
+  var emptyView = document.getElementById('empty-state-view');
+  var scope5Class = document.getElementById('scope-5class');
+  var scopeBinary = document.getElementById('scope-binary');
 
   function showView(hasModels) {
     if (defaultView) defaultView.classList.toggle('hidden', !hasModels);
@@ -14,19 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function loadModels(scope) {
-    window.NidsData.getModels(scope)
-      .then((models) => {
-        showView(Array.isArray(models) && models.length > 0);
-      })
-      .catch(() => {
-        showView(false);
-      });
+  function loadModels() {
+    window.NidsApi.getModels().then(function (res) {
+      var list = res && res.ok && res.data && Array.isArray(res.data.models) ? res.data.models : [];
+      showView(list.length > 0);
+    }).catch(function () {
+      showView(false);
+    });
   }
 
   function switchScope(scope) {
     if (scope5Class && scopeBinary) {
-      const isBinary = scope === 'binary';
+      var isBinary = scope === 'binary';
       scopeBinary.className = isBinary
         ? 'h-full px-3.5 rounded-[4px] font-label-md bg-[#F4F6F8] text-[#1F2937] font-semibold transition-colors'
         : 'h-full px-3.5 rounded-[4px] font-label-md text-secondary hover:text-[#1F2937] transition-colors';
@@ -34,36 +38,51 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'h-full px-3.5 rounded-[4px] font-label-md bg-[#F4F6F8] text-[#1F2937] font-semibold transition-colors'
         : 'h-full px-3.5 rounded-[4px] font-label-md text-secondary hover:text-[#1F2937] transition-colors';
     }
-    loadModels(scope);
+    loadModels();
   }
 
   function toggleConfig() {
-    const content = document.getElementById('config-content');
-    const chevron = document.getElementById('config-chevron');
+    var content = document.getElementById('config-content');
+    var chevron = document.getElementById('config-chevron');
     if (!content || !chevron) return;
-    const isHidden = content.classList.contains('hidden');
+    var isHidden = content.classList.contains('hidden');
     content.classList.toggle('hidden', !isHidden);
     chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
   }
 
-  document.querySelectorAll('[data-models-scope]').forEach((btn) => {
-    btn.addEventListener('click', () => switchScope(btn.dataset.modelsScope));
+  document.querySelectorAll('[data-models-scope]').forEach(function (btn) {
+    btn.addEventListener('click', function () { switchScope(btn.dataset.modelsScope); });
   });
 
-  const btnToggleConfig = document.getElementById('btn-toggle-config');
+  var btnToggleConfig = document.getElementById('btn-toggle-config');
   if (btnToggleConfig) btnToggleConfig.addEventListener('click', toggleConfig);
 
-  const btnRetry = document.getElementById('btn-retry-models');
-  if (btnRetry) btnRetry.addEventListener('click', () => loadModels('5class'));
+  var btnRetry = document.getElementById('btn-retry-models');
+  if (btnRetry) btnRetry.addEventListener('click', loadModels);
 
-  const classSelect = document.getElementById('model-class-select');
+  var classSelect = document.getElementById('model-class-select');
   if (classSelect) {
-    classSelect.addEventListener('change', () => {
+    classSelect.addEventListener('change', function () {
       if (window.NidsUI) {
-        window.NidsUI.showToast('Per-class metrics view: ' + classSelect.value + ' (Pending training)');
+        window.NidsUI.showToast('Per-class metrics view: ' + classSelect.value + ' (Sample data)', 'info');
       }
     });
   }
 
-  loadModels('5class');
+  document.querySelectorAll('[data-set-active-model]').forEach(function (btn) {
+    if (!isAdmin) {
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.addEventListener('click', function () {
+      var modelId = btn.dataset.setActiveModel;
+      window.NidsApi.setActiveModel(modelId).then(function (r) {
+        if (r && r.ok && window.NidsUI) {
+          window.NidsUI.showToast('Active model switched to ' + modelId + '.', 'success');
+        }
+      });
+    });
+  });
+
+  loadModels();
 });
