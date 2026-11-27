@@ -291,16 +291,46 @@ tr[class*="h-["] {
    Table helpers
    -------------------------------------------------------------------------- */
 .nids-table-wrap {
+  position: relative;
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 #F8FAFC;
+  background:
+    linear-gradient(to left, rgba(15, 23, 42, 0.07), rgba(15, 23, 42, 0) 18px) right center / 18px 100% no-repeat scroll,
+    linear-gradient(to right, #FFFFFF 30%, rgba(255, 255, 255, 0)) left center / 24px 100% no-repeat local,
+    linear-gradient(to left, #FFFFFF 30%, rgba(255, 255, 255, 0)) right center / 24px 100% no-repeat local;
+}
+
+.nids-table-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+.nids-table-wrap::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+.nids-table-wrap::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 3px;
+}
+
+.nids-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
 .nids-table-wrap table th {
   white-space: nowrap;
   line-height: 1.35;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.nids-table-wrap table td {
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .nids-id-cell {
@@ -308,6 +338,26 @@ tr[class*="h-["] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.nids-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* System sans for KPI numbers & tabular alignment; mono ONLY for IPs, hashes, IDs */
+.nids-kpi-num,
+[data-kpi-value] {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.nids-mono {
+  font-family: var(--font-mono);
 }
 
 /* --------------------------------------------------------------------------

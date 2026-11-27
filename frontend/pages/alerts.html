@@ -5,15 +5,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NIDS - Alerts</title>
-  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/layout.css" />
   <link rel="stylesheet" href="../css/components.css" />
   <link rel="stylesheet" href="../css/pages.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="../js/tailwind-config.js"></script>
-</head>
+    <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
+    <script src="../js/config.js"></script>
+  </head>
 
 <body
   class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]"
@@ -175,6 +176,7 @@
         </div>
       </div>
     </header>
+      <script src="../js/shell.js"></script>
 
     <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
       <div class="max-w-[1440px] mx-auto p-6 flex flex-col gap-4">
@@ -255,7 +257,7 @@
         <div
           class="bg-white border border-[#D9DEE5] rounded-[6px] overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
           <!-- VIEW 1: Default Active List -->
-          <div class="overflow-x-auto" id="view-default">
+          <div class="nids-table-wrap" id="view-default">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr

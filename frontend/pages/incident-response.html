@@ -4,14 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NIDS - Incident Response</title>
+    <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/variables.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/layout.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/pages.css" />
     <link rel="stylesheet" href="../css/responsive.css" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script src="../js/tailwind-config.js"></script>
+      <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
+    <script src="../js/config.js"></script>
   </head>
   <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="incident-response">
     <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
@@ -163,6 +164,7 @@
           </div>
         </div>
       </header>
+      <script src="../js/shell.js"></script>
 
 <main class="w-full pt-14 flex-1 bg-[#F4F6F8]"><div class="flex flex-col w-full">
 <!-- Sub-Header / Control Bar -->
@@ -329,21 +331,21 @@
 <table class="w-full text-left border-collapse" id="directives-table">
 <thead>
 <tr class="bg-surface-container-low border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider select-none">
-<th class="px-3.5 py-1.5 font-semibold">Rule ID</th>
-<th class="px-3 py-1.5 font-semibold">Target / Source IP</th>
-<th class="px-3 py-1.5 font-semibold">Threat Vector</th>
-<th class="px-3 py-1.5 font-semibold">Action &amp; Target Interface</th>
-<th class="px-3 py-1.5 font-semibold">Policy Engine</th>
-<th class="px-3 py-1.5 font-semibold">TTL / Expiration</th>
-<th class="px-3 py-1.5 font-semibold text-center">Status</th>
-<th class="px-3 py-1.5 font-semibold">Operator / Issuer</th>
-<th class="px-3.5 py-1.5 font-semibold text-right">Actions</th>
+<th class="px-3 py-2 font-semibold">Rule ID</th>
+<th class="px-3 py-2 font-semibold">Source IP</th>
+<th class="px-3 py-2 font-semibold">Threat Vector</th>
+<th class="px-3 py-2 font-semibold">Action</th>
+<th class="px-3 py-2 font-semibold nids-col-lowprio">Policy Engine</th>
+<th class="px-3 py-2 font-semibold">TTL</th>
+<th class="px-3 py-2 font-semibold text-center">Status</th>
+<th class="px-3 py-2 font-semibold nids-col-lowprio">Operator</th>
+<th class="px-3 py-2 font-semibold text-right">Actions</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-outline-variant font-body-sm text-body-sm text-on-surface" id="directives-tbody">
 <!-- Row 1 -->
 <tr class="hover:bg-surface-container-low/70 transition-colors" data-ip="198.51.100.44/32" data-rule="FW-RULE-8841" data-status="Enforcing" data-type="Simulated">
-<td class="px-3.5 py-2 font-code-table text-code-table font-semibold text-primary">FW-RULE-8841</td>
+<td class="px-3 py-2 font-mono text-[13px] font-semibold text-primary"><span class="nids-id-cell" title="FW-RULE-8841">FW-RULE-8841</span></td>
 <td class="px-3 py-2 font-code-table text-code-table">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container-high text-on-surface font-semibold">198.51.100.44/32</span>
 </td>
@@ -356,7 +358,7 @@
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface">
 <span class="text-error font-semibold">DROP INGRESS</span> (eth0) via Simulated Rule
               </td>
-<td class="px-3 py-2 font-body-sm text-body-sm">
+<td class="px-3 py-2 text-[13px] nids-col-lowprio">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container font-code-sm text-code-sm text-on-surface-variant">Kernel Ring (sim_rule0)</span>
 </td>
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">
@@ -368,7 +370,7 @@
                   Enforcing
                 </span>
 </td>
-<td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">Auto-Playbook (ALT-9402)</td>
+<td class="px-3 py-2 text-[13px] text-on-surface-variant nids-col-lowprio">Auto-Playbook (ALT-9402)</td>
 <td class="px-3.5 py-2 text-right">
 <div class="inline-flex items-center gap-1">
 <button class="h-6 px-2 rounded-[3px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm font-medium transition-colors" onclick="inspectRule('FW-RULE-8841')" title="Inspect Directives" type="button">Inspect</button>
@@ -379,7 +381,7 @@
 </tr>
 <!-- Row 2 -->
 <tr class="hover:bg-surface-container-low/70 transition-colors" data-ip="203.0.113.89/32" data-rule="FW-RULE-8839" data-status="Enforcing" data-type="iptables">
-<td class="px-3.5 py-2 font-code-table text-code-table font-semibold text-primary">FW-RULE-8839</td>
+<td class="px-3 py-2 font-mono text-[13px] font-semibold text-primary"><span class="nids-id-cell" title="FW-RULE-8839">FW-RULE-8839</span></td>
 <td class="px-3 py-2 font-code-table text-code-table">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container-high text-on-surface font-semibold">203.0.113.89/32</span>
 </td>
@@ -392,7 +394,7 @@
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface">
 <span class="text-tertiary font-semibold">RATE-LIMIT</span> 10 pkts/min burst 5
               </td>
-<td class="px-3 py-2 font-body-sm text-body-sm">
+<td class="px-3 py-2 text-[13px] nids-col-lowprio">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container font-code-sm text-code-sm text-on-surface-variant">iptables mangle (PREROUTING)</span>
 </td>
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">
@@ -404,7 +406,7 @@
                   Enforcing
                 </span>
 </td>
-<td class="px-3 py-2 text-[13px] text-on-surface-variant whitespace-nowrap">Analyst 01 (SOC)</td>
+<td class="px-3 py-2 text-[13px] text-on-surface-variant whitespace-nowrap nids-col-lowprio">Analyst 01 (SOC)</td>
 <td class="px-3.5 py-2 text-right">
 <div class="inline-flex items-center gap-1">
 <button class="h-6 px-2 rounded-[3px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm font-medium transition-colors" onclick="inspectRule('FW-RULE-8839')" title="Inspect Directives" type="button">Inspect</button>
@@ -415,7 +417,7 @@
 </tr>
 <!-- Row 3 -->
 <tr class="hover:bg-surface-container-low/70 transition-colors" data-ip="192.0.2.14/28" data-rule="FW-RULE-8834" data-status="Enforcing" data-type="BGP">
-<td class="px-3.5 py-2 font-code-table text-code-table font-semibold text-primary">FW-RULE-8834</td>
+<td class="px-3 py-2 font-mono text-[13px] font-semibold text-primary"><span class="nids-id-cell" title="FW-RULE-8834">FW-RULE-8834</span></td>
 <td class="px-3 py-2 font-code-table text-code-table">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container-high text-on-surface font-semibold">192.0.2.14/28</span>
 </td>
@@ -428,7 +430,7 @@
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface">
 <span class="text-error font-semibold">NULL-ROUTE</span> (Simulated Block)
               </td>
-<td class="px-3 py-2 font-body-sm text-body-sm">
+<td class="px-3 py-2 text-[13px] nids-col-lowprio">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container font-code-sm text-code-sm text-on-surface-variant">Simulated Rule Engine</span>
 </td>
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">
@@ -440,7 +442,7 @@
                   Enforcing
                 </span>
 </td>
-<td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">N. M (Admin)</td>
+<td class="px-3 py-2 text-[13px] text-on-surface-variant nids-col-lowprio">Administrator</td>
 <td class="px-3.5 py-2 text-right">
 <div class="inline-flex items-center gap-1">
 <button class="h-6 px-2 rounded-[3px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm font-medium transition-colors" onclick="inspectRule('FW-RULE-8834')" title="Inspect Directives" type="button">Inspect</button>
@@ -451,7 +453,7 @@
 </tr>
 <!-- Row 4 -->
 <tr class="hover:bg-surface-container-low/70 transition-colors" data-ip="10.14.102.45/32" data-rule="FW-RULE-8820" data-status="Pending Review" data-type="VLAN">
-<td class="px-3.5 py-2 font-code-table text-code-table font-semibold text-primary">FW-RULE-8820</td>
+<td class="px-3 py-2 font-mono text-[13px] font-semibold text-primary"><span class="nids-id-cell" title="FW-RULE-8820">FW-RULE-8820</span></td>
 <td class="px-3 py-2 font-code-table text-code-table">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-secondary-container text-on-secondary-fixed font-semibold">10.14.102.45/32</span>
 </td>
@@ -464,7 +466,7 @@
 <td class="px-3 py-2 font-code-sm text-code-sm text-on-surface">
 <span class="text-on-secondary-container font-semibold">VLAN ISOLATION</span> -&gt; VLAN 999 (Sandbox)
               </td>
-<td class="px-3 py-2 font-body-sm text-body-sm">
+<td class="px-3 py-2 text-[13px] nids-col-lowprio">
 <span class="px-1.5 py-0.5 rounded-[3px] bg-surface-container font-code-sm text-code-sm text-on-surface-variant">802.1Q Campus Core (SW-C4)</span>
 </td>
 <td class="px-3 py-2 font-code-sm text-code-sm text-error font-medium">
@@ -476,7 +478,7 @@
                   Pending Review
                 </span>
 </td>
-<td class="px-3 py-2 text-[13px] text-on-surface-variant whitespace-nowrap">Analyst 01 (SOC)</td>
+<td class="px-3 py-2 text-[13px] text-on-surface-variant whitespace-nowrap nids-col-lowprio">Analyst 01 (SOC)</td>
 <td class="px-3.5 py-2 text-right">
 <div class="inline-flex items-center gap-1">
 <button class="h-6 px-2 rounded-[3px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm font-medium transition-colors" onclick="inspectRule('FW-RULE-8820')" title="Inspect Directives" type="button">Inspect</button>

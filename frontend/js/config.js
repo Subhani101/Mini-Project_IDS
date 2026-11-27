@@ -5,6 +5,8 @@
 window.NidsConfig = {
   SITE_NAME: 'NIDS',
   SITE_FULL_NAME: 'Network Intrusion Detection and Traffic Analysis',
+  GATEWAY_NAME: 'Campus Border Gateway',
+  GATEWAY_INTERFACE: 'eth0',
   USE_MOCK: true,
   API_BASE_URL: '/api/v1',
   SESSION_TTL_MS: 30 * 60 * 1000, // 30 minutes

@@ -109,9 +109,17 @@
 .nids-main-shell {
   padding-left: var(--sidebar-width);
   min-height: 100vh;
+  min-width: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
   background-color: var(--color-bg);
   display: flex;
   flex-direction: column;
+}
+
+.nids-main-shell > main {
+  padding-top: var(--topbar-height) !important;
+  min-width: 0;
 }
 
 .nids-topbar {
@@ -127,6 +135,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  overflow: visible;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
 }
 

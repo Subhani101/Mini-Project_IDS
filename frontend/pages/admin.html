@@ -5,15 +5,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NIDS - Users and Audit</title>
-  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/base.css" />
   <link rel="stylesheet" href="../css/layout.css" />
   <link rel="stylesheet" href="../css/components.css" />
   <link rel="stylesheet" href="../css/pages.css" />
   <link rel="stylesheet" href="../css/responsive.css" />
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="../js/tailwind-config.js"></script>
-</head>
+    <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
+    <script src="../js/config.js"></script>
+  </head>
 
 <body
   class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]"
@@ -176,6 +177,7 @@
         </div>
       </div>
     </header>
+      <script src="../js/shell.js"></script>
 
     <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
       <div class="flex flex-col w-full">
@@ -241,19 +243,16 @@
             <!-- Users Table Card -->
             <div
               class="w-full bg-surface-container-lowest rounded-[6px] border border-outline-variant overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-              <div class="overflow-x-auto">
+              <div class="nids-table-wrap">
                 <table class="w-full text-left border-collapse" id="users-table">
                   <thead>
                     <tr class="h-10 bg-surface-container-low border-b border-outline-variant">
-                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Username</th>
-                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Full name
-                      </th>
-                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Role</th>
-                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Status</th>
-                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Last login
-                      </th>
-                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary text-right">
-                        Actions</th>
+                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary">User</th>
+                      <th class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Role</th>
+                      <th class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Status</th>
+                      <th class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">Last login</th>
+                      <th class="px-3 font-label-sm text-label-sm uppercase tracking-wider text-secondary">MFA</th>
+                      <th class="px-4 font-label-sm text-label-sm uppercase tracking-wider text-secondary text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-outline-variant" id="user-rows-body">
@@ -384,7 +383,7 @@
               <!-- Table Footer / Count -->
               <div
                 class="h-10 px-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
-                <span class="font-code-sm text-code-sm text-secondary">Displaying 4 managed principal records</span>
+                <span id="users-footer-count" class="text-[13px] text-secondary">Displaying 0 managed principal records</span>
                 <span class="font-label-sm text-label-sm text-secondary">RBAC Directory: Local PAM + Token Auth</span>
               </div>
             </div>
@@ -463,7 +462,7 @@
             <!-- Audit Ledger Table -->
             <div
               class="w-full bg-surface-container-lowest rounded-[6px] border border-outline-variant overflow-hidden shadow-[0_1px_2px_rgba(16,24,40,0.03)]">
-              <div class="overflow-x-auto">
+              <div class="nids-table-wrap">
                 <table class="w-full text-left border-collapse" id="audit-table">
                   <thead>
                     <tr class="h-10 bg-surface-container-low border-b border-outline-variant">

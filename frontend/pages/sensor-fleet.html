@@ -4,14 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NIDS - Sensor Fleet</title>
+    <link rel="stylesheet" href="../css/tailwind.css" />
     <link rel="stylesheet" href="../css/variables.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/layout.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/pages.css" />
     <link rel="stylesheet" href="../css/responsive.css" />
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script src="../js/tailwind-config.js"></script>
+      <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
+    <script src="../js/config.js"></script>
   </head>
   <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="sensor-fleet">
     <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
@@ -163,6 +164,7 @@
           </div>
         </div>
       </header>
+      <script src="../js/shell.js"></script>
 
 <main class="w-full pt-14 flex-1 bg-[#F4F6F8]"><div class="flex flex-col w-full">
 <!-- Sub-header Breadcrumb and Title Section -->
@@ -210,11 +212,11 @@
 </div>
 <div class="flex items-baseline gap-2 mb-1">
 <span class="font-headline-lg text-headline-lg text-on-surface font-semibold">4.82</span>
-<span class="font-code-md text-code-md text-secondary">Gbps</span>
+<span class="text-[14px] text-secondary">Gbps</span>
 </div>
 <div class="flex items-center justify-between text-body-sm font-body-sm text-secondary pt-2 border-t border-[#F2F4F7]">
 <span>Aggregated across 3 border taps</span>
-<span class="font-code-sm text-code-sm text-primary font-medium">82% Cap</span>
+<span class="text-[12px] text-primary font-medium">82% Cap</span>
 </div>
 </div>
 <!-- Card 2 -->
@@ -225,7 +227,7 @@
 </div>
 <div class="flex items-baseline gap-2 mb-1">
 <span class="font-headline-lg text-headline-lg text-on-surface font-semibold">642,800</span>
-<span class="font-code-md text-code-md text-secondary">pkts/sec</span>
+<span class="text-[14px] text-secondary">pkts/sec</span>
 </div>
 <div class="flex items-center justify-between text-body-sm font-body-sm text-secondary pt-2 border-t border-[#F2F4F7]">
 <span>Peak: 1.2M pps</span>
@@ -242,11 +244,11 @@
 </div>
 <div class="flex items-baseline gap-2 mb-1">
 <span class="font-headline-lg text-headline-lg text-[#027A48] font-semibold">0.0002%</span>
-<span class="font-code-md text-code-md text-secondary">&lt; 0.001% SLA</span>
+<span class="text-[14px] text-secondary">&lt; 0.001% SLA</span>
 </div>
 <div class="flex items-center justify-between text-body-sm font-body-sm text-secondary pt-2 border-t border-[#F2F4F7]">
 <span>Ring buffer zero-copy</span>
-<span class="font-code-sm text-code-sm text-[#027A48] font-medium">Replay active</span>
+<span class="text-[12px] text-[#027A48] font-medium">Replay active</span>
 </div>
 </div>
 <!-- Card 4 -->
@@ -257,7 +259,7 @@
 </div>
 <div class="flex items-baseline gap-2 mb-1">
 <span class="font-headline-lg text-headline-lg text-on-surface font-semibold">3 of 3</span>
-<span class="font-code-md text-code-md text-[#027A48] font-medium">Online</span>
+<span class="text-[14px] text-[#027A48] font-medium">Online</span>
 </div>
 <div class="flex items-center justify-between text-body-sm font-body-sm text-secondary pt-2 border-t border-[#F2F4F7]">
 <span>100% telemetry coverage</span>
@@ -270,7 +272,7 @@
 <div class="flex items-center justify-between mb-3">
 <div class="flex items-center gap-2">
 <h2 class="font-headline-md text-headline-md text-on-surface">Replay &amp; Capture Nodes (Simulated)</h2>
-<span class="px-2 py-0.5 rounded bg-surface-container text-secondary font-code-sm text-code-sm">3 Nodes Active</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-secondary text-[12px]">3 Nodes Active</span>
 </div>
 <div class="flex items-center gap-2">
 <span class="font-body-sm text-body-sm text-secondary">Auto-sync rate: 2.5s</span>
@@ -578,26 +580,26 @@
 </div>
 <div class="flex items-center gap-2">
 <div class="relative">
-<input class="nids-input w-64 px-3 pl-8 text-body-sm font-body-sm bg-surface-container-lowest border border-[#D9DEE5] rounded focus:outline-none focus:border-primary-container" placeholder="Filter interface, IP, or driver..." type="text"/>
-<svg style="width:16px;height:16px" class="nids-icon text-secondary absolute left-2.5 top-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+<input class="nids-input nids-input-icon w-64 text-body-sm font-body-sm bg-surface-container-lowest border border-[#D9DEE5] rounded focus:outline-none focus:border-primary-container" placeholder="Filter interface, IP, or driver..." type="text"/>
+<svg style="width:16px;height:16px" class="nids-icon text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
 </div>
-<button class="h-8 px-3 text-label-sm font-label-sm bg-surface-container-low border border-[#D9DEE5] rounded hover:bg-surface-variant text-on-surface transition-colors" type="button">Export CSV</button>
+<button class="nids-btn-sm nids-btn-secondary" type="button">Export CSV</button>
 </div>
 </div>
-<div class="overflow-x-auto">
+<div class="nids-table-wrap">
 <table class="w-full text-left border-collapse">
 <thead>
 <tr class="bg-[#F8FAFC] border-b border-[#D9DEE5] font-label-sm text-label-sm text-secondary uppercase">
-<th class="py-2.5 px-4 font-semibold">Sensor Node</th>
-<th class="py-2.5 px-4 font-semibold">Interface</th>
-<th class="py-2.5 px-4 font-semibold">Tap Architecture</th>
-<th class="py-2.5 px-4 font-semibold text-right">Rx Throughput</th>
-<th class="py-2.5 px-4 font-semibold text-right">Tx Throughput</th>
-<th class="py-2.5 px-4 font-semibold text-right">Flow Records/s</th>
-<th class="py-2.5 px-4 font-semibold">Driver / Subsystem</th>
-<th class="py-2.5 px-4 font-semibold">Firmware / Kernel</th>
-<th class="py-2.5 px-4 font-semibold text-center">Status</th>
-<th class="py-2.5 px-4 font-semibold text-right">Actions</th>
+<th class="py-2 px-3 font-semibold">Sensor Node</th>
+<th class="py-2 px-3 font-semibold">Interface</th>
+<th class="py-2 px-3 font-semibold">Tap Mode</th>
+<th class="py-2 px-3 font-semibold text-right">Rx Rate</th>
+<th class="py-2 px-3 font-semibold text-right">Tx Rate</th>
+<th class="py-2 px-3 font-semibold text-right">Flows/s</th>
+<th class="py-2 px-3 font-semibold nids-col-lowprio">Driver</th>
+<th class="py-2 px-3 font-semibold nids-col-lowprio">Firmware</th>
+<th class="py-2 px-3 font-semibold text-center">Status</th>
+<th class="py-2 px-3 font-semibold text-right">Actions</th>
 </tr>
 </thead>
 <tbody class="divide-y divide-[#EAECF0] font-body-sm text-body-sm text-on-surface">
@@ -616,11 +618,11 @@
                   NSL-KDD Test+ Replay
                 </span>
 </td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-semibold">2,842.10 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table text-secondary">14.20 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-medium">42,100 /s</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">ixgbe (v5.19.0-k)</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">0x80000a3b / 6.5.0-35</td>
+<td class="py-3 px-4 text-right font-semibold">2,842.10 Mbps</td>
+<td class="py-3 px-4 text-right text-secondary">14.20 Mbps</td>
+<td class="py-3 px-4 text-right font-medium">42,100 /s</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">ixgbe (v5.19.0-k)</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">0x80000a3b / 6.5.0-35</td>
 <td class="py-3 px-4 text-center">
 <span class="px-2 py-0.5 rounded-[3px] font-label-sm text-label-sm bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">Active</span>
 </td>
@@ -645,11 +647,11 @@
                   1GbE Passive Copper Tap
                 </span>
 </td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-semibold">1,210.45 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table text-secondary">2.80 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-medium">18,300 /s</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">e1000e (v3.8.4-k)</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">0.13-4 / 6.5.0-35</td>
+<td class="py-3 px-4 text-right font-semibold">1,210.45 Mbps</td>
+<td class="py-3 px-4 text-right text-secondary">2.80 Mbps</td>
+<td class="py-3 px-4 text-right font-medium">18,300 /s</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">e1000e (v3.8.4-k)</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">0.13-4 / 6.5.0-35</td>
 <td class="py-3 px-4 text-center">
 <span class="px-2 py-0.5 rounded-[3px] font-label-sm text-label-sm bg-[#ECFDF3] text-[#027A48] border border-[#A6F4C5]">Active</span>
 </td>
@@ -674,11 +676,11 @@
                   Offline CSV Batch
                 </span>
 </td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-semibold text-[#B54708]">770.80 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table text-secondary">0.00 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-medium">9,420 /s</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">mlx5_core (Mellanox)</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">16.32.1010 / 6.2.0-26</td>
+<td class="py-3 px-4 text-right font-semibold text-[#B54708]">770.80 Mbps</td>
+<td class="py-3 px-4 text-right text-secondary">0.00 Mbps</td>
+<td class="py-3 px-4 text-right font-medium">9,420 /s</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">mlx5_core (Mellanox)</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">16.32.1010 / 6.2.0-26</td>
 <td class="py-3 px-4 text-center">
 <span class="px-2 py-0.5 rounded-[3px] font-label-sm text-label-sm bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">Buffer Warn</span>
 </td>
@@ -703,11 +705,11 @@
                   Virtual PCAP Synthetic Replay
                 </span>
 </td>
-<td class="py-3 px-4 text-right font-code-table text-code-table font-semibold text-secondary">0.00 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table text-secondary">0.00 Mbps</td>
-<td class="py-3 px-4 text-right font-code-table text-code-table text-secondary">0 /s</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">nsl_kdd_replay</td>
-<td class="py-3 px-4 font-code-sm text-code-sm text-secondary">v4.4.1 / Linux-native</td>
+<td class="py-3 px-4 text-right font-semibold text-secondary">0.00 Mbps</td>
+<td class="py-3 px-4 text-right text-secondary">0.00 Mbps</td>
+<td class="py-3 px-4 text-right text-secondary">0 /s</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">nsl_kdd_replay</td>
+<td class="py-3 px-4 text-[13px] text-secondary nids-col-lowprio">v4.4.1 / Linux-native</td>
 <td class="py-3 px-4 text-center">
 <span class="px-2 py-0.5 rounded-[3px] font-label-sm text-label-sm bg-[#F2F4F7] text-secondary border border-[#E4E7EC]">Standby</span>
 </td>

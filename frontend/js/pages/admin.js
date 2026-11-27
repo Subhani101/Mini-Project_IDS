@@ -151,6 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await window.NidsApi.getUsers();
       const users = (res && res.ok && Array.isArray(res.data)) ? res.data : [];
       if (countBadge) countBadge.textContent = String(users.length);
+      const footerCount = document.getElementById('users-footer-count');
+      if (footerCount) footerCount.textContent = 'Displaying ' + users.length + ' managed principal record' + (users.length === 1 ? '' : 's');
       tbody.innerHTML = '';
       users.forEach((u) => {
         const tr = document.createElement('tr');
