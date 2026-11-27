@@ -147,12 +147,29 @@
 
 /* Select: extra right padding for the custom chevron */
 .nids-select {
-  padding-right: 36px;
+  padding: 8px 2.25rem 8px 12px !important;
   /* Truncate long options with ellipsis – never cut mid-glyph */
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
   cursor: pointer;
+}
+
+.nids-select-compact {
+  width: auto !important;
+  min-width: 76px;
+  padding: 8px 2.25rem 8px 12px !important;
+}
+
+/* Input with left icon / prefix: never overlap placeholder */
+.nids-input-icon,
+.nids-input.pl-9,
+.nids-input.pl-10 {
+  padding-left: 2.5rem !important;
+}
+
+.nids-input.pl-14 {
+  padding-left: 3.5rem !important;
 }
 
 /* Textarea grows vertically, does not truncate */
@@ -277,6 +294,20 @@ tr[class*="h-["] {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.nids-table-wrap table th {
+  white-space: nowrap;
+  line-height: 1.35;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.nids-id-cell {
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* --------------------------------------------------------------------------

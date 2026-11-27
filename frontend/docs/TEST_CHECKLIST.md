@@ -1,7 +1,7 @@
 # NIDS Frontend — Test Checklist
 
 > All tests are **static** (code inspection + server at `http://localhost:8000`).  
-> Mock credentials: Analyst `sarah.jenkins@campus.edu / nids2026` · Admin `admin@campus.edu / admin2026` · OTP `123456`
+> Mock credentials: Analyst `analyst01@campus.edu / nids2026` · Admin `admin@campus.edu / admin2026` · OTP `123456`
 
 ---
 

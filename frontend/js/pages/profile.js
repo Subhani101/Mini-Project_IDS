@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function () {
         window.NidsUI.el('td', { className: 'px-3 py-2 font-medium text-on-surface' }, s.client || s.device || 'Browser Session'),
         window.NidsUI.el('td', { className: 'px-3 py-2 font-code-table text-code-table text-on-surface-variant' }, s.ip || '10.20.3.18'),
         window.NidsUI.el('td', { className: 'px-3 py-2 text-outline' }, s.started || 'Today'),
-        window.NidsUI.el('td', { className: 'px-3 py-2 font-code-sm text-code-sm text-[#027A48]' }, s.lastActive || (s.current ? 'Active now' : 'Recently')),
+        window.NidsUI.el('td', { className: 'px-3 py-2 text-[13px] text-[#027A48] whitespace-nowrap' }, s.lastActive || (s.current ? 'Active now' : 'Recently')),
         window.NidsUI.el('td', { className: 'px-3 py-2 text-right' }, [badge])
       ]);
       sessionsBody.appendChild(tr);

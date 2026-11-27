@@ -27,9 +27,9 @@ Open **http://localhost:8000** in your browser.
 
 | Role | Email | Password | OTP |
 |------|-------|----------|-----|
-| Analyst | `sarah.jenkins@campus.edu` | `nids2026` | `123456` |
 | Admin | `admin@campus.edu` | `admin2026` | `123456` |
-| Analyst (extra) | `priya.patel@campus.edu` | `nids2026` | `123456` |
+| Analyst | `analyst01@campus.edu` | `nids2026` | `123456` |
+| Analyst (extra) | `analyst02@campus.edu` | `nids2026` | `123456` |
 
 > [!CAUTION]
 > These credentials exist only in the mock data layer (`js/mock/users.json`). They have no real authentication backing.

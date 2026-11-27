@@ -383,7 +383,7 @@ Return a list of open incidents.
 
 **Response (200)**
 ```json
-[ { "id": "i1", "title": "DoS Wave — VLAN 10", "severity": "Critical", "status": "Active", "assignee": "Sarah Jenkins", "createdAt": "2026-11-27 09:00" } ]
+[ { "id": "i1", "title": "DoS Wave — VLAN 10", "severity": "Critical", "status": "Active", "assignee": "Analyst 01", "createdAt": "2026-11-27 09:00" } ]
 ```
 
 ---

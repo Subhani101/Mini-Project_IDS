@@ -281,54 +281,54 @@
 <!-- Active Containment Actions & Live Directives Table Container -->
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col">
 <!-- Table Header & Controls -->
-<div class="p-4 border-b border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-<div class="flex items-center gap-2.5">
+<div class="p-4 border-b border-outline-variant flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+<div class="flex items-center gap-2.5 shrink-0">
 <h2 class="font-headline-sm text-headline-sm text-on-surface">Active Containment Directives &amp; Firewall Rules</h2>
-<span class="px-2 py-0.5 rounded-[3px] font-code-sm text-code-sm font-semibold bg-surface-container-high text-primary border border-outline-variant" id="active-count-badge">
+<span class="px-2 py-0.5 rounded-[3px] text-[12px] font-semibold bg-surface-container-high text-primary border border-outline-variant whitespace-nowrap" id="active-count-badge">
             4 Rules Displayed
           </span>
 </div>
-<div class="flex items-center gap-2 flex-wrap">
-<!-- Monospace Search Bar -->
-<div class="relative flex items-center min-w-[280px]">
-<span class="absolute left-2.5 font-code-sm text-code-sm text-outline select-none">filter:</span>
-<input class="nids-input w-full pl-14 pr-7 font-code-sm text-code-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container" id="table-search-input" placeholder="IP, Vector, Engine or ID..." type="text"/>
+<div class="flex items-center gap-2 flex-wrap xl:flex-nowrap">
+<!-- Search Bar -->
+<div class="relative flex items-center min-w-[200px]">
+<span class="absolute left-3 text-[12px] font-medium text-outline select-none">filter:</span>
+<input class="nids-input w-full pl-14 pr-7 text-[13px] rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container" id="table-search-input" placeholder="IP, Vector, Engine or ID..." type="text"/>
 <button class="absolute right-2 text-outline hover:text-on-surface hidden" id="search-clear-btn" type="button">
 <svg style="width:14px;height:14px" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
 </button>
 </div>
 <!-- Type Filter Dropdown -->
-<div class="relative">
-<select class="nids-select pl-2.5 pr-8 font-body-sm text-body-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface focus:outline-none focus:border-primary-container cursor-pointer appearance-none" id="rule-type-filter">
+<div class="relative shrink-0">
+<select class="nids-select font-body-sm text-body-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface focus:outline-none focus:border-primary-container cursor-pointer appearance-none" id="rule-type-filter">
 <option value="ALL">All Actions</option>
 <option value="Simulated">Simulated Rule Drop</option>
 <option value="iptables">iptables Mangle</option>
 <option value="BGP">Simulated Block</option>
 <option value="VLAN">VLAN Quarantine</option>
 </select>
-<svg style="width:16px;height:16px" class="nids-icon pointer-events-none absolute right-2 top-2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+<svg style="width:16px;height:16px" class="nids-icon pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
 </div>
 <!-- Status Filter Dropdown -->
-<div class="relative">
-<select class="nids-select pl-2.5 pr-8 font-body-sm text-body-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface focus:outline-none focus:border-primary-container cursor-pointer appearance-none" id="status-filter">
+<div class="relative shrink-0">
+<select class="nids-select font-body-sm text-body-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface focus:outline-none focus:border-primary-container cursor-pointer appearance-none" id="status-filter">
 <option value="ALL">All Statuses</option>
 <option value="Enforcing">Enforcing</option>
 <option value="Pending Review">Pending Review</option>
 <option value="Expiring Soon">Expiring Soon</option>
 </select>
-<svg style="width:16px;height:16px" class="nids-icon pointer-events-none absolute right-2 top-2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+<svg style="width:16px;height:16px" class="nids-icon pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
 </div>
 <!-- Quick Refresh Button -->
-<button class="w-8 h-8 rounded-[4px] border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" id="refresh-table-btn" title="Refresh Directives">
+<button class="w-10 h-10 shrink-0 rounded-[4px] border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" id="refresh-table-btn" title="Refresh Directives">
 <svg style="width:16px;height:16px" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
 </button>
 </div>
 </div>
 <!-- Table Container -->
-<div class="overflow-x-auto w-full">
+<div class="nids-table-wrap">
 <table class="w-full text-left border-collapse" id="directives-table">
 <thead>
-<tr class="h-8 bg-surface-container-low border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider select-none">
+<tr class="bg-surface-container-low border-b border-outline-variant font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider select-none">
 <th class="px-3.5 py-1.5 font-semibold">Rule ID</th>
 <th class="px-3 py-1.5 font-semibold">Target / Source IP</th>
 <th class="px-3 py-1.5 font-semibold">Threat Vector</th>
@@ -404,7 +404,7 @@
                   Enforcing
                 </span>
 </td>
-<td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">S. Jenkins (SOC)</td>
+<td class="px-3 py-2 text-[13px] text-on-surface-variant whitespace-nowrap">Analyst 01 (SOC)</td>
 <td class="px-3.5 py-2 text-right">
 <div class="inline-flex items-center gap-1">
 <button class="h-6 px-2 rounded-[3px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm font-medium transition-colors" onclick="inspectRule('FW-RULE-8839')" title="Inspect Directives" type="button">Inspect</button>
@@ -476,7 +476,7 @@
                   Pending Review
                 </span>
 </td>
-<td class="px-3 py-2 font-code-sm text-code-sm text-on-surface-variant">S. Jenkins (SOC)</td>
+<td class="px-3 py-2 text-[13px] text-on-surface-variant whitespace-nowrap">Analyst 01 (SOC)</td>
 <td class="px-3.5 py-2 text-right">
 <div class="inline-flex items-center gap-1">
 <button class="h-6 px-2 rounded-[3px] border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label-sm text-label-sm font-medium transition-colors" onclick="inspectRule('FW-RULE-8820')" title="Inspect Directives" type="button">Inspect</button>
@@ -680,7 +680,7 @@
 <span class="font-code-table text-code-table font-semibold text-on-surface">VLAN Re-Assignment Flagged</span>
 <span class="font-code-sm text-code-sm text-on-surface-variant">14:15:30 UTC</span>
 </div>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Analyst S. Jenkins authorized isolation for 10.14.102.45.</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Analyst 01 authorized isolation for 10.14.102.45.</span>
 <span class="font-code-sm text-code-sm text-tertiary">Port: Gi1/0/22 • VLAN moved from 104 to 999</span>
 </div>
 <!-- Item 3 -->

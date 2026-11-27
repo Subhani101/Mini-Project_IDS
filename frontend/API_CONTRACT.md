@@ -16,10 +16,10 @@ When `USE_MOCK` is `false`, requests are sent to `window.NidsConfig.API_BASE_URL
   "token": "mock-jwt-token-analyst",
   "user": {
     "id": "usr-01",
-    "username": "sjenkins",
-    "name": "Sarah Jenkins",
+    "username": "analyst01",
+    "name": "Analyst 01",
     "role": "analyst",
-    "email": "sjenkins@nids.local"
+    "email": "analyst01@campus.edu"
   }
 }
 ```
