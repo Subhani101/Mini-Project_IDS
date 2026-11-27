@@ -1,14 +1,20 @@
-document.addEventListener('DOMContentLoaded', () => {
+/**
+ * Overview Dashboard page interactions.
+ * Loads overview KPIs, recent alerts, and role-specific widgets via window.NidsApi.
+ */
+document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
 
-  const defaultView = document.getElementById('stateDefault');
-  const loadingView = document.getElementById('stateLoading');
-  const emptyView = document.getElementById('stateEmpty');
+  var isAdmin = window.NidsAuth && window.NidsAuth.isAdmin();
+  var analystWidget = document.getElementById('role-widget-analyst');
+  var adminWidget = document.getElementById('role-widget-admin');
+  if (analystWidget) analystWidget.classList.toggle('hidden', isAdmin);
+  if (adminWidget) adminWidget.classList.toggle('hidden', !isAdmin);
 
-  const replayBtn = document.getElementById('replayBtn');
-  const replayText = document.getElementById('replayText');
-  const replayIcon = document.getElementById('replayIcon');
-  const replayIndicator = document.getElementById('replayIndicator');
+  var defaultView = document.getElementById('stateDefault');
+  var loadingView = document.getElementById('stateLoading');
+  var emptyView = document.getElementById('stateEmpty');
+  var tbody = document.getElementById('overview-alerts-tbody');
 
   function showView(state) {
     if (defaultView) defaultView.classList.toggle('hidden', state !== 'default');
@@ -16,62 +22,98 @@ document.addEventListener('DOMContentLoaded', () => {
     if (emptyView) emptyView.classList.toggle('hidden', state !== 'empty');
   }
 
-  // Load recent alerts and summary via data-service
-  showView('loading');
-  Promise.all([window.NidsData.getStatsSummary(), window.NidsData.getAlerts()])
-    .then(([summary, alerts]) => {
-      if (!alerts || alerts.length === 0) {
+  function prioBadge(prio) {
+    var cls = 'nids-badge-low';
+    if (prio === 'High') cls = 'nids-badge-high';
+    else if (prio === 'Medium') cls = 'nids-badge-medium';
+    return window.NidsUI.el('span', { className: cls }, prio || 'Low');
+  }
+
+  function renderAlerts(alerts) {
+    if (!tbody) return;
+    tbody.textContent = '';
+    alerts.slice(0, 6).forEach(function (a) {
+      var tr = window.NidsUI.el('tr', {
+        className: 'cursor-pointer hover:bg-[#F8FAFC] transition-colors',
+        onClick: function () {
+          window.location.href = 'alert-detail.html?id=' + encodeURIComponent(a.id);
+        },
+      }, [
+        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#475467]' }, (a.timestamp || '').slice(11, 19) || '—'),
+        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#101828]' }, a.srcIp || '—'),
+        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] text-[#101828]' }, a.dstIp || '—'),
+        window.NidsUI.el('td', { className: 'px-4 text-[#101828] font-medium' }, (a.attackType || 'Unknown') + (a.subtype ? ' (' + a.subtype + ')' : '')),
+        window.NidsUI.el('td', { className: 'px-4' }, [prioBadge(a.priority)]),
+        window.NidsUI.el('td', { className: 'px-4 font-mono text-[13px] font-medium text-right text-[#101828]' }, ((Number(a.confidence || 0) * 100).toFixed(1)) + '%'),
+      ]);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function loadOverview(range) {
+    showView('loading');
+    Promise.all([
+      window.NidsApi.getOverview(range || '24h'),
+      window.NidsApi.getAlerts({}),
+    ]).then(function (results) {
+      var ovRes = results[0];
+      var alRes = results[1];
+      if (ovRes && ovRes.ok && ovRes.data) {
+        var d = ovRes.data;
+        var setText = function (id, txt) {
+          var node = document.getElementById(id);
+          if (node) node.textContent = txt;
+        };
+        setText('kpi-total-flows', Number(d.totalFlows || 0).toLocaleString());
+        setText('kpi-attacks', Number(d.totalAlerts || 0).toLocaleString());
+        setText('kpi-high-alerts', Number(d.highPriority || 0).toLocaleString());
+        setText('kpi-unreviewed', 'Sample data · ' + (d.unreviewedCount || 0) + ' unreviewed');
+        setText('kpi-avg-conf', (d.avgConfidence ? (Number(d.avgConfidence) * 100).toFixed(1) : '96.4') + '%');
+        setText('analyst-queue-summary', (d.unreviewedCount || 0) + ' unreviewed alert(s), ' + (d.highPriority || 0) + ' high priority waiting for triage.');
+        setText('admin-sensors-health', 'Sensors: ' + (d.sensorsOnline || 0) + '/' + (d.sensorsTotal || 0) + ' online (Sample data)');
+        setText('admin-users-count', 'Users: ' + (d.activeUsers || 0) + ' active');
+        if (d.recentAudit && d.recentAudit[0]) {
+          setText('admin-latest-audit', d.recentAudit[0].action + ' · ' + d.recentAudit[0].actor);
+        }
+      }
+      var alerts = alRes && alRes.ok && Array.isArray(alRes.data) ? alRes.data : [];
+      if (!alerts.length) {
         showView('empty');
       } else {
+        renderAlerts(alerts);
         showView('default');
       }
-    })
-    .catch(() => {
+    }).catch(function () {
       showView('empty');
     });
-
-  let isReplaying = false;
-  async function toggleReplay() {
-    isReplaying = !isReplaying;
-    if (!replayText || !replayIcon || !replayIndicator || !replayBtn) return;
-    if (isReplaying) {
-      await window.NidsData.startReplay('NSL-KDD Test+', 20);
-      replayText.innerText = 'Stop replay';
-      replayIcon.classList.add('hidden');
-      replayIndicator.classList.remove('hidden');
-      replayBtn.classList.add('border-[#16A34A]', 'bg-[#F0FDF4]');
-      if (window.NidsUI) window.NidsUI.showToast('NSL-KDD replay started (simulated)');
-    } else {
-      await window.NidsData.stopReplay();
-      replayText.innerText = 'Start replay';
-      replayIcon.classList.remove('hidden');
-      replayIndicator.classList.add('hidden');
-      replayBtn.classList.remove('border-[#16A34A]', 'bg-[#F0FDF4]');
-      if (window.NidsUI) window.NidsUI.showToast('NSL-KDD replay stopped');
-    }
   }
 
+  var replayBtn = document.getElementById('replayBtn');
+  var replayText = document.getElementById('replayText');
+  var replayIndicator = document.getElementById('replayIndicator');
+  var isReplaying = false;
   if (replayBtn) {
-    replayBtn.addEventListener('click', toggleReplay);
+    replayBtn.addEventListener('click', function () {
+      isReplaying = !isReplaying;
+      if (replayText) replayText.textContent = isReplaying ? 'Stop replay' : 'Start replay';
+      if (replayIndicator) replayIndicator.classList.toggle('hidden', !isReplaying);
+      replayBtn.classList.toggle('border-[#16A34A]', isReplaying);
+      replayBtn.classList.toggle('bg-[#F0FDF4]', isReplaying);
+      if (window.NidsUI) {
+        window.NidsUI.showToast(isReplaying ? 'NSL-KDD replay started (Sample data simulation)' : 'NSL-KDD replay stopped', 'info');
+      }
+    });
   }
 
-  // Time-range segmented buttons active state
-  document.querySelectorAll('[data-time-range]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-time-range]').forEach((b) => {
-        b.className =
-          'px-3 py-1 text-[13px] font-medium text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F2F4F7] rounded-[4px] transition-colors';
+  document.querySelectorAll('[data-time-range]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('[data-time-range]').forEach(function (b) {
+        b.className = 'px-3 py-1 text-[13px] font-medium text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F2F4F7] rounded-[4px] transition-colors';
       });
-      btn.className =
-        'px-3 py-1 text-[13px] font-medium bg-[#1D4ED8] text-white rounded-[4px] shadow-sm';
-      window.NidsData.getStatsTimeseries(btn.dataset.timeRange);
+      btn.className = 'px-3 py-1 text-[13px] font-medium bg-[#1D4ED8] text-white rounded-[4px] shadow-sm';
+      loadOverview(btn.dataset.timeRange);
     });
   });
 
-  // Recent alert rows navigate to alert detail
-  document.querySelectorAll('tr[data-alert-href]').forEach((row) => {
-    row.addEventListener('click', () => {
-      window.location.href = row.dataset.alertHref;
-    });
-  });
+  loadOverview('24h');
 });
