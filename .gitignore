@@ -11,3 +11,53 @@ dist/
 build/
 _removed/
 *_BACKUP_*/
+
+# ── ML Lead additions ──────────────────────────────────────────
+# Datasets (never commit raw or processed data)
+ml/data/raw/
+ml/data/processed/
+*.arff
+*.csv
+*.txt.gz
+
+# Trained model artefacts (share via Drive / GitHub Releases)
+ml/models/*.pkl
+ml/models/*.pt
+ml/models/*.joblib
+ml/models/*.h5
+*.pkl
+*.pt
+*.joblib
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Databases
+*.db
+*.sqlite3
+
+# OS
+.DS_Store
+Thumbs.db
