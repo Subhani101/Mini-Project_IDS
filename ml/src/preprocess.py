@@ -102,10 +102,13 @@ def encode_and_scale(df_train, df_test):
     # Align categorical values across train/test
     combined = pd.concat([df_train, df_test], keys=["train", "test"])
     encoded  = pd.get_dummies(combined[COLUMNS[:-2]], columns=CATEGORICAL_COLS)
-    X_train_df = encoded.xs("train")
-    X_test_df  = encoded.xs("test")
 
-    # Align columns (test may have fewer service/flag values)
+    # Use loc with the top-level key — always returns a DataFrame, never a Series
+    X_train_df = encoded.loc["train"]
+    X_test_df  = encoded.loc["test"]
+
+    # Align columns (test may have fewer service/flag values than train)
+    # DataFrame.reindex() supports `columns=` — this is called on a DataFrame, not a Series
     X_test_df = X_test_df.reindex(columns=X_train_df.columns, fill_value=0)
 
     feature_names = list(X_train_df.columns)
