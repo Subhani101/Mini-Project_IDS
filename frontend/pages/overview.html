@@ -43,7 +43,7 @@
                 <svg style="width:18px;height:18px" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
                 <span>Alerts</span>
               </div>
-              <span class="px-1.5 py-0.5 rounded-[3px] text-[13px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none" id="sidebar-alerts-count" aria-live="polite">0</span>
+              <span class="hidden px-1.5 py-0.5 rounded-[3px] text-[13px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none" id="sidebar-alerts-count" aria-live="polite">0</span>
             </a>
             <a class="nids-nav-item" data-nav-page="incident-response" href="incident-response.html">
               <div class="flex items-center gap-2.5">
@@ -149,7 +149,7 @@
             <button type="button" data-notifications-btn aria-label="Notifications" class="w-8 h-8 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors">
               <svg style="width:18px;height:18px" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
             </button>
-            <span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[12px] font-semibold leading-none" id="topbar-notif-count">0</span>
+            <span class="absolute -top-1 -right-1 hidden h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[12px] font-semibold leading-none" id="topbar-notif-count">0</span>
           </div>
           <div class="h-5 w-px bg-[#D9DEE5] nids-topbar-user-info"></div>
           <div class="flex items-center gap-3">
@@ -181,15 +181,16 @@
               class="inline-flex rounded-[6px] border border-[#D9DEE5] bg-white p-0.5 h-9 shadow-sm" role="group">
               <button
                 class="px-3 py-1 text-[13px] font-medium text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors"
-                type="button" data-time-range="15 min">15 min</button>
-              <button class="px-3 py-1 text-[13px] font-medium bg-[#1D4ED8] text-white rounded-[4px] shadow-sm"
-                type="button" data-time-range="1 hour">1 hour</button>
+                type="button" data-time-range="15m">15 min</button>
               <button
                 class="px-3 py-1 text-[13px] font-medium text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors"
-                type="button" data-time-range="24 hours">24 hours</button>
+                type="button" data-time-range="1h">1 hour</button>
+              <button
+                class="px-3 py-1 text-[13px] font-medium bg-[#1D4ED8] text-white rounded-[4px] shadow-sm"
+                type="button" data-time-range="24h">24 hours</button>
               <button
                 class="px-3 py-1 text-[13px] font-medium text-[#475467] hover:text-[#101828] hover:bg-[#F2F4F7] rounded-[4px] transition-colors"
-                type="button" data-time-range="7 days">7 days</button>
+                type="button" data-time-range="7d">7 days</button>
             </div>
             <!-- Replay Toggle Button & Replay Meta -->
             <div class="flex items-center gap-2.5">
@@ -214,36 +215,36 @@
             <span class="text-[13px] font-medium tracking-[0.05em] uppercase text-[#64748B]">TOTAL FLOWS ANALYSED</span>
             <div class="my-2">
               <span id="kpi-total-flows"
-                class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#101828] tracking-tight">48,210</span>
+                class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#101828] tracking-tight">—</span>
             </div>
-            <p class="text-[13px] text-[#64748B] leading-none">Sample data · +2.1% vs previous hour</p>
+            <p class="text-[13px] text-[#64748B] leading-none">Sample data · within selected time range</p>
           </div>
           <!-- Card 2 -->
           <div
             class="bg-white border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col justify-between">
             <span class="text-[13px] font-medium tracking-[0.05em] uppercase text-[#64748B]">ATTACKS DETECTED</span>
             <div class="my-2">
-              <span id="kpi-attacks" class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#101828] tracking-tight">3,946</span>
+              <span id="kpi-attacks" class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#101828] tracking-tight">—</span>
             </div>
-            <p class="text-[13px] text-[#64748B] leading-none">Sample data · 8.2% of all flows</p>
+              <p class="text-[13px] text-[#64748B] leading-none">Sample data · within selected time range</p>
           </div>
           <!-- Card 3 -->
           <div
             class="bg-white border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col justify-between">
             <span class="text-[13px] font-medium tracking-[0.05em] uppercase text-[#64748B]">HIGH-PRIORITY ALERTS</span>
             <div class="my-2">
-              <span id="kpi-high-alerts" class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#B42318] tracking-tight">127</span>
+              <span id="kpi-high-alerts" class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#B42318] tracking-tight">—</span>
             </div>
-            <p id="kpi-unreviewed" class="text-[13px] text-[#64748B] leading-none">Sample data · 21 unreviewed</p>
+              <p id="kpi-unreviewed" class="text-[13px] text-[#64748B] leading-none">Loading unreviewed alerts…</p>
           </div>
           <!-- Card 4 -->
           <div
             class="bg-white border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] flex flex-col justify-between">
             <span class="text-[13px] font-medium tracking-[0.05em] uppercase text-[#64748B]">AVERAGE CONFIDENCE</span>
             <div class="my-2">
-              <span id="kpi-avg-conf" class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#101828] tracking-tight">96.4%</span>
+              <span id="kpi-avg-conf" class="nids-kpi-num text-[28px] leading-8 font-semibold text-[#101828] tracking-tight">—</span>
             </div>
-            <p class="text-[13px] text-[#64748B] leading-none">Sample data · across all alerts</p>
+            <p class="text-[13px] text-[#64748B] leading-none">Sample data · within selected time range</p>
           </div>
         </div>
         <!-- Role-specific widget row -->
@@ -252,7 +253,6 @@
             <h2 class="text-[14px] font-semibold text-[#101828]">Analyst Triage Queue</h2>
             <p id="analyst-queue-summary" class="text-[13px] text-[#4B5563]">Loading unreviewed alerts…</p>
           </div>
-          <a href="alerts.html" class="nids-btn-primary">Open Alert Queue</a>
         </div>
         <div id="role-widget-admin" data-admin-only class="hidden bg-white border border-[#D9DEE5] rounded-[6px] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
@@ -342,48 +342,44 @@
                   <h2 class="text-[14px] font-semibold text-[#101828]">Attacks by type</h2>
                   <p class="text-[13px] text-[#64748B]">Distribution by primary class</p>
                 </div>
-                <span class="text-[13px] text-[#64748B]">N=3,946</span>
+                <span class="text-[13px] text-[#64748B]" id="overview-attacks-by-type-total">N=—</span>
               </div>
               <!-- Clean horizontal bar chart with the four attack types and counts -->
               <div class="mt-4 space-y-4">
-                <!-- DoS: 2,610 (#C2410C) ~66.1% -->
                 <div>
                   <div class="flex items-center justify-between text-[13px] mb-1.5">
                     <span class="font-medium text-[#101828]">DoS</span>
-                    <span class="text-[13px] font-medium text-[#101828]">2,610</span>
+                    <span class="text-[13px] font-medium text-[#101828]" data-overview-class-value="DoS">—</span>
                   </div>
                   <div class="w-full bg-[#F2F4F7] h-2.5 rounded-[3px] overflow-hidden">
-                    <div class="bg-[#C2410C] h-full rounded-[3px]" style="width: 66.1%;"></div>
+                    <div class="bg-[#C2410C] h-full rounded-[3px]" data-overview-class-bar="DoS" style="width: 0%;"></div>
                   </div>
                 </div>
-                <!-- Probe: 904 (#1D4ED8) ~22.9% -->
                 <div>
                   <div class="flex items-center justify-between text-[13px] mb-1.5">
                     <span class="font-medium text-[#101828]">Probe</span>
-                    <span class="text-[13px] font-medium text-[#101828]">904</span>
+                    <span class="text-[13px] font-medium text-[#101828]" data-overview-class-value="Probe">—</span>
                   </div>
                   <div class="w-full bg-[#F2F4F7] h-2.5 rounded-[3px] overflow-hidden">
-                    <div class="bg-[#1D4ED8] h-full rounded-[3px]" style="width: 22.9%;"></div>
+                    <div class="bg-[#1D4ED8] h-full rounded-[3px]" data-overview-class-bar="Probe" style="width: 0%;"></div>
                   </div>
                 </div>
-                <!-- R2L: 388 (#0F766E) ~9.8% -->
                 <div>
                   <div class="flex items-center justify-between text-[13px] mb-1.5">
                     <span class="font-medium text-[#101828]">R2L</span>
-                    <span class="text-[13px] font-medium text-[#101828]">388</span>
+                    <span class="text-[13px] font-medium text-[#101828]" data-overview-class-value="R2L">—</span>
                   </div>
                   <div class="w-full bg-[#F2F4F7] h-2.5 rounded-[3px] overflow-hidden">
-                    <div class="bg-[#0F766E] h-full rounded-[3px]" style="width: 9.8%;"></div>
+                    <div class="bg-[#0F766E] h-full rounded-[3px]" data-overview-class-bar="R2L" style="width: 0%;"></div>
                   </div>
                 </div>
-                <!-- U2R: 44 (#A16207) ~1.2% -->
                 <div>
                   <div class="flex items-center justify-between text-[13px] mb-1.5">
                     <span class="font-medium text-[#101828]">U2R</span>
-                    <span class="text-[13px] font-medium text-[#101828]">44</span>
+                    <span class="text-[13px] font-medium text-[#101828]" data-overview-class-value="U2R">—</span>
                   </div>
                   <div class="w-full bg-[#F2F4F7] h-2.5 rounded-[3px] overflow-hidden">
-                    <div class="bg-[#A16207] h-full rounded-[3px]" style="width: 4%;"></div>
+                    <div class="bg-[#A16207] h-full rounded-[3px]" data-overview-class-bar="U2R" style="width: 0%;"></div>
                   </div>
                 </div>
               </div>
@@ -391,7 +387,7 @@
             <!-- Under the chart a small muted line "Share of attacks" -->
             <div class="pt-3 border-t border-[#F2F4F7] flex items-center justify-between text-[13px] text-[#64748B]">
               <span>Share of attacks</span>
-              <span class="text-[13px]">DoS 66% · Prb 23% · R2L 10% · U2R 1%</span>
+              <span class="text-[13px]" id="overview-attacks-by-type-share">—</span>
             </div>
           </div>
         </div>

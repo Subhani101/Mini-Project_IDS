@@ -1,7 +1,7 @@
 # NIDS Frontend — Test Checklist
 
 > All tests are **static** (code inspection + server at `http://localhost:8000`).  
-> Mock credentials: Analyst `analyst01@campus.edu / nids2026` · Admin `admin@campus.edu / admin2026` · OTP `123456`
+> Mock sign-in details are in the frontend README's Developer Notes.
 
 ---
 
@@ -47,7 +47,7 @@
 | 2.9 | Reset page: invalid/expired token → error state | ☐ | Shows invalid-token section |
 | 2.10 | Reset page: valid token → password form shown | ☐ | |
 | 2.11 | Reset page: password strength meter updates | ☐ | Weak/Fair/Good/Strong |
-| 2.12 | Reset page: rules checklist updates as you type | ☐ | 8+ chars, uppercase, digit, special |
+| 2.12 | Reset page: rules checklist updates as you type | ☐ | 8+ chars, uppercase, lowercase, number |
 | 2.13 | Reset page: mismatched passwords → validation error | ☐ | |
 | 2.14 | Reset page: success → redirect to login | ☐ | |
 | 2.15 | Logout → login page (window.location.replace) | ☐ | |
@@ -219,10 +219,13 @@
 | 6.1 | docs/API_CONTRACT.md exists and covers all endpoints | ☐ | frontend/docs/API_CONTRACT.md |
 | 6.2 | README.md has run steps | ☐ | frontend/README.md |
 | 6.3 | README.md has mock-to-real switch instructions | ☐ | frontend/README.md |
-| 6.4 | README.md has developer credentials | ☐ | frontend/README.md |
+| 6.4 | README.md has mock account and OTP developer notes | ☐ | frontend/README.md |
 | 6.5 | docs/TEST_CHECKLIST.md exists | ☐ | frontend/docs/TEST_CHECKLIST.md |
 | 6.6 | All work on frontend branch only | ☐ | `git branch` |
 | 6.7 | README.md lists what is still mocked | ☐ | "What Is Still Mocked" table |
+| 6.8 | Sidebar, bell, Overview unreviewed, and filtered Alerts totals match and decrement after review | Verified | Browser check |
+| 6.9 | Incident Response, Sensor Fleet, Alerts, Users, and Reports tables fit/scroll within 1366px and 1920px viewports | Verified | Browser viewport check |
+| 6.10 | No "Open Alert Queue" button remains | Verified | `frontend/pages/overview.html` |
 
 ---
 
@@ -235,5 +238,5 @@
 | 3. Admin vs Analyst | 10 | | | | |
 | 4. Pages | 56 | | | | |
 | 5. Quality | 11 | | | | |
-| 6. Handover | 7 | | | | |
-| **Total** | **120** | | | | |
+| 6. Handover | 10 | | | | |
+| **Total** | **123** | | | | |

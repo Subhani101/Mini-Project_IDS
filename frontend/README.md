@@ -23,7 +23,7 @@ Open **http://localhost:8000** in your browser.
 
 ---
 
-## Developer Credentials (Mock Only)
+## Developer Notes: Mock Authentication
 
 | Role | Email | Password | OTP |
 |------|-------|----------|-----|
@@ -33,6 +33,7 @@ Open **http://localhost:8000** in your browser.
 
 > [!CAUTION]
 > These credentials exist only in the mock data layer (`js/mock/users.json`). They have no real authentication backing.
+> Mock account details and the OTP are intentionally documented here only; they are not displayed in the login flow.
 
 ---
 

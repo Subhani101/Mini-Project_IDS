@@ -161,6 +161,10 @@
   padding: 8px 2.25rem 8px 12px !important;
 }
 
+.nids-select-icon {
+  padding-left: 2.5rem !important;
+}
+
 /* Input with left icon / prefix: never overlap placeholder */
 .nids-input-icon,
 .nids-input.pl-9,

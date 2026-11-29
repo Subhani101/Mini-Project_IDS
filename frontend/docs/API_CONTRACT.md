@@ -28,12 +28,12 @@ Validate credentials and initiate OTP flow.
 
 **Request body**
 ```json
-{ "email": "admin@campus.edu", "password": "admin2026" }
+{ "email": "user@example.edu", "password": "string" }
 ```
 
 **Response (200)**
 ```json
-{ "otpSessionToken": "<temp-token>", "email": "admin@campus.edu" }
+{ "otpSessionToken": "<temp-token>", "email": "user@example.edu" }
 ```
 
 **Response (401)**
@@ -48,7 +48,7 @@ Verify the 6-digit OTP and issue a full session token.
 
 **Request body**
 ```json
-{ "otpSessionToken": "<temp-token>", "otp": "123456" }
+{ "otpSessionToken": "<temp-token>", "otp": "<six-digit-code>" }
 ```
 
 **Response (200)**
@@ -58,7 +58,7 @@ Verify the 6-digit OTP and issue a full session token.
   "user": {
     "id": "u1",
     "name": "Admin User",
-    "email": "admin@campus.edu",
+    "email": "user@example.edu",
     "role": "Admin",
     "shift": "Alpha",
     "station": "SOC-A",
@@ -547,7 +547,7 @@ List all user accounts.
 
 **Response (200)**
 ```json
-[ { "id": "u1", "name": "Admin User", "email": "admin@campus.edu", "role": "Admin", "status": "Active", "lastLogin": "2026-11-27 12:00", "mfa": "OTP" } ]
+[ { "id": "u1", "name": "Admin User", "email": "user@example.edu", "role": "Admin", "status": "Active", "lastLogin": "2026-11-27 12:00", "mfa": "OTP" } ]
 ```
 
 ---
@@ -623,7 +623,7 @@ Return the immutable audit ledger.
 
 **Response (200)**
 ```json
-[ { "id": "al1", "timestamp": "2026-11-27 11:42", "user": "admin@campus.edu", "actor": "Admin User", "action": "LOGIN", "severity": "Low", "ip": "192.168.0.5" } ]
+[ { "id": "al1", "timestamp": "2026-11-27 11:42", "user": "user@example.edu", "actor": "Admin User", "action": "LOGIN", "severity": "Low", "ip": "192.168.0.5" } ]
 ```
 
 ---

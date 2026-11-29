@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var loadingView = document.getElementById('stateLoading');
   var emptyView = document.getElementById('stateEmpty');
   var tbody = document.getElementById('overview-alerts-tbody');
+  var currentRange = '24h';
 
   function showView(state) {
     if (defaultView) defaultView.classList.toggle('hidden', state !== 'default');
@@ -55,9 +56,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function loadOverview(range) {
+    currentRange = range || currentRange;
     showView('loading');
     Promise.all([
-      window.NidsApi.getOverview(range || '24h'),
+      window.NidsApi.getAlertSummary(currentRange),
       window.NidsApi.getAlerts({}),
     ]).then(function (results) {
       var ovRes = results[0];
@@ -68,12 +70,25 @@ document.addEventListener('DOMContentLoaded', function () {
           var node = document.getElementById(id);
           if (node) node.textContent = txt;
         };
-        setText('kpi-total-flows', Number(d.totalFlows || 0).toLocaleString());
-        setText('kpi-attacks', Number(d.totalAlerts || 0).toLocaleString());
-        setText('kpi-high-alerts', Number(d.highPriority || 0).toLocaleString());
-        setText('kpi-unreviewed', 'Sample data · ' + (d.unreviewedCount || 0) + ' unreviewed');
-        setText('kpi-avg-conf', (d.avgConfidence ? (Number(d.avgConfidence) * 100).toFixed(1) : '96.4') + '%');
-        setText('analyst-queue-summary', (d.unreviewedCount || 0) + ' unreviewed alert(s), ' + (d.highPriority || 0) + ' high priority waiting for triage.');
+        setText('kpi-total-flows', Number(d.totalFlows).toLocaleString());
+        setText('kpi-attacks', Number(d.attacks).toLocaleString());
+        setText('kpi-high-alerts', Number(d.highPriority).toLocaleString());
+        setText('kpi-unreviewed', 'Sample data · ' + Number(d.unreviewed || 0) + ' unreviewed');
+        setText('kpi-avg-conf', (Number(d.avgConfidence) * 100).toFixed(1) + '%');
+        setText('analyst-queue-summary', Number(d.unreviewed || 0) + ' unreviewed alert(s), ' + Number(d.highPriority || 0) + ' high-priority alert(s) in the selected range.');
+        var attacksByTypeTotal = Number(d.attacks || 0);
+        setText('overview-attacks-by-type-total', 'N=' + attacksByTypeTotal.toLocaleString());
+        var shares = [];
+        ['DoS', 'Probe', 'R2L', 'U2R'].forEach(function (type) {
+          var count = Number((d.byClass && d.byClass[type]) || 0);
+          var percentage = attacksByTypeTotal ? count / attacksByTypeTotal * 100 : 0;
+          var valueNode = document.querySelector('[data-overview-class-value="' + type + '"]');
+          var barNode = document.querySelector('[data-overview-class-bar="' + type + '"]');
+          if (valueNode) valueNode.textContent = count.toLocaleString();
+          if (barNode) barNode.style.width = percentage.toFixed(1) + '%';
+          shares.push(type + ' ' + Math.round(percentage) + '%');
+        });
+        setText('overview-attacks-by-type-share', shares.join(' · '));
         setText('admin-sensors-health', 'Sensors: ' + (d.sensorsOnline || 0) + '/' + (d.sensorsTotal || 0) + ' online (Sample data)');
         setText('admin-users-count', 'Users: ' + (d.activeUsers || 0) + ' active');
         if (d.recentAudit && d.recentAudit[0]) {
@@ -120,4 +135,11 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   loadOverview('24h');
+
+  window.addEventListener('nids:alerts-updated', function () {
+    loadOverview(currentRange);
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) loadOverview(currentRange);
+  });
 });

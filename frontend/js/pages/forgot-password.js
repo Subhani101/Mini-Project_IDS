@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var resendRow = document.getElementById('resend-row');
   var resendBtn = document.getElementById('fp-resend-btn');
   var countdownEl = document.getElementById('resend-countdown');
+  var resetLink = document.getElementById('fp-reset-link');
 
   var cooldownTimer = null;
 
@@ -50,17 +51,28 @@ document.addEventListener('DOMContentLoaded', function () {
     if (submitBtn) submitBtn.disabled = true;
     if (btnText) btnText.textContent = 'Sending...';
 
-    await window.NidsApi.forgotPassword(email);
-
-    if (submitBtn) submitBtn.disabled = false;
-    if (btnText) btnText.textContent = 'Send reset link';
-
-    // Always show the exact same neutral message
-    if (confirmBanner) {
-      confirmBanner.classList.remove('hidden');
-      confirmBanner.classList.add('flex');
+    try {
+      var res = await window.NidsApi.forgotPassword(email);
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Unable to send a reset link.');
+      if (resetLink && res.data && res.data.resetUrl) {
+        resetLink.href = res.data.resetUrl;
+        resetLink.classList.add('nids-btn-secondary');
+        resetLink.classList.remove('hidden');
+      }
+    } catch (error) {
+      if (emailError) {
+        emailError.textContent = error.message || 'Unable to send a reset link. Please try again.';
+        emailError.classList.remove('hidden');
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (btnText) btnText.textContent = 'Send reset link';
+      if (confirmBanner) {
+        confirmBanner.classList.remove('hidden');
+        confirmBanner.classList.add('flex');
+      }
+      startCooldown(30);
     }
-    startCooldown(30);
   }
 
   if (form) {

@@ -156,6 +156,12 @@
       window.location.href = 'overview.html';
     },
 
+    homeUrl: function () {
+      var inPages = (window.location.pathname || '').indexOf('/pages/') !== -1;
+      if (this.isLoggedIn()) return inPages ? 'overview.html' : 'pages/overview.html';
+      return inPages ? '../index.html' : 'index.html';
+    },
+
     requireAuth: function () {
       if (!this.isLoggedIn()) {
         this.setFlashToast('Session expired or missing. Please sign in.', 'info');
@@ -182,6 +188,10 @@
       window.location.replace('login.html');
     },
   };
+
+  document.querySelectorAll('[data-home-link]').forEach(function (link) {
+    link.href = window.NidsAuth.homeUrl();
+  });
 
   // Auto-logout check every 15s while a tab is open
   setInterval(function () {

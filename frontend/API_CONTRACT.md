@@ -19,7 +19,7 @@ When `USE_MOCK` is `false`, requests are sent to `window.NidsConfig.API_BASE_URL
     "username": "analyst01",
     "name": "Analyst 01",
     "role": "analyst",
-    "email": "analyst01@campus.edu"
+    "email": "analyst@example.edu"
   }
 }
 ```

@@ -15,12 +15,6 @@ window.NidsMock = {
     lastLogin: '2026-11-26T09:14:00Z',
   },
 
-  /* ── Prototype credentials ── */
-  credentials: [
-    { email: 'analyst01@campus.edu', password: 'nids2026', role: 'Analyst' },
-    { email: 'admin@campus.edu', password: 'admin2026', role: 'Admin' },
-  ],
-
   /* ── Alerts ── */
   alerts: [
     {

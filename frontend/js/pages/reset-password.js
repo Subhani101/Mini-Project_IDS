@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       if (window.NidsAuth) {
         window.NidsAuth.setFlashToast('Password updated successfully. Please sign in.', 'success');
       }
-      window.location.href = 'login.html';
+      window.location.replace('login.html');
     });
   }
 });

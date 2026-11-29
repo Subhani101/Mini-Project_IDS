@@ -1,237 +1,593 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="shell-type" content="web_standard" />
-  <title>NIDS - Network Intrusion Detection &amp; Traffic Analysis</title>
-  <link rel="icon" type="image/svg+xml" href="assets/icons/nids-logo.svg" />
-  <link rel="stylesheet" href="css/tailwind.css" />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="shell-type" content="web_standard" />
+    <title>NIDS - Network Intrusion Detection &amp; Traffic Analysis</title>
+    <link rel="icon" type="image/svg+xml" href="assets/icons/nids-logo.svg" />
+    <link rel="stylesheet" href="css/tailwind.css" />
     <link rel="stylesheet" href="css/variables.css" />
-  <link rel="stylesheet" href="css/base.css" />
-</head>
+    <link rel="stylesheet" href="css/base.css" />
+  </head>
 
-<body class="bg-surface font-body-md text-body-md text-on-surface">
-  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 max-w-7xl mx-auto px-margin flex items-center justify-between gap-space-lg">
-      <a class="flex items-center gap-space-sm shrink-0" data-path="platform" href="index.html">
-        <svg style="width:22px;height:22px" class="nids-icon text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span class="font-headline-sm text-headline-sm tracking-tight uppercase text-on-surface">NIDS</span>
-      </a>
-      <nav class="hidden md:flex items-center gap-space-xl" data-active-classes="text-primary font-semibold">
-        <a aria-current="page" class="transition-colors text-primary font-semibold" data-path="platform" href="index.html">Platform</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="capabilities" href="pages/capabilities.html">Capabilities</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="architecture" href="pages/architecture.html">Architecture</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="compliance" href="pages/compliance.html">Privacy &amp; Use</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="models" href="pages/ml-models.html">Models</a>
-      </nav>
-      <div class="flex items-center gap-space-sm shrink-0">
-        <a class="px-space-md py-space-xs rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors" href="pages/login.html">Sign In</a>
-        <a class="px-space-md py-space-xs rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors" href="pages/request-demo.html">Project Walkthrough</a>
+  <body class="bg-surface font-body-md text-body-md text-on-surface">
+    <header
+      class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+    >
+      <div
+        class="h-16 max-w-7xl mx-auto px-margin flex items-center justify-between gap-space-lg"
+      >
+        <a
+          class="flex items-center gap-space-sm shrink-0"
+          data-path="platform"
+          data-home-link
+          href="index.html"
+        >
+          <svg
+            style="width: 22px; height: 22px"
+            class="nids-icon text-primary"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span
+            class="font-headline-sm text-headline-sm tracking-tight uppercase text-on-surface"
+            >NIDS</span
+          >
+        </a>
+        <nav
+          class="hidden md:flex items-center gap-space-xl"
+          data-active-classes="text-primary font-semibold"
+        >
+          <a
+            aria-current="page"
+            class="transition-colors text-primary font-semibold"
+            data-path="platform"
+            href="index.html"
+            >Platform</a
+          >
+          <a
+            class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors"
+            data-path="capabilities"
+            href="pages/capabilities.html"
+            >Capabilities</a
+          >
+          <a
+            class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors"
+            data-path="architecture"
+            href="pages/architecture.html"
+            >Architecture</a
+          >
+          <a
+            class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors"
+            data-path="compliance"
+            href="pages/compliance.html"
+            >Privacy &amp; Use</a
+          >
+          <a
+            class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors"
+            data-path="models"
+            href="pages/ml-models.html"
+            >Models</a
+          >
+        </nav>
+        <div class="flex items-center gap-space-sm shrink-0">
+          <a
+            id="landing-auth-link"
+            class="px-space-md py-space-xs rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors"
+            href="pages/login.html"
+            >Sign in</a
+          >
+          <a
+            class="px-space-md py-space-xs rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors"
+            href="pages/request-demo.html"
+            >Project Walkthrough</a
+          >
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="w-full pt-16 bg-surface">
-    <div class="flex flex-col w-full">
-      <!-- Hero Section -->
-      <section class="w-full bg-surface py-space-2xl">
-        <div class="max-w-7xl mx-auto px-margin grid grid-cols-1 lg:grid-cols-12 gap-space-2xl items-center">
-          <div class="lg:col-span-6 flex flex-col items-start min-w-0">
-            <div class="inline-flex items-center gap-space-sm px-space-md py-space-xs rounded bg-surface-container-low text-primary font-code-sm text-code-sm mb-space-lg">
-              <span class="w-2 h-2 rounded-full bg-primary-container"></span>
-              <span>NSL-KDD Benchmark Prototype</span>
-            </div>
-            <h1 class="font-headline-lg text-headline-lg text-on-surface mb-space-md">
-              Network Intrusion Detection &amp; Explainable Traffic Analysis
-            </h1>
-            <p class="font-body-md text-body-md text-on-surface-variant mb-space-xl">
-              An academic prototype that classifies NSL-KDD network connection records into Normal, DoS, Probe, R2L, and U2R categories using Random Forest, XGBoost, LSTM, and Transformer models with TreeSHAP and DeepLIFT explanations.
-            </p>
-            <div class="flex flex-wrap items-center gap-space-md mb-space-xl">
-              <a class="inline-flex items-center gap-space-sm px-space-lg py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary transition-colors" href="pages/overview.html">
-                <span>Open Dashboard</span>
-              </a>
-              <a class="inline-flex items-center gap-space-sm px-space-lg py-space-sm rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-low transition-colors" href="#benchmarks">
-                <span>View Model Comparison</span>
-              </a>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-space-xl gap-y-space-sm pt-space-md bg-surface-container-low px-space-md py-space-sm rounded-lg w-full">
-              <div class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface">
-                <span>Dataset: NSL-KDD (41 features)</span>
+    <main class="w-full pt-16 bg-surface">
+      <div class="flex flex-col w-full">
+        <!-- Hero Section -->
+        <section class="w-full bg-surface py-space-2xl">
+          <div
+            class="max-w-7xl mx-auto px-margin grid grid-cols-1 lg:grid-cols-12 gap-space-2xl items-center"
+          >
+            <div class="lg:col-span-6 flex flex-col items-start min-w-0">
+              <div
+                class="inline-flex items-center gap-space-sm px-space-md py-space-xs rounded bg-surface-container-low text-primary font-code-sm text-code-sm mb-space-lg"
+              >
+                <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                <span>NSL-KDD Benchmark Prototype</span>
               </div>
-              <div class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface">
-                <span>5 Traffic Classes</span>
+              <h1
+                class="font-headline-lg text-headline-lg text-on-surface mb-space-md"
+              >
+                Network Intrusion Detection &amp; Explainable Traffic Analysis
+              </h1>
+              <p
+                class="font-body-md text-body-md text-on-surface-variant mb-space-xl"
+              >
+                An academic prototype that classifies NSL-KDD network connection
+                records into Normal, DoS, Probe, R2L, and U2R categories using
+                Random Forest, XGBoost, LSTM, and Transformer models with
+                TreeSHAP and DeepLIFT explanations.
+              </p>
+              <div class="flex flex-wrap items-center gap-space-md mb-space-xl">
+                <a
+                  class="inline-flex items-center gap-space-sm px-space-lg py-space-sm rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary transition-colors"
+                  href="pages/overview.html"
+                >
+                  <span>Open Dashboard</span>
+                </a>
+                <a
+                  class="inline-flex items-center gap-space-sm px-space-lg py-space-sm rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-low transition-colors"
+                  href="#benchmarks"
+                >
+                  <span>View Model Comparison</span>
+                </a>
               </div>
-              <div class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface">
-                <span>Runs on Standard Laptop (8 GB RAM)</span>
+              <div
+                class="flex flex-wrap items-center gap-x-space-xl gap-y-space-sm pt-space-md bg-surface-container-low px-space-md py-space-sm rounded-lg w-full"
+              >
+                <div
+                  class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface"
+                >
+                  <span>Dataset: NSL-KDD (41 features)</span>
+                </div>
+                <div
+                  class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface"
+                >
+                  <span>5 Traffic Classes</span>
+                </div>
+                <div
+                  class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface"
+                >
+                  <span>Runs on Standard Laptop (8 GB RAM)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preview Card -->
+            <div class="lg:col-span-6 min-w-0">
+              <div
+                class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden border border-outline-variant"
+              >
+                <div
+                  class="bg-inverse-surface text-inverse-on-surface px-space-lg py-space-md flex items-center justify-between gap-space-sm"
+                >
+                  <div class="flex items-center gap-space-sm min-w-0">
+                    <span
+                      class="w-2 h-2 rounded-full bg-primary-fixed-dim shrink-0"
+                    ></span>
+                    <span class="font-code-md text-code-md truncate"
+                      >NSL-KDD Test+ Replay Mode (Simulated)</span
+                    >
+                  </div>
+                  <span
+                    class="font-code-sm text-code-sm px-space-sm py-space-xxs rounded bg-tertiary text-on-tertiary shrink-0"
+                    >Prototype</span
+                  >
+                </div>
+                <div
+                  class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm p-space-md bg-surface-container-low"
+                >
+                  <div
+                    class="bg-surface-container-lowest p-space-sm rounded-lg"
+                  >
+                    <div
+                      class="font-label-sm text-label-sm text-on-surface-variant"
+                    >
+                      Features
+                    </div>
+                    <div
+                      class="font-code-table text-code-table text-on-surface mt-space-xxs"
+                    >
+                      41
+                    </div>
+                  </div>
+                  <div
+                    class="bg-surface-container-lowest p-space-sm rounded-lg"
+                  >
+                    <div
+                      class="font-label-sm text-label-sm text-on-surface-variant"
+                    >
+                      Classes
+                    </div>
+                    <div
+                      class="font-code-table text-code-table text-on-surface mt-space-xxs"
+                    >
+                      5
+                    </div>
+                  </div>
+                  <div
+                    class="bg-surface-container-lowest p-space-sm rounded-lg"
+                  >
+                    <div
+                      class="font-label-sm text-label-sm text-on-surface-variant"
+                    >
+                      Models
+                    </div>
+                    <div
+                      class="font-code-table text-code-table text-on-surface mt-space-xxs"
+                    >
+                      4
+                    </div>
+                  </div>
+                  <div
+                    class="bg-surface-container-lowest p-space-sm rounded-lg"
+                  >
+                    <div
+                      class="font-label-sm text-label-sm text-on-surface-variant"
+                    >
+                      Backend
+                    </div>
+                    <div
+                      class="font-code-table text-code-table text-on-surface mt-space-xxs"
+                    >
+                      Pending
+                    </div>
+                  </div>
+                </div>
+                <div class="p-space-md">
+                  <div
+                    class="font-label-md text-label-md text-on-surface mb-space-sm"
+                  >
+                    Sample Alert Priority Formula
+                  </div>
+                  <p
+                    class="font-code-sm text-code-sm text-on-surface-variant bg-surface-container-low p-space-sm rounded"
+                  >
+                    priority = severity_weight * confidence
+                  </p>
+                </div>
               </div>
             </div>
           </div>
+        </section>
 
-          <!-- Preview Card -->
-          <div class="lg:col-span-6 min-w-0">
-            <div class="bg-surface-container-lowest rounded-xl shadow-md overflow-hidden border border-outline-variant">
-              <div class="bg-inverse-surface text-inverse-on-surface px-space-lg py-space-md flex items-center justify-between gap-space-sm">
-                <div class="flex items-center gap-space-sm min-w-0">
-                  <span class="w-2 h-2 rounded-full bg-primary-fixed-dim shrink-0"></span>
-                  <span class="font-code-md text-code-md truncate">NSL-KDD Test+ Replay Mode (Simulated)</span>
-                </div>
-                <span class="font-code-sm text-code-sm px-space-sm py-space-xxs rounded bg-tertiary text-on-tertiary shrink-0">Prototype</span>
+        <!-- Core Capabilities -->
+        <section class="w-full bg-surface-container-low py-space-2xl">
+          <div class="max-w-7xl mx-auto px-margin">
+            <div class="mb-space-xl">
+              <h2
+                class="font-headline-md text-headline-md text-on-surface mb-space-xs"
+              >
+                Core System Modules
+              </h2>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+                Designed for offline NSL-KDD evaluation and replay demonstration
+                on standard laptop hardware.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+              <div
+                class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant"
+              >
+                <h3
+                  class="font-title-md text-title-md text-on-surface mb-space-xs"
+                >
+                  41-Feature NSL-KDD Pipeline
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Parses connection duration, protocol, service, flag, byte
+                  counts, and traffic statistics from CSV uploads or NSL-KDD
+                  test replay.
+                </p>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm p-space-md bg-surface-container-low">
-                <div class="bg-surface-container-lowest p-space-sm rounded-lg">
-                  <div class="font-label-sm text-label-sm text-on-surface-variant">Features</div>
-                  <div class="font-code-table text-code-table text-on-surface mt-space-xxs">41</div>
-                </div>
-                <div class="bg-surface-container-lowest p-space-sm rounded-lg">
-                  <div class="font-label-sm text-label-sm text-on-surface-variant">Classes</div>
-                  <div class="font-code-table text-code-table text-on-surface mt-space-xxs">5</div>
-                </div>
-                <div class="bg-surface-container-lowest p-space-sm rounded-lg">
-                  <div class="font-label-sm text-label-sm text-on-surface-variant">Models</div>
-                  <div class="font-code-table text-code-table text-on-surface mt-space-xxs">4</div>
-                </div>
-                <div class="bg-surface-container-lowest p-space-sm rounded-lg">
-                  <div class="font-label-sm text-label-sm text-on-surface-variant">Backend</div>
-                  <div class="font-code-table text-code-table text-on-surface mt-space-xxs">Pending</div>
-                </div>
+              <div
+                class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant"
+              >
+                <h3
+                  class="font-title-md text-title-md text-on-surface mb-space-xs"
+                >
+                  ML &amp; DL Model Comparison
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Evaluates Random Forest, XGBoost, LSTM, and Transformer
+                  architectures across both 5-class and binary classification
+                  tasks.
+                </p>
               </div>
-              <div class="p-space-md">
-                <div class="font-label-md text-label-md text-on-surface mb-space-sm">Sample Alert Priority Formula</div>
-                <p class="font-code-sm text-code-sm text-on-surface-variant bg-surface-container-low p-space-sm rounded">
-                  priority = severity_weight * confidence
+              <div
+                class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant"
+              >
+                <h3
+                  class="font-title-md text-title-md text-on-surface mb-space-xs"
+                >
+                  Explainable Alerts (XAI)
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Uses TreeSHAP for tree models and DeepLIFT for neural networks
+                  so analysts can inspect which features triggered each alert.
                 </p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Core Capabilities -->
-      <section class="w-full bg-surface-container-low py-space-2xl">
-        <div class="max-w-7xl mx-auto px-margin">
-          <div class="mb-space-xl">
-            <h2 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Core System Modules</h2>
-            <p class="font-body-md text-body-md text-on-surface-variant">Designed for offline NSL-KDD evaluation and replay demonstration on standard laptop hardware.</p>
+        <!-- Model Comparison Table -->
+        <section class="w-full bg-surface py-space-2xl" id="benchmarks">
+          <div class="max-w-7xl mx-auto px-margin">
+            <div class="mb-space-lg">
+              <h2
+                class="font-headline-md text-headline-md text-on-surface mb-space-xs"
+              >
+                Planned Models
+              </h2>
+              <p class="font-body-md text-body-md text-on-surface-variant">
+                Metrics will be populated once the Python ML backend is
+                connected and evaluated on NSL-KDD Test+.
+              </p>
+            </div>
+            <div
+              class="overflow-x-auto bg-surface-container-lowest rounded-xl border border-outline-variant"
+            >
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr
+                    class="border-b border-outline-variant bg-surface-container-low"
+                  >
+                    <th
+                      class="py-space-md px-space-lg font-label-md text-label-md text-on-surface"
+                    >
+                      Model
+                    </th>
+                    <th
+                      class="py-space-md px-space-lg font-label-md text-label-md text-on-surface"
+                    >
+                      Category
+                    </th>
+                    <th
+                      class="py-space-md px-space-lg font-label-md text-label-md text-on-surface"
+                    >
+                      Explanation Method
+                    </th>
+                    <th
+                      class="py-space-md px-space-lg font-label-md text-label-md text-on-surface text-right"
+                    >
+                      Accuracy
+                    </th>
+                    <th
+                      class="py-space-md px-space-lg font-label-md text-label-md text-on-surface text-right"
+                    >
+                      Macro F1
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface font-medium"
+                    >
+                      Random Forest
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      Tree Ensemble
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      TreeSHAP
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface font-medium"
+                    >
+                      XGBoost
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      Gradient Boosting
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      TreeSHAP
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface font-medium"
+                    >
+                      LSTM
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      Recurrent Neural Network
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      DeepLIFT
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface font-medium"
+                    >
+                      Transformer
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      Self-Attention
+                    </td>
+                    <td class="py-space-md px-space-lg text-on-surface-variant">
+                      DeepLIFT
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                    <td
+                      class="py-space-md px-space-lg text-on-surface-variant text-right font-mono"
+                    >
+                      Pending
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
-            <div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant">
-              <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">41-Feature NSL-KDD Pipeline</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">Parses connection duration, protocol, service, flag, byte counts, and traffic statistics from CSV uploads or NSL-KDD test replay.</p>
-            </div>
-            <div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant">
-              <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">ML &amp; DL Model Comparison</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">Evaluates Random Forest, XGBoost, LSTM, and Transformer architectures across both 5-class and binary classification tasks.</p>
-            </div>
-            <div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant">
-              <h3 class="font-title-md text-title-md text-on-surface mb-space-xs">Explainable Alerts (XAI)</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">Uses TreeSHAP for tree models and DeepLIFT for neural networks so analysts can inspect which features triggered each alert.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
+    </main>
 
-      <!-- Model Comparison Table -->
-      <section class="w-full bg-surface py-space-2xl" id="benchmarks">
-        <div class="max-w-7xl mx-auto px-margin">
-          <div class="mb-space-lg">
-            <h2 class="font-headline-md text-headline-md text-on-surface mb-space-xs">Planned Models</h2>
-            <p class="font-body-md text-body-md text-on-surface-variant">Metrics will be populated once the Python ML backend is connected and evaluated on NSL-KDD Test+.</p>
+    <footer class="w-full bg-surface-container-low py-space-2xl">
+      <div class="max-w-7xl mx-auto px-margin">
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-space-xl pb-space-xl border-b border-outline-variant"
+        >
+          <div>
+            <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">
+              Platform
+            </h3>
+            <ul
+              class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant"
+            >
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="index.html"
+                  >Overview</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/capabilities.html"
+                  >Capabilities</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/architecture.html"
+                  >Architecture</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/ml-models.html"
+                  >Detection Models</a
+                >
+              </li>
+            </ul>
           </div>
-          <div class="overflow-x-auto bg-surface-container-lowest rounded-xl border border-outline-variant">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-outline-variant bg-surface-container-low">
-                  <th class="py-space-md px-space-lg font-label-md text-label-md text-on-surface">Model</th>
-                  <th class="py-space-md px-space-lg font-label-md text-label-md text-on-surface">Category</th>
-                  <th class="py-space-md px-space-lg font-label-md text-label-md text-on-surface">Explanation Method</th>
-                  <th class="py-space-md px-space-lg font-label-md text-label-md text-on-surface text-right">Accuracy</th>
-                  <th class="py-space-md px-space-lg font-label-md text-label-md text-on-surface text-right">Macro F1</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-outline-variant">
-                <tr>
-                  <td class="py-space-md px-space-lg text-on-surface font-medium">Random Forest</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">Tree Ensemble</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">TreeSHAP</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                </tr>
-                <tr>
-                  <td class="py-space-md px-space-lg text-on-surface font-medium">XGBoost</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">Gradient Boosting</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">TreeSHAP</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                </tr>
-                <tr>
-                  <td class="py-space-md px-space-lg text-on-surface font-medium">LSTM</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">Recurrent Neural Network</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">DeepLIFT</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                </tr>
-                <tr>
-                  <td class="py-space-md px-space-lg text-on-surface font-medium">Transformer</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">Self-Attention</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant">DeepLIFT</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                  <td class="py-space-md px-space-lg text-on-surface-variant text-right font-mono">Pending</td>
-                </tr>
-              </tbody>
-            </table>
+          <div>
+            <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">
+              Console
+            </h3>
+            <ul
+              class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant"
+            >
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/login.html"
+                  >Sign In</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/overview.html"
+                  >Dashboard</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/alerts.html"
+                  >Alerts</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/analyse-file.html"
+                  >Analyse File</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">
+              Governance
+            </h3>
+            <ul
+              class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant"
+            >
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/compliance.html"
+                  >Privacy &amp; Responsible Use</a
+                >
+              </li>
+              <li>
+                <a
+                  class="hover:text-on-surface transition-colors"
+                  href="pages/request-demo.html"
+                  >Project Walkthrough</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">
+              Project Scope
+            </h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant">
+              Final-year student prototype using the NSL-KDD benchmark dataset.
+            </p>
           </div>
         </div>
-      </section>
-    </div>
-  </main>
-
-  <footer class="w-full bg-surface-container-low py-space-2xl">
-    <div class="max-w-7xl mx-auto px-margin">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-space-xl pb-space-xl border-b border-outline-variant">
-        <div>
-          <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">Platform</h3>
-          <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-            <li><a class="hover:text-on-surface transition-colors" href="index.html">Overview</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/capabilities.html">Capabilities</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/architecture.html">Architecture</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/ml-models.html">Detection Models</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">Console</h3>
-          <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-            <li><a class="hover:text-on-surface transition-colors" href="pages/login.html">Sign In</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/overview.html">Dashboard</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/alerts.html">Alerts</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/analyse-file.html">Analyse File</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">Governance</h3>
-          <ul class="space-y-space-sm font-body-sm text-body-sm text-on-surface-variant">
-            <li><a class="hover:text-on-surface transition-colors" href="pages/compliance.html">Privacy &amp; Responsible Use</a></li>
-            <li><a class="hover:text-on-surface transition-colors" href="pages/request-demo.html">Project Walkthrough</a></li>
-          </ul>
-        </div>
-        <div>
-          <h3 class="font-label-sm text-label-sm text-on-surface mb-space-md">Project Scope</h3>
-          <p class="font-body-sm text-body-sm text-on-surface-variant">Final-year student prototype using the NSL-KDD benchmark dataset.</p>
+        <div
+          class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant"
+        >
+          <span>NIDS Prototype</span>
+          <span>Offline Evaluation Mode | NSL-KDD</span>
         </div>
       </div>
-      <div class="pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-body-sm text-on-surface-variant">
-        <span>NIDS Prototype</span>
-        <span>Offline Evaluation Mode | NSL-KDD</span>
-      </div>
-    </div>
-  </footer>
+    </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/mock-data.js"></script>
-  <script src="js/data-service.js"></script>
-  <script src="js/pages/landing.js"></script>
-</body>
-
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/data-service.js"></script>
+    <script src="js/pages/landing.js"></script>
+  </body>
 </html>

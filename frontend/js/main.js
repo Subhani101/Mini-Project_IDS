@@ -102,26 +102,47 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // 4. Load live badge counts from NidsApi
-    if (window.NidsApi && typeof window.NidsApi.getBadgeCounts === 'function') {
-      window.NidsApi.getBadgeCounts().then(function (res) {
+    // 4. Load live badge counts from NidsApi.getAlertSummary() (single source of truth)
+    function applyBadgeCount(count) {
+      var n = Math.max(0, Number(count || 0));
+      var label = n > 99 ? '99+' : String(n);
+      var alertsEl = document.getElementById('sidebar-alerts-count');
+      var notifEl = document.getElementById('topbar-notif-count');
+      if (alertsEl) {
+        alertsEl.textContent = label;
+        alertsEl.classList.toggle('hidden', n === 0);
+      }
+      if (notifEl) {
+        notifEl.textContent = label;
+        notifEl.classList.toggle('hidden', n === 0);
+        notifEl.classList.toggle('flex', n > 0);
+      }
+    }
+
+    function refreshCounts() {
+      if (!window.NidsApi) return;
+      var fn = typeof window.NidsApi.getAlertSummary === 'function'
+        ? window.NidsApi.getAlertSummary()
+        : window.NidsApi.getBadgeCounts();
+      Promise.resolve(fn).then(function (res) {
         if (!res || !res.ok || !res.data) return;
-        var alertsEl = document.getElementById('sidebar-alerts-count');
-        var notifEl = document.getElementById('topbar-notif-count');
-        if (alertsEl) alertsEl.textContent = String(res.data.alertsCount);
-        if (notifEl) {
-          notifEl.textContent = String(res.data.notificationsCount);
-          notifEl.classList.toggle('hidden', res.data.notificationsCount === 0);
-        }
+        var count = res.data.unreviewed !== undefined ? res.data.unreviewed : res.data.alertsCount;
+        applyBadgeCount(count);
+      }).catch(function (error) {
+        console.error('Unable to load alert counts:', error);
       });
     }
+
+    refreshCounts();
+    window.addEventListener('nids:alerts-updated', refreshCounts);
+    window.NidsMain = { refreshCounts: refreshCounts };
   }
 
   // Shared logout buttons
   document.querySelectorAll('[data-logout-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (window.NidsAuth) window.NidsAuth.logout();
-      else window.location.href = 'login.html';
+      else window.location.replace('login.html');
     });
   });
 
@@ -130,19 +151,10 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', function () { window.history.back(); });
   });
 
-  // Notification button feedback
+  // Bell button: navigate directly to Alerts filtered to Unreviewed
   document.querySelectorAll('[data-notifications-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var notifEl = document.getElementById('topbar-notif-count');
-      var count = notifEl ? Number(notifEl.textContent || 0) : 0;
-      if (window.NidsUI) {
-        window.NidsUI.showToast(
-          count > 0
-            ? count + ' unreviewed high-priority alert(s) require review.'
-            : 'No unread high-priority alerts.',
-          count > 0 ? 'info' : 'success'
-        );
-      }
+      window.location.href = 'alerts.html?status=Unreviewed';
     });
   });
 

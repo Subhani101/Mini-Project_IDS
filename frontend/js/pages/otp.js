@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       window.NidsAuth.setSession(res.data.token, res.data.user, res.data.expiresAt);
-      window.location.href = 'overview.html';
+      window.location.href = window.NidsAuth.homeUrl();
     });
   }
 });

@@ -306,6 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (typeSelect) typeSelect.value = 'all';
     if (prioritySelect) prioritySelect.value = 'all';
     if (statusSelect) statusSelect.value = 'all';
+    window.history.replaceState(null, '', window.location.pathname);
     loadAlerts();
   }
 
@@ -341,6 +342,17 @@ document.addEventListener('DOMContentLoaded', function () {
       URL.revokeObjectURL(url);
       window.NidsUI.showToast('Alerts CSV exported.', 'success');
     });
+  }
+
+  // The notification bell routes here with the queue filtered to unreviewed alerts.
+  var urlStatus = new URLSearchParams(window.location.search).get('status');
+  if (urlStatus && statusSelect) {
+    for (var i = 0; i < statusSelect.options.length; i++) {
+      if (statusSelect.options[i].value === urlStatus) {
+        statusSelect.value = urlStatus;
+        break;
+      }
+    }
   }
 
   loadAlerts();

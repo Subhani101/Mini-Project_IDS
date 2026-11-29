@@ -61,7 +61,7 @@
 
     var navItems = [
       { id: 'overview', href: 'overview.html', label: 'Overview', icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' },
-      { id: 'alerts', href: 'alerts.html', label: 'Alerts', badge: '<span class="px-1.5 py-0.5 rounded-[3px] text-[12px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none" id="sidebar-alerts-count" aria-live="polite">0</span>', icon: '<path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>' },
+      { id: 'alerts', href: 'alerts.html', label: 'Alerts', badge: '<span class="hidden px-1.5 py-0.5 rounded-[3px] text-[12px] font-semibold bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA] leading-none" id="sidebar-alerts-count" aria-live="polite">0</span>', icon: '<path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>' },
       { id: 'incident-response', href: 'incident-response.html', label: 'Incident Response', icon: '<path d="M12 2l10 10h-3v8H5v-8H2L12 2z"/><path d="M12 10v4m0 2h.01"/>' },
       { id: 'analyse-file', href: 'analyse-file.html', label: 'Analyse File', icon: '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/>' },
       { id: 'models', href: 'models.html', label: 'Models', icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>' },
@@ -91,15 +91,19 @@
           adminItems.map(buildLink).join('')
         : '<div class="my-2 border-t border-[#1E3A5F]"></div>';
 
+      var brandHref = (window.NidsAuth && typeof window.NidsAuth.homeUrl === 'function')
+        ? window.NidsAuth.homeUrl()
+        : (user ? 'overview.html' : '../index.html');
+
       sidebarEl.innerHTML =
         '<div class="flex flex-col">' +
-          '<div class="nids-sidebar-brand">' +
+          '<a href="' + brandHref + '" class="nids-sidebar-brand no-underline hover:bg-[#17335A]/60 transition-colors" id="sidebar-brand-link" data-home-link>' +
             '<div class="nids-logo-badge"><img src="../assets/icons/nids-logo.svg" width="18" height="18" alt="NIDS Logo" /></div>' +
             '<div class="flex flex-col leading-tight min-w-0">' +
               '<span class="text-[14px] font-semibold text-white tracking-wide">NIDS</span>' +
               '<span class="text-[12px] text-[#98A2B3] tracking-normal truncate">' + esc(consoleTitle) + '</span>' +
             '</div>' +
-          '</div>' +
+          '</a>' +
           '<div class="px-2 py-3">' +
             '<nav class="flex flex-col gap-1" aria-label="Primary Navigation">' +
               navItems.map(buildLink).join('') +
@@ -155,7 +159,7 @@
             '<button type="button" data-notifications-btn aria-label="Notifications" class="w-9 h-9 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors">' +
               '<svg style="width:18px;height:18px" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>' +
             '</button>' +
-            '<span class="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[11px] font-semibold leading-none pointer-events-none" id="topbar-notif-count">0</span>' +
+            '<span class="absolute -top-1.5 -right-1.5 hidden h-4 min-w-[16px] px-1 items-center justify-center rounded-[3px] bg-[#B42318] text-white text-[11px] font-semibold leading-none pointer-events-none" id="topbar-notif-count">0</span>' +
           '</div>' +
           '<div class="h-6 w-px bg-[#D9DEE5] nids-topbar-user-info"></div>' +
           '<div class="flex items-center gap-3">' +

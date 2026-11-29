@@ -169,6 +169,10 @@
     });
   }
 
+  function dispatchAlertUpdate() {
+    window.dispatchEvent(new CustomEvent('nids:alerts-updated'));
+  }
+
   function sanitizeUser(u) {
     if (!u) return null;
     var copy = Object.assign({}, u);
@@ -241,14 +245,17 @@
       if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/forgot-password', { email: email });
       return wait().then(ensureMockState).then(function (s) {
         var q = String(email || '').trim().toLowerCase();
-        var user = s.users.find(function (u) { return u.email.toLowerCase() === q; });
-        if (user) {
-          // Simulate token generation without exposing it to the UI
-          var tok = 'rst-' + Math.random().toString(36).slice(2, 10);
-          s.resetTokens[tok] = { email: user.email, expiresAt: Date.now() + 15 * 60 * 1000 };
-          saveMockState();
-        }
-        return ok({ message: 'If an account exists for this email, a reset link has been sent.' });
+        s.resetTokens = s.resetTokens || {};
+        Object.keys(s.resetTokens).forEach(function (token) {
+          if (s.resetTokens[token].email === q) delete s.resetTokens[token];
+        });
+        var token = 'rst-' + Math.random().toString(36).slice(2, 10);
+        s.resetTokens[token] = { email: q, expiresAt: Date.now() + 15 * 60 * 1000 };
+        saveMockState();
+        return ok({
+          message: 'If an account exists for this email, a reset link has been sent.',
+          resetUrl: 'reset-password.html?token=' + encodeURIComponent(token),
+        });
       });
     },
 
@@ -256,12 +263,14 @@
       if (!getConfig().USE_MOCK) return realFetch('GET', '/auth/reset-password/validate?token=' + encodeURIComponent(token));
       return wait(100).then(ensureMockState).then(function (s) {
         if (!token) return fail('Missing reset token.');
-        // Accept any generated token or the documented test token 'demo-valid-token'
-        if (token === 'expired') return fail('This reset link has expired.');
-        if (token === 'invalid') return fail('This reset link is invalid.');
+        s.resetTokens = s.resetTokens || {};
         var rec = s.resetTokens[token];
-        if (rec && Date.now() > rec.expiresAt) return fail('This reset link has expired.');
-        if (!rec && token !== 'valid-reset') return fail('This reset link is invalid or has expired.');
+        if (!rec) return fail('This reset link is invalid or has expired.');
+        if (Date.now() >= rec.expiresAt) {
+          delete s.resetTokens[token];
+          saveMockState();
+          return fail('This reset link has expired.');
+        }
         return ok({ valid: true });
       });
     },
@@ -269,48 +278,96 @@
     resetPassword: function (token, newPassword) {
       if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/reset-password', { token: token, newPassword: newPassword });
       return wait().then(ensureMockState).then(function (s) {
+        s.resetTokens = s.resetTokens || {};
         var rec = s.resetTokens[token];
-        if (rec) {
-          var user = s.users.find(function (u) { return u.email === rec.email; });
-          if (user) user.password = newPassword;
+        if (!rec) return fail('This reset link is invalid or has expired.');
+        if (Date.now() >= rec.expiresAt) {
           delete s.resetTokens[token];
           saveMockState();
+          return fail('This reset link has expired.');
         }
+        var user = s.users.find(function (u) { return u.email.toLowerCase() === rec.email; });
+        if (user) user.password = newPassword;
+        delete s.resetTokens[token];
+        saveMockState();
         return ok({ message: 'Password updated successfully.' });
       });
     },
 
     getBadgeCounts: function () {
       if (!getConfig().USE_MOCK) return realFetch('GET', '/stats/badges');
-      return ensureMockState().then(function (s) {
-        var unreviewed = s.alerts.filter(function (a) { return a.status === 'Unreviewed'; }).length;
-        var highUnreviewed = s.alerts.filter(function (a) { return a.status === 'Unreviewed' && a.priority_label === 'High'; }).length;
-        return ok({ alertsCount: unreviewed, notificationsCount: highUnreviewed });
+      return this.getAlertSummary().then(function (res) {
+        if (!res || !res.ok) return res;
+        return ok({ alertsCount: res.data.unreviewed, notificationsCount: res.data.unreviewed });
+      });
+    },
+
+    getAlertSummary: function (range) {
+      if (!getConfig().USE_MOCK) return realFetch('GET', '/stats/summary?range=' + encodeURIComponent(range || '24h'));
+      return wait(120).then(ensureMockState).then(function (s) {
+        var all = s.alerts || [];
+        var unreviewed = all.filter(function (a) { return a.status === 'Unreviewed'; }).length;
+
+        var scoped = all;
+        var rangeMs = {
+          '15m': 15 * 60 * 1000,
+          '1h': 60 * 60 * 1000,
+          '24h': 24 * 60 * 60 * 1000,
+          '7d': 7 * 24 * 60 * 60 * 1000,
+        }[range];
+        if (rangeMs && all.length) {
+          var maxTs = all.reduce(function (m, a) {
+            var t = Date.parse(a.timestamp || '') || 0;
+            return t > m ? t : m;
+          }, 0);
+          if (maxTs) {
+            scoped = all.filter(function (a) {
+              var t = Date.parse(a.timestamp || '') || 0;
+              return t > 0 && (maxTs - t) <= rangeMs;
+            });
+          }
+        }
+
+        var attacks = scoped.filter(function (a) {
+          return (a.attack_type || a.attackType) !== 'Normal';
+        }).length;
+        var highPriority = scoped.filter(function (a) {
+          return (a.priority_label || a.priority) === 'High';
+        }).length;
+        var avgConf = scoped.length
+          ? scoped.reduce(function (acc, a) { return acc + Number(a.confidence || 0); }, 0) / scoped.length
+          : 0;
+        var byClass = { Normal: 0, DoS: 0, Probe: 0, R2L: 0, U2R: 0 };
+        scoped.forEach(function (a) {
+          var type = a.attack_type || a.attackType;
+          if (byClass[type] !== undefined) byClass[type] += 1;
+        });
+
+        var sensors = s.sensors || [];
+        var sensorsOnline = sensors.filter(function (x) { return x.status === 'Online'; }).length;
+        var users = s.users || [];
+        var activeUsers = users.filter(function (u) { return u.status === 'Active'; }).length;
+
+        return ok({
+          isSampleData: true,
+          unreviewed: unreviewed,
+          highPriority: highPriority,
+          attacks: attacks,
+          total: scoped.length,
+          avgConfidence: Number(avgConf.toFixed(4)),
+          totalFlows: scoped.length,
+          byClass: byClass,
+          sensorsOnline: sensorsOnline,
+          sensorsTotal: sensors.length,
+          activeUsers: activeUsers,
+          recentAudit: (s.audit || []).slice(0, 6),
+        });
       });
     },
 
     /* ── Overview ── */
     getOverview: function (range) {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/stats/summary?range=' + encodeURIComponent(range || '1h'));
-      return wait().then(ensureMockState).then(function (s) {
-        var alerts = s.alerts;
-        var byClass = { Normal: 0, DoS: 0, Probe: 0, R2L: 0, U2R: 0 };
-        alerts.forEach(function (a) { if (byClass[a.attack_type] !== undefined) byClass[a.attack_type] += 1; });
-        var fp = alerts.filter(function (a) { return a.status === 'False positive'; }).length;
-        var activeModel = (s.modelsData.models || []).find(function (m) { return m.id === s.modelsData.activeModelId; }) || { name: 'Ensemble', binary: { accuracy: 99.5 } };
-        return ok({
-          isSampleData: true,
-          totalFlows: 14820,
-          alertsToday: alerts.length,
-          falsePositiveRate: alerts.length ? Number(((fp / alerts.length) * 100).toFixed(1)) : 0,
-          byClass: byClass,
-          activeModel: activeModel,
-          alerts: alerts,
-          sensors: s.sensors,
-          users: s.users.map(sanitizeUser),
-          audit: s.audit.slice(0, 6),
-        });
-      });
+      return this.getAlertSummary(range);
     },
 
     /* ── Alerts ── */
@@ -355,7 +412,13 @@
     },
 
     reviewAlert: function (id, decision, reason) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/review', { decision: decision, reason: reason });
+      if (!getConfig().USE_MOCK) {
+        return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/review', { decision: decision, reason: reason })
+          .then(function (res) {
+            if (res && res.ok) dispatchAlertUpdate();
+            return res;
+          });
+      }
       return wait().then(ensureMockState).then(function (s) {
         var found = s.alerts.find(function (a) { return a.id === id; });
         if (!found) return fail('Alert not found.');
@@ -363,12 +426,19 @@
         found.status = isConfirm ? 'Confirmed' : 'False Positive';
         addAuditEntry(s, isConfirm ? 'ALERT_CONFIRM' : 'ALERT_FALSE_POSITIVE', id, reason || ('Marked ' + found.status));
         saveMockState();
+        dispatchAlertUpdate();
         return ok(Object.assign({}, found));
       });
     },
 
     quarantineAlert: function (id, reason) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/quarantine', { reason: reason });
+      if (!getConfig().USE_MOCK) {
+        return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/quarantine', { reason: reason })
+          .then(function (res) {
+            if (res && res.ok) dispatchAlertUpdate();
+            return res;
+          });
+      }
       return wait().then(ensureMockState).then(function (s) {
         if (!reason || !String(reason).trim()) return fail('A reason is required for Emergency Quarantine.');
         var found = s.alerts.find(function (a) { return a.id === id; });
@@ -376,12 +446,19 @@
         found.status = 'Quarantined';
         addAuditEntry(s, 'EMERGENCY_QUARANTINE', id, reason.trim());
         saveMockState();
+        dispatchAlertUpdate();
         return ok(Object.assign({}, found));
       });
     },
 
     revokeAlert: function (id, reason) {
-      if (!getConfig().USE_MOCK) return realFetch('DELETE', '/alerts/' + encodeURIComponent(id), { reason: reason });
+      if (!getConfig().USE_MOCK) {
+        return realFetch('DELETE', '/alerts/' + encodeURIComponent(id), { reason: reason })
+          .then(function (res) {
+            if (res && res.ok) dispatchAlertUpdate();
+            return res;
+          });
+      }
       return wait().then(ensureMockState).then(function (s) {
         if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
         if (!reason || !String(reason).trim()) return fail('A reason is required to revoke an event.');
@@ -390,6 +467,7 @@
         s.alerts.splice(idx, 1);
         addAuditEntry(s, 'ALERT_REVOKE', id, reason.trim());
         saveMockState();
+        dispatchAlertUpdate();
         return ok({ revoked: id });
       });
     },
