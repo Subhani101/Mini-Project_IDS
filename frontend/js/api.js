@@ -688,6 +688,41 @@
       });
     },
 
+    /* Public self-registration (prototype onboarding; creates Analyst account in mock mode) */
+    registerAccount: function (payload) {
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/register', payload);
+      return wait().then(ensureMockState).then(function (s) {
+        var email = String((payload && payload.email) || '').trim().toLowerCase();
+        var name = String((payload && payload.name) || '').trim();
+        var password = String((payload && payload.password) || '');
+        if (!name || !email || !password) return fail('All required fields must be filled.');
+        if (s.users.some(function (u) { return u.email.toLowerCase() === email; })) {
+          return fail('An account with this email already exists.');
+        }
+        var u = {
+          id: 'usr-' + String(s.users.length + 1).padStart(3, '0'),
+          name: name,
+          username: email.split('@')[0],
+          email: email,
+          password: password,
+          role: 'Analyst',
+          jobTitle: payload.jobTitle || 'SOC Security Analyst',
+          shift: payload.shift || 'Day Shift (08:00–16:00 UTC)',
+          station: 'SOC-ANALYST-' + String(s.users.length + 1).padStart(2, '0'),
+          gateway: 'Campus Border Gateway (eth0)',
+          status: 'Active',
+          mfaEnabled: true,
+          mfa: 'OTP',
+          canDownloadReports: false,
+          lastLogin: null,
+        };
+        s.users.push(u);
+        addAuditEntry(s, 'USER_REGISTER', u.email, 'Self-registered Analyst onboarding');
+        saveMockState();
+        return ok(sanitizeUser(u));
+      });
+    },
+
     updateUser: function (id, patch) {
       if (!getConfig().USE_MOCK) return realFetch('PATCH', '/admin/users/' + encodeURIComponent(id), patch);
       return wait().then(ensureMockState).then(function (s) {

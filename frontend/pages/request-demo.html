@@ -3,87 +3,80 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="shell-type" content="web_standard" />
   <title>Project Walkthrough | NIDS</title>
   <link rel="icon" type="image/svg+xml" href="../assets/icons/nids-logo.svg" />
   <link rel="stylesheet" href="../css/tailwind.css" />
-    <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/public-pages.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased">
-  <header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-lg">
-      <a class="flex items-center gap-space-md" href="../index.html">
-        <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-code-md text-code-md font-semibold">NI</div>
-        <div class="flex flex-col">
-          <span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">NIDS</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline-block leading-none">Network Intrusion Detection &amp; Traffic Analysis</span>
+<body class="pub-body" data-pub-page="">
+  <div id="public-spatial-stage" aria-hidden="true"></div>
+  <div class="pub-spatial-scrim" aria-hidden="true"></div>
+
+  <div class="pub-shell-wrap">
+    <div id="pub-nav-root"></div>
+
+    <main class="pub-main">
+      <section class="pub-hero">
+        <div class="pub-container max-w-4xl">
+          <span class="pub-pill mb-3">Demonstration &amp; Walkthrough</span>
+          <h1 class="text-[30px] sm:text-[36px] font-bold text-[#0f2540] tracking-tight leading-tight mb-3">
+            Project Walkthrough &amp; Evaluation Inquiry
+          </h1>
+          <p class="text-[15.5px] text-[#334155] leading-relaxed max-w-2xl">
+            Explore the offline NSL-KDD intrusion detection console directly by registering an analyst session or signing in, or record a walkthrough focus note below.
+          </p>
         </div>
-      </a>
-      <nav class="hidden lg:flex items-center gap-space-xl">
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="../index.html">Platform</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="capabilities.html">Capabilities</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="architecture.html">Architecture</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="compliance.html">Privacy &amp; Use</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="ml-models.html">Models</a>
-      </nav>
-      <div class="flex items-center gap-space-sm">
-        <a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface hover:text-primary hover:bg-surface-container-low rounded-lg transition-colors" href="login.html">Sign In</a>
-        <a aria-current="page" class="px-space-md py-space-xs font-label-md text-label-md bg-primary-container text-on-primary hover:bg-primary rounded-lg transition-colors shadow-sm" href="request-demo.html">Project Walkthrough</a>
-      </div>
-    </div>
-  </header>
+      </section>
 
-  <main class="w-full pt-16 bg-surface">
-    <div class="w-full max-w-4xl mx-auto px-gutter py-space-2xl">
-      <span class="font-code-sm text-code-sm text-primary-container font-semibold">Demonstration &amp; Feedback</span>
-      <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-space-xs mb-space-sm">
-        Project Walkthrough &amp; Contact
-      </h1>
-      <p class="font-body-md text-body-md text-on-surface-variant mb-space-xl">
-        Explore the offline NSL-KDD prototype by signing in to the analyst dashboard, or submit a walkthrough note below.
-      </p>
+      <section class="py-12">
+        <div class="pub-container max-w-3xl">
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="hidden items-start gap-2.5 p-3 mb-5 bg-[#ECFDF3] border border-[#A7F3D0] rounded-[6px] text-[13px] text-[#027A48]" id="walkthrough-success" role="status" aria-live="polite">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span id="walkthrough-success-text" class="font-medium">Walkthrough note recorded locally in this session.</span>
+            </div>
 
-      <div class="bg-surface-container-lowest p-space-xl rounded-lg border border-outline-variant">
-        <form id="demoForm" class="flex flex-col gap-space-md">
-          <div>
-            <label for="req-name" class="block font-label-md text-on-surface mb-1">Your Name</label>
-            <input id="req-name" type="text" required placeholder="Reviewer name" class="nids-input w-full px-3 rounded border border-outline-variant bg-surface" />
+            <form id="demoForm" class="space-y-4">
+              <div>
+                <label for="req-name" class="block text-[13px] font-semibold text-[#334155] mb-1.5">Your Name</label>
+                <input id="req-name" type="text" required placeholder="Reviewer name" class="nids-input" />
+              </div>
+              <div>
+                <label for="req-email" class="block text-[13px] font-semibold text-[#334155] mb-1.5">Institutional Email</label>
+                <input id="req-email" type="email" required placeholder="reviewer@campus.edu" class="nids-input" />
+              </div>
+              <div>
+                <label for="req-notes" class="block text-[13px] font-semibold text-[#334155] mb-1.5">Walkthrough Focus Area</label>
+                <textarea id="req-notes" rows="4" placeholder="e.g., NSL-KDD replay mode, TreeSHAP explanations, or 5-class model comparison" class="nids-textarea"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button type="submit" id="submitDemoBtn" class="pub-btn pub-btn-primary">
+                  <span>Record Walkthrough Note</span>
+                </button>
+                <a href="register.html" class="pub-btn pub-btn-secondary">Register &amp; Test Console</a>
+                <a href="login.html" class="text-[13.5px] font-semibold text-[#1d4ed8] hover:underline ml-auto">Open Sign In &rarr;</a>
+              </div>
+            </form>
           </div>
-          <div>
-            <label for="req-email" class="block font-label-md text-on-surface mb-1">Email</label>
-            <input id="req-email" type="email" required placeholder="reviewer@example.edu" class="nids-input w-full px-3 rounded border border-outline-variant bg-surface" />
-          </div>
-          <div>
-            <label for="req-notes" class="block font-label-md text-on-surface mb-1">Questions or Walkthrough Focus</label>
-            <textarea id="req-notes" rows="4" placeholder="e.g., NSL-KDD replay mode, TreeSHAP explanations, or model comparison" class="nids-textarea w-full p-3 rounded border border-outline-variant bg-surface"></textarea>
-          </div>
-          <div class="flex items-center gap-space-md pt-2">
-            <button type="submit" id="submitDemoBtn" class="nids-btn-primary inline-flex items-center gap-2">
-              <span>Submit Walkthrough Request</span>
-            </button>
-            <a href="login.html" class="nids-btn-secondary inline-flex items-center">Open Analyst Sign In</a>
-          </div>
-        </form>
-      </div>
-    </div>
-  </main>
+        </div>
+      </section>
+    </main>
 
-  <footer class="w-full bg-surface-container-low mt-space-2xl">
-    <div class="w-full max-w-7xl mx-auto px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-md">
-      <p class="font-body-sm text-body-sm text-on-surface-variant">NIDS Prototype - Offline NSL-KDD Evaluation</p>
-      <div class="flex items-center gap-space-lg font-body-sm text-on-surface-variant">
-        <a href="capabilities.html" class="hover:text-on-surface">Capabilities</a>
-        <a href="architecture.html" class="hover:text-on-surface">Architecture</a>
-        <a href="compliance.html" class="hover:text-on-surface">Privacy &amp; Use</a>
-      </div>
-    </div>
-  </footer>
+    <div id="pub-footer-root"></div>
+  </div>
 
   <script src="../js/config.js"></script>
-  <script src="../js/mock-data.js"></script>
-  <script src="../js/data-service.js"></script>
+  <script src="../js/auth.js"></script>
   <script src="../js/components.js"></script>
+  <script src="../js/public-shell.js"></script>
+  <script src="../js/spatial-backdrop.js"></script>
   <script src="../js/pages/request-demo.js"></script>
 </body>
 </html>

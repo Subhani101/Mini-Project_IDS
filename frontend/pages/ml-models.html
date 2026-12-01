@@ -3,96 +3,248 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="shell-type" content="web_standard" />
-  <title>Detection Models | NIDS</title>
+  <title>Detection &amp; ML Models | NIDS Platform</title>
   <link rel="icon" type="image/svg+xml" href="../assets/icons/nids-logo.svg" />
   <link rel="stylesheet" href="../css/tailwind.css" />
-    <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/public-pages.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
-<body class="bg-background font-body-md text-on-surface antialiased">
-  <header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-    <div class="h-16 w-full max-w-7xl mx-auto px-gutter flex items-center justify-between gap-space-lg">
-      <a class="flex items-center gap-space-md" href="../index.html">
-        <div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-code-md text-code-md font-semibold">NI</div>
-        <div class="flex flex-col">
-          <span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-semibold">NIDS</span>
-          <span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline-block leading-none">Network Intrusion Detection &amp; Traffic Analysis</span>
-        </div>
-      </a>
-      <nav class="hidden lg:flex items-center gap-space-xl">
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="../index.html">Platform</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="capabilities.html">Capabilities</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="architecture.html">Architecture</a>
-        <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface py-space-xs transition-colors" href="compliance.html">Privacy &amp; Use</a>
-        <a aria-current="page" class="py-space-xs transition-colors text-primary font-semibold border-b-2 border-primary" href="ml-models.html">Models</a>
-      </nav>
-      <div class="flex items-center gap-space-sm">
-        <a class="px-space-md py-space-xs font-label-md text-label-md text-on-surface hover:text-primary hover:bg-surface-container-low rounded-lg transition-colors" href="login.html">Sign In</a>
-        <a class="px-space-md py-space-xs font-label-md text-label-md bg-primary-container text-on-primary hover:bg-primary rounded-lg transition-colors shadow-sm" href="request-demo.html">Project Walkthrough</a>
-      </div>
-    </div>
-  </header>
+<body class="pub-body" data-pub-page="models">
+  <div id="public-spatial-stage" aria-hidden="true"></div>
+  <div class="pub-spatial-scrim" aria-hidden="true"></div>
 
-  <main class="w-full pt-16 bg-surface">
-    <div class="w-full bg-surface-container-low py-space-2xl">
-      <div class="w-full max-w-7xl mx-auto px-gutter flex flex-col gap-space-md">
-        <span class="font-code-sm text-code-sm text-primary-container font-semibold">Machine Learning &amp; Deep Learning</span>
-        <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight max-w-4xl">
-          Detection Models &amp; Explainability
-        </h1>
-        <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl leading-relaxed">
-          Comparison of Random Forest, XGBoost, LSTM, and Transformer models trained on NSL-KDD. Benchmark metrics are marked Pending until the Python training pipeline is connected.
-        </p>
-      </div>
-    </div>
+  <div class="pub-shell-wrap">
+    <div id="pub-nav-root"></div>
 
-    <div class="w-full max-w-7xl mx-auto px-gutter py-space-2xl flex flex-col gap-space-xl">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-        <div class="bg-surface-container-lowest p-space-lg rounded-lg border border-outline-variant">
-          <h2 class="font-title-md text-on-surface mb-space-xs">Random Forest</h2>
-          <p class="font-body-sm text-on-surface-variant mb-space-sm">Tree-based ensemble classifier for tabular 41-feature NSL-KDD records. Explained with TreeSHAP.</p>
-          <span class="font-code-sm text-on-surface-variant">Accuracy: Pending | Macro F1: Pending</span>
+    <main class="pub-main">
+      <!-- Chapter Hero -->
+      <section class="pub-hero">
+        <div class="pub-container">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+            <span class="pub-pill">Chapter 05 // ML Intelligence, Evaluation &amp; XAI</span>
+            <span class="pub-status-badge pub-status-mock">Illustrative Mock Metrics (models.json) · Python Training Backend Pending</span>
+          </div>
+          <h1 class="text-[32px] sm:text-[42px] font-bold text-[#0f2540] tracking-tight leading-tight max-w-3xl mb-3">
+            NSL-KDD Machine Learning Pipeline &amp; Explainable Detection
+          </h1>
+          <p class="text-[16px] text-[#334155] max-w-3xl leading-relaxed mb-6">
+            Step inside the NIDS detection engine: from the 41-feature NSL-KDD dataset and preprocessing through Random Forest, XGBoost, optional future deep-learning comparisons (LSTM &amp; Transformer), evaluation metrics, and TreeSHAP attribution.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="ml-play-btn" class="pub-btn pub-btn-primary">
+              <span>Animate 6-Stage ML Pipeline</span>
+            </button>
+            <a href="login.html" class="pub-btn pub-btn-secondary">Open Operator Console</a>
+          </div>
         </div>
-        <div class="bg-surface-container-lowest p-space-lg rounded-lg border border-outline-variant">
-          <h2 class="font-title-md text-on-surface mb-space-xs">XGBoost</h2>
-          <p class="font-body-sm text-on-surface-variant mb-space-sm">Gradient-boosted decision trees tuned for imbalanced attack classes. Explained with TreeSHAP.</p>
-          <span class="font-code-sm text-on-surface-variant">Accuracy: Pending | Macro F1: Pending</span>
-        </div>
-        <div class="bg-surface-container-lowest p-space-lg rounded-lg border border-outline-variant">
-          <h2 class="font-title-md text-on-surface mb-space-xs">LSTM</h2>
-          <p class="font-body-sm text-on-surface-variant mb-space-sm">Long Short-Term Memory neural network capturing sequential traffic patterns. Explained with DeepLIFT.</p>
-          <span class="font-code-sm text-on-surface-variant">Accuracy: Pending | Macro F1: Pending</span>
-        </div>
-        <div class="bg-surface-container-lowest p-space-lg rounded-lg border border-outline-variant">
-          <h2 class="font-title-md text-on-surface mb-space-xs">Transformer</h2>
-          <p class="font-body-sm text-on-surface-variant mb-space-sm">Self-attention architecture modeling feature interactions across connection records. Explained with DeepLIFT.</p>
-          <span class="font-code-sm text-on-surface-variant">Accuracy: Pending | Macro F1: Pending</span>
-        </div>
-      </div>
+      </section>
 
-      <div class="bg-surface-container-low p-space-lg rounded-lg border border-outline-variant">
-        <h2 class="font-title-md text-on-surface mb-space-xs">Ensemble &amp; Class Imbalance Handling</h2>
-        <p class="font-body-sm text-on-surface-variant">
-          An ensemble combining predictions across models and class-weighting strategies for rare categories (R2L and U2R) are planned as part of the backend ML evaluation.
-        </p>
-      </div>
-    </div>
-  </main>
+      <section class="py-12">
+        <div class="pub-container space-y-10">
 
-  <footer class="w-full bg-surface-container-low mt-space-2xl">
-    <div class="w-full max-w-7xl mx-auto px-gutter py-space-xl flex flex-col md:flex-row items-center justify-between gap-space-md">
-      <p class="font-body-sm text-body-sm text-on-surface-variant">NIDS Prototype - Offline NSL-KDD Evaluation</p>
-      <div class="flex items-center gap-space-lg font-body-sm text-on-surface-variant">
-        <a href="capabilities.html" class="hover:text-on-surface">Capabilities</a>
-        <a href="architecture.html" class="hover:text-on-surface">Architecture</a>
-        <a href="compliance.html" class="hover:text-on-surface">Privacy &amp; Use</a>
-      </div>
-    </div>
-  </footer>
+          <!-- PART 1: ANIMATED 6-STAGE ML PIPELINE VISUALIZATION -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <span class="font-mono text-[11px] font-semibold text-[#1d4ed8]">ANIMATED ML WORKFLOW</span>
+                <h2 class="text-[21px] font-bold text-[#0f2540]">End-to-End Training &amp; Inference Pipeline</h2>
+              </div>
+              <span class="font-mono text-[12px] text-[#475467]">Click any stage to transition the 3D Tensor Slates</span>
+            </div>
+
+            <div class="pub-step-grid-6 mb-6" role="tablist" aria-label="6-Stage ML Pipeline">
+              <button type="button" class="pub-tab-btn is-active justify-center text-[12px] px-2 py-2.5" data-ml-pipe="0">01 NSL-KDD Data</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2.5" data-ml-pipe="1">02 Preprocessing</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2.5" data-ml-pipe="2">03 Feature Select</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2.5" data-ml-pipe="3">04 Models</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2.5" data-ml-pipe="4">05 Evaluation</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2.5" data-ml-pipe="5">06 SHAP &amp; Class</button>
+            </div>
+
+            <div class="pub-grid-12 pub-subcard" style="padding:20px; align-items:center;">
+              <div class="pub-col-7 space-y-2.5">
+                <span id="ml-pipe-badge" class="font-mono text-[11px] font-semibold text-[#1d4ed8]">STAGE 01 // BENCHMARK DATASET</span>
+                <h3 id="ml-pipe-title" class="text-[19px] font-bold text-[#0f2540]">NSL-KDD Dataset (41 Connection Features, 5 Traffic Classes)</h3>
+                <p id="ml-pipe-desc" class="text-[13.5px] text-[#334155] leading-relaxed">
+                  Replaces duplicate-heavy KDD'99 records with balanced train/test splits covering Normal baseline flows and 4 intrusion families: DoS, Probe, R2L, and U2R.
+                </p>
+              </div>
+              <div class="pub-col-5 grid grid-cols-2 gap-3" id="ml-pipe-stats"></div>
+            </div>
+          </div>
+
+          <!-- PART 2: MODEL ARCHITECTURE ILLUSTRATIONS (PRIMARY TABULAR VS FUTURE DL) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 nids-reveal">
+            <!-- Primary Tabular Models: RF + XGBoost -->
+            <div class="pub-card p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-semibold text-[#1d4ed8]">PRIMARY TABULAR ARCHITECTURES</span>
+                <span class="pub-status-badge pub-status-mock">TreeSHAP Compatible</span>
+              </div>
+              <h2 class="text-[19px] font-bold text-[#0f2540]">Random Forest &amp; XGBoost Ensembles</h2>
+              <p class="text-[13.5px] text-[#475467] leading-relaxed">
+                Optimized for tabular 41-feature NSL-KDD records on CPU laptop hardware (8 GB RAM) with exact polynomial-time TreeSHAP attributions.
+              </p>
+
+              <!-- Sharp Vector Schematic: Bagged vs Boosted Trees -->
+              <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-[8px] p-3">
+                <svg viewBox="0 0 460 120" class="w-full" role="img" aria-label="Random Forest and XGBoost decision tree architecture schematic">
+                  <rect x="10" y="14" width="205" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+                  <text x="22" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#1d4ed8">RANDOM FOREST (BAGGING)</text>
+                  <circle cx="60" cy="60" r="10" fill="#0f2540"/><circle cx="110" cy="60" r="10" fill="#1d4ed8"/><circle cx="160" cy="60" r="10" fill="#38bdf8"/>
+                  <path d="M 60 70 L 110 88 L 160 70" stroke="#1d4ed8" stroke-width="1.6" fill="none"/>
+                  <text x="64" y="100" font-family="monospace" font-size="9.5" fill="#475467">Parallel Tree Voting</text>
+
+                  <rect x="235" y="14" width="215" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+                  <text x="247" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#0f2540">XGBOOST (BOOSTING)</text>
+                  <rect x="255" y="52" width="38" height="22" rx="4" fill="#1d4ed8"/><rect x="315" y="52" width="38" height="22" rx="4" fill="#1d4ed8"/><rect x="375" y="52" width="38" height="22" rx="4" fill="#0f2540"/>
+                  <path d="M 293 63 L 315 63 M 353 63 L 375 63" stroke="#38bdf8" stroke-width="2" class="nids-svg-flow"/>
+                  <text x="262" y="100" font-family="monospace" font-size="9.5" fill="#475467">Residual Error Refinement</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Optional Future Deep Learning Experiments: LSTM + Transformer -->
+            <div class="pub-card p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[11px] font-semibold text-[#b54708]">OPTIONAL FUTURE EXPERIMENTS</span>
+                <span class="pub-status-badge pub-status-planned">DeepLIFT · Experimental Scope</span>
+              </div>
+              <h2 class="text-[19px] font-bold text-[#0f2540]">LSTM &amp; Transformer Sequence Comparisons</h2>
+              <p class="text-[13.5px] text-[#475467] leading-relaxed">
+                Scoped as comparative deep-learning experiments for sequential flow modeling and cross-feature attention when the Python training backend is attached.
+              </p>
+
+              <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-[8px] p-3">
+                <svg viewBox="0 0 460 120" class="w-full" role="img" aria-label="LSTM and Transformer neural architecture schematic">
+                  <rect x="10" y="14" width="205" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                  <text x="22" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#b54708">LSTM (2-LAYER RECURRENT)</text>
+                  <rect x="28" y="52" width="36" height="24" rx="4" fill="#1e3a5f"/><rect x="88" y="52" width="36" height="24" rx="4" fill="#1e3a5f"/><rect x="148" y="52" width="36" height="24" rx="4" fill="#0f2540"/>
+                  <path d="M 64 64 L 88 64 M 124 64 L 148 64" stroke="#38bdf8" stroke-width="2" class="nids-svg-flow"/>
+                  <text x="48" y="100" font-family="monospace" font-size="9.5" fill="#475467">Temporal Hidden State</text>
+
+                  <rect x="235" y="14" width="215" height="92" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+                  <text x="247" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#b54708">TRANSFORMER (SELF-ATTN)</text>
+                  <circle cx="275" cy="64" r="9" fill="#38bdf8"/><circle cx="340" cy="64" r="9" fill="#1d4ed8"/><circle cx="405" cy="64" r="9" fill="#0f2540"/>
+                  <path d="M 284 64 Q 340 42 396 64 M 284 64 Q 340 86 396 64" stroke="#1d4ed8" stroke-width="1.3" fill="none"/>
+                  <text x="268" y="100" font-family="monospace" font-size="9.5" fill="#475467">4-Head Feature Attention</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 3: INTERACTIVE MODEL BENCHMARK CHARTS + METRICS TABLE (FROM mock/models.json) -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <h2 class="text-[21px] font-bold text-[#0f2540]">Model Evaluation &amp; Comparative Performance</h2>
+                  <span class="pub-status-badge pub-status-mock">Illustrative Mock Data (models.json)</span>
+                </div>
+                <p class="text-[13.5px] text-[#475467]">
+                  Displays exact mock benchmark values from <code>js/mock/models.json</code> (clearly labelled non-production numbers until Python evaluation finishes).
+                </p>
+              </div>
+              <div class="inline-flex flex-wrap rounded-[6px] border border-[#d9dee5] bg-[#f8fafc] p-1 gap-1" role="group" aria-label="Classification task scope">
+                <button type="button" class="pub-tab-btn is-active" data-model-scope="multiclass">5-Class (DoS/Probe/R2L/U2R)</button>
+                <button type="button" class="pub-tab-btn" data-model-scope="binary">Binary (Normal vs Attack)</button>
+              </div>
+            </div>
+
+            <!-- Visual SVG Metric Comparison Bars -->
+            <div id="pub-models-chart" class="pub-chart-grid-5 mb-6"></div>
+
+            <!-- Metrics Table -->
+            <div class="nids-table-wrap border border-[#e2e8f0] rounded-[8px]">
+              <table>
+                <thead class="bg-[#f8fafc] border-b border-[#e2e8f0] text-left">
+                  <tr>
+                    <th>Model Architecture</th>
+                    <th>Configuration</th>
+                    <th>Explainability</th>
+                    <th class="text-right">Accuracy</th>
+                    <th class="text-right">Precision</th>
+                    <th class="text-right">Recall</th>
+                    <th class="text-right">Macro F1</th>
+                    <th class="text-right">FPR</th>
+                  </tr>
+                </thead>
+                <tbody id="pub-models-tbody" class="divide-y divide-[#eef2f6]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PART 4: CONFUSION MATRIX & INTERACTIVE SHAP FEATURE IMPORTANCE -->
+          <div class="pub-grid-12 nids-reveal">
+            <!-- 5x5 Confusion Matrix -->
+            <div class="pub-col-6 pub-card p-6">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h2 class="text-[18px] font-bold text-[#0f2540]">5-Class Confusion Matrix (Illustrative)</h2>
+                <span class="pub-status-badge pub-status-mock">models.json</span>
+              </div>
+              <p class="text-[13px] text-[#475467] mb-4">
+                Highlights diagonal agreement and class-confusion distribution across Normal, DoS, Probe, R2L, and U2R predictions.
+              </p>
+              <div id="pub-cm-grid" class="overflow-x-auto"></div>
+            </div>
+
+            <!-- Interactive SHAP Feature Importance Visualization -->
+            <div class="pub-col-6 pub-card p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <h2 class="text-[18px] font-bold text-[#0f2540]">SHAP Feature Importance Drivers</h2>
+                  <span class="pub-status-badge pub-status-mock">TreeSHAP Attribution</span>
+                </div>
+                <p class="text-[13px] text-[#475467] mb-4">
+                  Select an attack family to inspect which NSL-KDD features contribute most strongly to model confidence:
+                </p>
+
+                <div class="flex flex-wrap gap-1.5 mb-4" role="group" aria-label="Select attack class for SHAP features">
+                  <button type="button" class="pub-tab-btn is-active text-[12px] px-2.5 py-1.5" data-shap-class="dos">DoS</button>
+                  <button type="button" class="pub-tab-btn text-[12px] px-2.5 py-1.5" data-shap-class="probe">Probe</button>
+                  <button type="button" class="pub-tab-btn text-[12px] px-2.5 py-1.5" data-shap-class="r2l">R2L</button>
+                  <button type="button" class="pub-tab-btn text-[12px] px-2.5 py-1.5" data-shap-class="u2r">U2R</button>
+                </div>
+
+                <div id="pub-shap-importance" class="space-y-3 bg-[#f8fafc] border border-[#e2e8f0] rounded-[8px] p-4"></div>
+              </div>
+
+              <div class="text-[12.5px] text-[#475467] bg-[#eff6ff] border border-[#bfdbfe] rounded-[6px] p-3">
+                <strong>Attack Classification Transparency:</strong> Rare categories (<code>U2R</code>, <code>R2L</code>) carry higher severity weights inside the alert priority formula to prevent majority classes from hiding targeted intrusions.
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Chapter CTA Bar (Enter the Operator Console) -->
+          <div class="pub-chapter-bar nids-reveal">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#38bdf8]">Journey Complete // Launch Workspace</span>
+              <h2 class="text-[20px] font-bold mt-0.5">Ready to Explore the Live NIDS Operator Console?</h2>
+              <p class="text-[13.5px] text-[#cbd5e1]">Sign in or register an Analyst session to triage alerts, inspect SHAP drivers, upload NSL-KDD CSVs, and test role-based controls.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="register.html" class="pub-btn pub-btn-secondary">Register Operator</a>
+              <a href="login.html" class="pub-btn pub-btn-primary" style="background: #38bdf8; color: #0f2540;">
+                Sign In to Console &rarr;
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <div id="pub-footer-root"></div>
+  </div>
 
   <script src="../js/config.js"></script>
-  <script src="../js/mock-data.js"></script>
-  <script src="../js/data-service.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/public-shell.js"></script>
+  <script src="../js/spatial-backdrop.js"></script>
+  <script src="../js/pages/ml-models.js"></script>
 </body>
 </html>
