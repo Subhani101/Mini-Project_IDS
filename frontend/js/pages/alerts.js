@@ -1,7 +1,8 @@
 /**
  * Alerts Queue page interactions.
- * Loads alerts via NidsApi.getAlerts, supports filtering, sorting, pagination,
- * CSV export (gated by canDownloadReports), and triage/quarantine/revoke actions.
+ * Loads alerts via NidsApi.getAlerts, supports filtering (including Critical/Informational,
+ * detection method, source label, and review status), sorting, pagination,
+ * formula-safe CSV export, and triage/quarantine/revoke actions.
  */
 document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
@@ -19,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var searchInput = document.getElementById('alerts-search-input');
   var typeSelect = document.getElementById('alerts-filter-type');
   var prioritySelect = document.getElementById('alerts-filter-priority');
+  var methodSelect = document.getElementById('alerts-filter-method');
+  var sourceSelect = document.getElementById('alerts-filter-source');
   var statusSelect = document.getElementById('alerts-filter-status');
   var clearFiltersBtn = document.getElementById('alerts-clear-filters');
   var retryBtn = document.getElementById('btn-retry-alerts');
@@ -37,19 +40,44 @@ document.addEventListener('DOMContentLoaded', function () {
   var currentPage = 1;
   var pageSize = 10;
 
-  var PRIO_RANK = { High: 3, Medium: 2, Low: 1 };
+  var PRIO_RANK = { Critical: 5, High: 4, Medium: 3, Low: 2, Informational: 1 };
 
   function prioBadge(prio) {
-    var cls = 'nids-badge-low';
-    if (prio === 'High') cls = 'nids-badge-high';
-    else if (prio === 'Medium') cls = 'nids-badge-medium';
-    return window.NidsUI.el('span', { className: cls }, prio || 'Low');
+    var p = prio || 'Low';
+    var cls = 'nids-badge nids-badge-low';
+    if (p === 'Critical') cls = 'nids-badge nids-badge-critical';
+    else if (p === 'High') cls = 'nids-badge nids-badge-high';
+    else if (p === 'Medium') cls = 'nids-badge nids-badge-medium';
+    else if (p === 'Informational') cls = 'nids-badge nids-badge-info';
+    return window.NidsUI.el('span', { className: cls }, p);
+  }
+
+  function severityBadge(sev) {
+    var s = sev || 'Medium';
+    var cls = 'nids-badge nids-badge-medium';
+    if (s === 'High' || s === 'Critical') cls = 'nids-badge nids-badge-high';
+    else if (s === 'Low') cls = 'nids-badge nids-badge-low';
+    return window.NidsUI.el('span', { className: cls }, s);
+  }
+
+  function methodBadge(method) {
+    if (String(method || '').toLowerCase() === 'rule') {
+      return window.NidsUI.el('span', { className: 'nids-label-rule' }, 'Rule-based');
+    }
+    return window.NidsUI.el('span', { className: 'nids-label-future-ml' }, 'Future ML');
+  }
+
+  function sourceBadge(source) {
+    var src = String(source || 'simulation').toLowerCase();
+    if (src === 'live') return window.NidsUI.el('span', { className: 'nids-label-live' }, 'Live');
+    if (src === 'pcap') return window.NidsUI.el('span', { className: 'nids-label-pcap' }, 'PCAP');
+    return window.NidsUI.el('span', { className: 'nids-label-sim' }, 'Simulation');
   }
 
   function statusBadge(st) {
     var cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#F2F4F7] text-[#475467]';
     if (st === 'Confirmed Attack' || st === 'Confirmed') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#FEF3F2] text-[#B42318]';
-    else if (st === 'Quarantined') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#FFFAEB] text-[#B54708]';
+    else if (st === 'Quarantined' || st === 'Needs more investigation') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#FFFAEB] text-[#B54708]';
     else if (st === 'Revoked') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#F5F3FF] text-[#6D28D9]';
     else if (st === 'False Positive') cls = 'inline-flex items-center px-2 py-0.5 rounded-[3px] text-[12px] font-medium bg-[#ECFDF3] text-[#027A48]';
     return window.NidsUI.el('span', { className: cls }, st || 'Unreviewed');
@@ -60,14 +88,15 @@ document.addEventListener('DOMContentLoaded', function () {
       className: 'nids-textarea w-full',
       placeholder: 'Enter reason (required for audit log)...',
       rows: 3,
+      'aria-label': 'Reason',
     });
     var err = window.NidsUI.el('p', { className: 'text-[12px] text-[#B42318] mt-1 hidden' }, 'A reason is required.');
     var body = window.NidsUI.el('div', {}, [area, err]);
 
     window.NidsUI.openModal({
       title: title,
-      bodyEl: body,
-      confirmText: confirmLabel,
+      body: body,
+      confirmLabel: confirmLabel,
       onConfirm: function () {
         var val = area.value.trim();
         if (!val) {
@@ -88,8 +117,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var va = a[sortKey];
       var vb = b[sortKey];
       if (sortKey === 'priority') {
-        va = Number(a.priority || 0) || (PRIO_RANK[a.priority_label] || 0);
-        vb = Number(b.priority || 0) || (PRIO_RANK[b.priority_label] || 0);
+        va = PRIO_RANK[a.priority_label || a.priority] || 0;
+        vb = PRIO_RANK[b.priority_label || b.priority] || 0;
       } else if (sortKey === 'confidence') {
         va = Number(a.confidence || 0);
         vb = Number(b.confidence || 0);
@@ -108,10 +137,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var start = (currentPage - 1) * pageSize;
     var pageItems = sorted.slice(start, start + pageSize);
 
-    if (totalBadge) totalBadge.textContent = totalCount.toLocaleString() + ' alert' + (totalCount === 1 ? '' : 's');
+    if (totalBadge) totalBadge.textContent = totalCount.toLocaleString('en-US') + ' alert' + (totalCount === 1 ? '' : 's');
     if (showingStart) showingStart.textContent = totalCount ? String(start + 1) : '0';
     if (showingEnd) showingEnd.textContent = String(start + pageItems.length);
-    if (showingTotal) showingTotal.textContent = totalCount.toLocaleString();
+    if (showingTotal) showingTotal.textContent = totalCount.toLocaleString('en-US');
 
     if (!pageItems.length) {
       showView('empty');
@@ -124,8 +153,10 @@ document.addEventListener('DOMContentLoaded', function () {
       var prioLabel = a.priority_label || (typeof a.priority === 'string' ? a.priority : 'Low');
       var srcIp = a.src_ip || a.srcIp || '—';
       var dstIp = a.dst_ip || a.dstIp || '—';
-      var proto = (a.protocol_type || a.protocol || 'TCP').toUpperCase();
-      var atype = a.attack_type || a.attackType || 'Unknown';
+      var proto = String(a.protocol || a.protocol_type || 'TCP').toUpperCase();
+      var categoryText = a.category || a.attack_type || 'Unknown';
+      var reviewSt = a.review_status || a.status || 'Unreviewed';
+
       var fpBtn = window.NidsUI.el('button', {
         type: 'button',
         className: 'nids-btn-sm nids-btn-secondary',
@@ -147,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
           e.stopPropagation();
           window.NidsApi.reviewAlert(a.id, 'Confirmed Attack').then(function (r) {
             if (r && r.ok) {
-              window.NidsUI.showToast('Confirmed attack on ' + a.id + '.', 'success');
+              window.NidsUI.showToast('Confirmed on ' + a.id + '.', 'success');
               loadAlerts();
             }
           });
@@ -202,10 +233,13 @@ document.addEventListener('DOMContentLoaded', function () {
         window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#101828] font-medium' }, srcIp),
         window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap font-mono-custom text-[13px] text-[#101828]' }, dstIp),
         window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#475467]' }, proto),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#475467]' }, a.service || '—'),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#101828] font-medium' }, atype + (a.subtype ? ' (' + a.subtype + ')' : '')),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[#101828] font-medium' }, categoryText + (a.subtype ? ' (' + a.subtype + ')' : '')),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [methodBadge(a.detection_method)]),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 text-[#475467] max-w-[260px] truncate', title: a.evidence || '' }, a.evidence || '—'),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [severityBadge(a.severity)]),
         window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap text-[13px] text-right text-[#101828]' }, ((Number(a.confidence || 0) * 100).toFixed(1)) + '%'),
-        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [statusBadge(a.status)]),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [sourceBadge(a.source)]),
+        window.NidsUI.el('td', { className: 'px-3.5 py-2 whitespace-nowrap' }, [statusBadge(reviewSt)]),
         window.NidsUI.el('td', { className: 'px-3 py-2 whitespace-nowrap text-right' }, [
           window.NidsUI.el('div', { className: 'inline-flex items-center gap-1' }, actions),
         ]),
@@ -266,6 +300,8 @@ document.addEventListener('DOMContentLoaded', function () {
       search: searchInput ? searchInput.value.trim() : '',
       attackType: typeSelect ? typeSelect.value : 'all',
       priority: prioritySelect ? prioritySelect.value : 'all',
+      method: methodSelect ? methodSelect.value : 'all',
+      source: sourceSelect ? sourceSelect.value : 'all',
       status: statusSelect ? statusSelect.value : 'all',
     };
     window.NidsApi.getAlerts(filters).then(function (res) {
@@ -281,8 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Wire sortable headers
-  var colKeys = ['priority', 'timestamp', 'src_ip', 'dst_ip', 'protocol_type', 'service', 'attack_type', 'confidence', 'status'];
+  var colKeys = ['priority', 'timestamp', 'src_ip', 'dst_ip', 'protocol', 'category', 'detection_method', 'evidence', 'severity', 'confidence', 'source', 'review_status'];
   document.querySelectorAll('#view-default thead th').forEach(function (th, idx) {
     var key = colKeys[idx];
     if (!key) return;
@@ -305,6 +340,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (searchInput) searchInput.value = '';
     if (typeSelect) typeSelect.value = 'all';
     if (prioritySelect) prioritySelect.value = 'all';
+    if (methodSelect) methodSelect.value = 'all';
+    if (sourceSelect) sourceSelect.value = 'all';
     if (statusSelect) statusSelect.value = 'all';
     window.history.replaceState(null, '', window.location.pathname);
     loadAlerts();
@@ -313,6 +350,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (searchInput) searchInput.addEventListener('input', loadAlerts);
   if (typeSelect) typeSelect.addEventListener('change', loadAlerts);
   if (prioritySelect) prioritySelect.addEventListener('change', loadAlerts);
+  if (methodSelect) methodSelect.addEventListener('change', loadAlerts);
+  if (sourceSelect) sourceSelect.addEventListener('change', loadAlerts);
   if (statusSelect) statusSelect.addEventListener('change', loadAlerts);
   if (clearFiltersBtn) clearFiltersBtn.addEventListener('click', resetAllFilters);
   if (retryBtn) retryBtn.addEventListener('click', loadAlerts);
@@ -321,21 +360,41 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.addEventListener('click', resetAllFilters);
   });
 
+  function csvSafeCell(val) {
+    var s = String(val == null ? '' : val);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
   if (exportBtn) {
     exportBtn.addEventListener('click', function () {
       if (window.NidsAuth && !window.NidsAuth.canDownloadReports()) {
         window.NidsUI.showToast('Not authorised: CSV export requires report download permission.', 'error');
         return;
       }
-      var headers = ['ID', 'Timestamp', 'Source IP', 'Destination IP', 'Protocol', 'Service', 'Attack Type', 'Priority', 'Confidence', 'Status'];
-      var lines = [headers.join(',')].concat(allAlerts.map(function (a) {
-        return [a.id, a.timestamp, a.srcIp, a.dstIp, a.protocol, a.service, a.attackType, a.priority, a.confidence, a.status].join(',');
+      var headers = ['ID', 'Timestamp', 'Source IP', 'Destination IP', 'Protocol', 'Category', 'Detection Method', 'Evidence', 'Severity', 'Priority', 'Confidence', 'Source', 'Status'];
+      var lines = [headers.map(csvSafeCell).join(',')].concat(allAlerts.map(function (a) {
+        return [
+          a.id,
+          a.timestamp,
+          a.src_ip || a.srcIp,
+          a.dst_ip || a.dstIp,
+          a.protocol || a.protocol_type,
+          a.category || a.attack_type,
+          a.detection_method === 'rule' ? 'Rule-based' : 'Future ML',
+          a.evidence || '',
+          a.severity || '',
+          a.priority || a.priority_label,
+          a.confidence,
+          a.source || 'simulation',
+          a.review_status || a.status,
+        ].map(csvSafeCell).join(',');
       }));
       var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
       var link = document.createElement('a');
       link.href = url;
-      link.download = 'nids_alerts_sample.csv';
+      link.download = 'nids_alerts_export.csv';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -344,7 +403,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // The notification bell routes here with the queue filtered to unreviewed alerts.
   var urlStatus = new URLSearchParams(window.location.search).get('status');
   if (urlStatus && statusSelect) {
     for (var i = 0; i < statusSelect.options.length; i++) {

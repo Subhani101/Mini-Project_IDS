@@ -134,12 +134,59 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  function formatDuration(sec) {
+    var s = Math.max(0, Math.floor(Number(sec || 0)));
+    var h = String(Math.floor(s / 3600)).padStart(2, '0');
+    var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    var rem = String(s % 60).padStart(2, '0');
+    return h + ':' + m + ':' + rem;
+  }
+
+  function loadMonitorCard() {
+    if (!window.NidsApi || typeof window.NidsApi.getMonitorStatus !== 'function') return;
+    window.NidsApi.getMonitorStatus().then(function (res) {
+      if (!res || !res.ok || !res.data) return;
+      var st = res.data;
+      var pill = document.getElementById('ov-mon-status-pill');
+      var srcBadge = document.getElementById('ov-mon-source-badge');
+      var ifaceEl = document.getElementById('ov-mon-iface');
+      var durEl = document.getElementById('ov-mon-duration');
+      var alEl = document.getElementById('ov-mon-alerts');
+
+      if (pill) {
+        if (st.state === 'monitoring') {
+          pill.textContent = 'Monitoring';
+          pill.className = 'nids-status-pill nids-status-pill--monitoring';
+        } else if (st.state === 'error') {
+          pill.textContent = 'Error';
+          pill.className = 'nids-status-pill nids-status-pill--error';
+        } else {
+          pill.textContent = 'Stopped';
+          pill.className = 'nids-status-pill';
+        }
+      }
+      if (srcBadge) {
+        var isSim = st.source === 'simulation' || (window.NidsConfig && window.NidsConfig.USE_MOCK);
+        srcBadge.textContent = isSim ? 'Simulation' : 'Live';
+        srcBadge.className = isSim ? 'nids-label-sim' : 'nids-label-live';
+      }
+      if (ifaceEl) ifaceEl.textContent = (st.interface || 'Ethernet') + (st.interface_ip ? (' (' + st.interface_ip + ')') : '');
+      if (durEl) durEl.textContent = st.state === 'monitoring' ? formatDuration(st.uptime_s) : '00:00:00';
+      if (alEl) alEl.textContent = Number(st.alerts || 0).toLocaleString('en-US');
+    });
+  }
+
   loadOverview('24h');
+  loadMonitorCard();
 
   window.addEventListener('nids:alerts-updated', function () {
     loadOverview(currentRange);
   });
+  window.addEventListener('nids:monitor-updated', loadMonitorCard);
   window.addEventListener('pageshow', function (event) {
-    if (event.persisted) loadOverview(currentRange);
+    if (event.persisted) {
+      loadOverview(currentRange);
+      loadMonitorCard();
+    }
   });
 });
