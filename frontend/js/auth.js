@@ -123,8 +123,8 @@
       _del(PENDING_OTP_KEY);
     },
 
-    setPendingOtp: function (tempToken, user) {
-      _set(PENDING_OTP_KEY, JSON.stringify({ tempToken: tempToken, user: user }));
+    setPendingOtp: function (otpSessionToken, email, setup) {
+      _set(PENDING_OTP_KEY, JSON.stringify({ otpSessionToken: otpSessionToken, email: email, setup: setup || null }));
     },
 
     getPendingOtp: function () {
@@ -183,9 +183,16 @@
     },
 
     logout: function () {
-      this.clearSession();
-      this.setFlashToast('You have been signed out.', 'info');
-      window.location.replace('login.html');
+      var done = function () {
+        window.NidsAuth.clearSession();
+        window.NidsAuth.setFlashToast('You have been signed out.', 'info');
+        window.location.replace('login.html');
+      };
+      if (window.NidsApi && typeof window.NidsApi.logout === 'function' && (memToken || _get(TOKEN_KEY))) {
+        window.NidsApi.logout().then(done, done);
+      } else {
+        done();
+      }
     },
   };
 

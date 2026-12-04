@@ -10,9 +10,46 @@ DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 DB_PATH = Path(os.environ.get("NIDS_DB_PATH", str(DATA_DIR / "nids.db")))
-SECRET_KEY = os.environ.get("NIDS_SECRET_KEY", "nids-dev-secret-change-in-production")
-SESSION_TTL_SECONDS = int(os.environ.get("NIDS_SESSION_TTL_SECONDS", 30 * 60))
-DEV_OTP_CODE = os.environ.get("NIDS_DEV_OTP_CODE", "123456")
+NIDS_ENV = os.environ.get("NIDS_ENV", "production").strip().lower()
+
+_INSECURE_DEFAULT_SECRET = "nids-dev-secret-change-in-production"
+SECRET_KEY = os.environ.get("NIDS_SECRET_KEY", "").strip()
+
+SESSION_IDLE_SECONDS = int(os.environ.get("NIDS_SESSION_IDLE_SECONDS", 1800))
+SESSION_MAX_SECONDS = int(os.environ.get("NIDS_SESSION_MAX_SECONDS", 43200))
+OTP_SESSION_SECONDS = int(os.environ.get("NIDS_OTP_SESSION_SECONDS", 120))
+TOTP_VALID_WINDOW = int(os.environ.get("NIDS_TOTP_VALID_WINDOW", 4))
+LOCKOUT_THRESHOLD = int(os.environ.get("NIDS_LOCKOUT_THRESHOLD", 5))
+LOCKOUT_SECONDS = int(os.environ.get("NIDS_LOCKOUT_SECONDS", 900))
+IP_RATE_LIMIT = int(os.environ.get("NIDS_IP_RATE_LIMIT", 20))
+IP_RATE_WINDOW_SECONDS = int(os.environ.get("NIDS_IP_RATE_WINDOW_SECONDS", 900))
+RESET_TOKEN_SECONDS = int(os.environ.get("NIDS_RESET_TOKEN_SECONDS", 1800))
+
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "NIDS_CORS_ORIGINS",
+        "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:8080,http://localhost:8080",
+    ).split(",")
+    if origin.strip()
+]
+
+SMTP_HOST = os.environ.get("NIDS_SMTP_HOST", "").strip()
+SMTP_PORT = int(os.environ.get("NIDS_SMTP_PORT", 587))
+SMTP_USER = os.environ.get("NIDS_SMTP_USER", "").strip()
+SMTP_PASSWORD = os.environ.get("NIDS_SMTP_PASSWORD", "").strip()
+SMTP_FROM = os.environ.get("NIDS_SMTP_FROM", "noreply@nids.local").strip()
+
+
+def validate_config() -> None:
+    """Ensure required security configuration is present and safe."""
+    global SECRET_KEY
+    key = SECRET_KEY or os.environ.get("NIDS_SECRET_KEY", "").strip()
+    if not key or key == _INSECURE_DEFAULT_SECRET:
+        raise RuntimeError(
+            "NIDS_SECRET_KEY environment variable is required and must not be the insecure default."
+        )
+    SECRET_KEY = key
 
 DEFAULT_MONITOR_SETTINGS = {
     "interface": "",  # Empty = auto-detect active Wi-Fi / Ethernet interface

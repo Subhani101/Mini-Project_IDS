@@ -1,17 +1,22 @@
 """Integration tests for health, live interfaces, pipeline, alerts, priority, and CSV analysis."""
 
 import io
+import os
 import pickle
 import sys
 import tempfile
 from pathlib import Path
+import pyotp
 import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+os.environ.setdefault("NIDS_SECRET_KEY", "test-secret-key-for-api-tests-32bytes")
+
 import config  # noqa: E402
+import db  # noqa: E402
 import detector  # noqa: E402
 from app import create_app  # noqa: E402
 from monitor_service import monitor_service  # noqa: E402
@@ -37,10 +42,11 @@ class DummyArtifactModel:
 
 
 @pytest.fixture()
-def client_env():
+def client_env(monkeypatch):
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
-        config.DB_PATH = tmp_path / "test_nids.db"
+        monkeypatch.setattr(config, "DB_PATH", tmp_path / "test_nids.db")
+        monkeypatch.setattr(config, "SECRET_KEY", "test-secret-key-for-api-tests-32bytes")
         orig_models_dir = detector.MODELS_DIR
         models_dir = tmp_path / "models"
         models_dir.mkdir()
@@ -57,8 +63,13 @@ def client_env():
 def _login(client, email, password):
     r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200
-    tmp_tok = r.get_json()["tempToken"]
-    o = client.post("/api/v1/auth/otp/verify", json={"tempToken": tmp_tok, "code": config.DEV_OTP_CODE})
+    tmp_tok = r.get_json()["otpSessionToken"]
+    conn = db.get_connection()
+    try:
+        secret = db.get_user_by_email(conn, email)["mfa_secret"]
+    finally:
+        conn.close()
+    o = client.post("/api/v1/auth/otp/verify", json={"otpSessionToken": tmp_tok, "otp": pyotp.TOTP(secret).now()})
     assert o.status_code == 200
     return o.get_json()["token"]
 

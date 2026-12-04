@@ -366,8 +366,8 @@
       });
     },
 
-    verifyOtp: function (tempToken, code) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/otp/verify', { tempToken: tempToken, code: code });
+    verifyOtp: function (otpSessionToken, otp) {
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/otp/verify', { otpSessionToken: otpSessionToken, otp: otp });
       return wait().then(ensureMockState).then(function (s) {
         if (!tempToken) return fail('Session expired. Please sign in again.');
         if (String(code || '').trim() !== String(s.mockOtp)) {
@@ -410,7 +410,7 @@
     },
 
     validateResetToken: function (token) {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/auth/reset-password/validate?token=' + encodeURIComponent(token));
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/validate-reset-token', { token: token });
       return wait(100).then(ensureMockState).then(function (s) {
         if (!token) return fail('Missing reset token.');
         s.resetTokens = s.resetTokens || {};
@@ -426,7 +426,7 @@
     },
 
     resetPassword: function (token, newPassword) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/reset-password', { token: token, newPassword: newPassword });
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/reset-password', { token: token, password: newPassword });
       return wait().then(ensureMockState).then(function (s) {
         s.resetTokens = s.resetTokens || {};
         var rec = s.resetTokens[token];

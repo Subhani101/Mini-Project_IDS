@@ -44,6 +44,13 @@ try {
 Write-Host "Launching frontend server on http://localhost:8000 in a new window..."
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd `"$FrontendDir`"; `"$VenvPy`" -m http.server 8000"
 
+if (-not $env:NIDS_SECRET_KEY) {
+    $env:NIDS_SECRET_KEY = (& $VenvPy -c "import secrets; print(secrets.token_hex(32))")
+}
+if (-not $env:NIDS_ENV) {
+    $env:NIDS_ENV = "development"
+}
+
 Write-Host "Starting NIDS Flask backend on http://127.0.0.1:5000 ..."
 Write-Host "Open http://localhost:8000 in your browser when ready."
 & $VenvPy app.py

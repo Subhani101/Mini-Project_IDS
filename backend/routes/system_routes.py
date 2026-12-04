@@ -1,9 +1,12 @@
-"""Health, priority summary, and real CSV analysis pipeline routes."""
+"""Health, priority summary, CSV analysis pipeline, admin user management, and settings routes."""
 
 import csv
 import io
+import json
+import secrets
 import uuid
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, g, jsonify, request
+from werkzeug.security import generate_password_hash
 
 import auth
 import db
@@ -173,6 +176,213 @@ def analyse_csv():
     )
 
 
+# ── Admin Users & Audit ──
+@system_bp.get("/users")
+@system_bp.get("/admin/users")
+@auth.require_admin
+def get_users():
+    conn = db.get_connection()
+    try:
+        rows = conn.execute("SELECT * FROM users ORDER BY id ASC").fetchall()
+        return jsonify([db.row_to_user_dict(r) for r in rows]), 200
+    finally:
+        conn.close()
+
+
+@system_bp.post("/users")
+@system_bp.post("/admin/users")
+@auth.require_admin
+def create_user():
+    from routes.auth_routes import validate_password_policy
+
+    payload = request.get_json(silent=True) or {}
+    email = str(payload.get("email", "")).strip().lower()
+    name = str(payload.get("name", "")).strip()
+    if not email or not name:
+        return jsonify({"error": "Name and email are required."}), 400
+
+    requested_role = payload.get("role")
+    if requested_role is not None and str(requested_role).strip() != "Analyst":
+        return jsonify({"error": "Only Analyst accounts can be created via the API."}), 400
+    role = "Analyst"
+
+    raw_password = payload.get("password")
+    must_change = 0
+    if raw_password is not None and str(raw_password) != "":
+        password = str(raw_password)
+        pwd_err = validate_password_policy(password)
+        if pwd_err:
+            return jsonify({"error": pwd_err}), 400
+    else:
+        password = secrets.token_urlsafe(12) + "A1"
+        must_change = 1
+
+    conn = db.get_connection()
+    try:
+        if db.get_user_by_email(conn, email):
+            return jsonify({"error": "A user with this email already exists."}), 409
+        uid = f"usr-{secrets.token_hex(4)}"
+        conn.execute(
+            """
+            INSERT INTO users (
+                id, name, username, email, password_hash, role, job_title, shift, station,
+                gateway, status, mfa_enabled, mfa_confirmed, must_change_password, can_download_reports
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Campus Border Gateway', 'Active', 1, 0, ?, ?)
+            """,
+            (
+                uid,
+                name,
+                email.split("@")[0],
+                email,
+                generate_password_hash(password),
+                role,
+                payload.get("jobTitle") or "SOC Security Analyst",
+                payload.get("shift") or "Day Shift (08:00-16:00 UTC)",
+                payload.get("station") or "SOC-WORKSTATION",
+                must_change,
+                1 if payload.get("canDownloadReports") else 0,
+            ),
+        )
+        db.add_audit_log(
+            conn,
+            g.current_user["name"],
+            g.current_user["role"],
+            "USER_CREATED",
+            email,
+            f"Created Analyst account (must_change_password={bool(must_change)})",
+            "Low",
+            request.remote_addr or "127.0.0.1",
+        )
+        conn.commit()
+        row = db.get_user_by_id(conn, uid)
+        return jsonify(db.row_to_user_dict(row)), 201
+    finally:
+        conn.close()
+
+
+@system_bp.put("/users/<user_id>")
+@system_bp.patch("/admin/users/<user_id>")
+@auth.require_admin
+def update_user(user_id: str):
+    patch = request.get_json(silent=True) or {}
+    conn = db.get_connection()
+    try:
+        row = db.get_user_by_id(conn, user_id)
+        if not row:
+            return jsonify({"error": "User not found."}), 404
+
+        role = patch.get("role", row["role"])
+        status = patch.get("status", row["status"])
+        can_dl = 1 if patch.get("canDownloadReports", bool(row["can_download_reports"])) else 0
+
+        if user_id == g.current_user["id"] and status == "Inactive":
+            return jsonify({"error": "You cannot disable your own account."}), 400
+
+        conn.execute(
+            "UPDATE users SET role = ?, status = ?, can_download_reports = ? WHERE id = ?",
+            (role, status, can_dl, user_id),
+        )
+        if status == "Inactive" and row["status"] != "Inactive":
+            db.deactivate_user_sessions(conn, user_id)
+            db.add_audit_log(
+                conn,
+                g.current_user["name"],
+                g.current_user["role"],
+                "USER_DISABLED",
+                row["email"],
+                "Admin disabled user account and revoked active sessions",
+                "High",
+                request.remote_addr or "127.0.0.1",
+            )
+        else:
+            db.add_audit_log(
+                conn,
+                g.current_user["name"],
+                g.current_user["role"],
+                "USER_UPDATE",
+                row["email"],
+                json.dumps(patch),
+                "Low",
+                request.remote_addr or "127.0.0.1",
+            )
+        conn.commit()
+        return jsonify({"success": True}), 200
+    finally:
+        conn.close()
+
+
+@system_bp.post("/users/<user_id>/reset-password")
+@system_bp.post("/admin/users/<user_id>/reset-password")
+@auth.require_admin
+def reset_user_password(user_id: str):
+    from routes.auth_routes import issue_password_reset
+
+    conn = db.get_connection()
+    try:
+        row = db.get_user_by_id(conn, user_id)
+        if not row:
+            return jsonify({"error": "User not found."}), 404
+        issue_password_reset(
+            conn,
+            row,
+            g.current_user["name"],
+            g.current_user["role"],
+            request.remote_addr or "127.0.0.1",
+        )
+        return jsonify({"success": True}), 200
+    finally:
+        conn.close()
+
+
+@system_bp.post("/users/<user_id>/reset-mfa")
+@system_bp.post("/admin/users/<user_id>/reset-mfa")
+@auth.require_admin
+def reset_user_mfa(user_id: str):
+    conn = db.get_connection()
+    try:
+        row = db.get_user_by_id(conn, user_id)
+        if not row:
+            return jsonify({"error": "User not found."}), 404
+        conn.execute(
+            """
+            UPDATE users
+            SET mfa_secret = NULL,
+                mfa_secret_pending = NULL,
+                mfa_confirmed = 0,
+                last_totp_counter = NULL
+            WHERE id = ?
+            """,
+            (user_id,),
+        )
+        db.deactivate_user_sessions(conn, user_id)
+        db.add_audit_log(
+            conn,
+            g.current_user["name"],
+            g.current_user["role"],
+            "MFA_RESET",
+            row["email"],
+            "Admin reset authenticator MFA and revoked active sessions",
+            "Medium",
+            request.remote_addr or "127.0.0.1",
+        )
+        conn.commit()
+        return jsonify({"success": True}), 200
+    finally:
+        conn.close()
+
+
+@system_bp.get("/admin/audit")
+@auth.require_admin
+def get_audit_logs():
+    conn = db.get_connection()
+    try:
+        rows = conn.execute("SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 200").fetchall()
+        return jsonify([dict(r) for r in rows])
+    finally:
+        conn.close()
+
+
+# ── System Settings ──
 @system_bp.get("/settings")
 @auth.require_admin
 def get_settings():
