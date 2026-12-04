@@ -26,20 +26,19 @@
 
       <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
         <div class="max-w-[1440px] mx-auto p-6 nids-mon-pad space-y-4">
-          <!-- Simulation Banner -->
-          <div id="mon-sim-banner" class="nids-sim-banner hidden" role="status">
+          <!-- Honest Detector Status Banner (when no trained model artifact is loaded) -->
+          <div id="mon-detector-banner" class="nids-sim-banner hidden" role="status">
             <div class="flex items-center gap-2">
-              <span class="nids-label-sim">Simulation</span>
-              <span>Simulation mode – this is not real network traffic</span>
+              <span class="nids-badge nids-badge-medium">no_detector_loaded</span>
+              <span>No trained model artifact found in <code>backend/models/</code>. Packet headers and flows are counted, and zero alerts are created until a model is loaded.</span>
             </div>
-            <span class="text-[12px]">Demo lab traffic is generated locally in your browser or backend simulator.</span>
           </div>
 
-          <!-- Error / Stale Heartbeat Banner -->
+          <!-- Real Error / Service Unreachable Banner -->
           <div id="mon-alert-banner" class="nids-warn-banner hidden" role="alert">
             <div class="flex items-center gap-2">
               <svg style="width:18px;height:18px;flex-shrink:0" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-              <span id="mon-alert-banner-text">Service not responding</span>
+              <span id="mon-alert-banner-text">Service error</span>
             </div>
           </div>
 
@@ -70,7 +69,8 @@
                     <a id="mon-settings-link" href="monitor-settings.html" class="text-[#1D4ED8] hover:underline font-medium">Configure</a>
                   </div>
 
-                  <span id="mon-mode-badge" class="nids-label-sim">Simulation</span>
+                  <span id="mon-scope-badge" class="nids-badge nids-badge-info">Scope: local_host_only</span>
+                  <span id="mon-detector-badge" class="nids-badge nids-badge-medium">Detector: no_detector_loaded</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
@@ -95,7 +95,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <span id="mon-conn-dot" class="w-2 h-2 rounded-full bg-[#98A2B3]" aria-hidden="true"></span>
-                  <span id="mon-conn-text">Live updates connected</span>
+                  <span id="mon-conn-text">Connecting...</span>
                 </div>
               </div>
             </section>
@@ -103,74 +103,43 @@
             <!-- B. Summary Cards -->
             <section id="mon-kpi-section" class="nids-mon-kpi-grid" aria-label="Traffic counters since start">
               <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Total packets</div>
+                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Packets seen</div>
                 <div id="kpi-mon-packets" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#101828] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
+                <div class="text-[12px] text-[#64748B]">real header count</div>
               </div>
               <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Total flows</div>
+                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Flows built</div>
                 <div id="kpi-mon-flows" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#101828] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
+                <div class="text-[12px] text-[#64748B]">5-tuple windows</div>
               </div>
               <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Normal flows</div>
-                <div id="kpi-mon-normal" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#027A48] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
+                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Normal allowed</div>
+                <div id="kpi-mon-allowed" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#027A48] my-1">0</div>
+                <div class="text-[12px] text-[#64748B]">not stored as alerts</div>
               </div>
               <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Needs investigation</div>
-                <div id="kpi-mon-investigate" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#B54708] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
-              </div>
-              <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Suspicious flows</div>
-                <div id="kpi-mon-suspicious" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#C2410C] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
-              </div>
-              <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Alerts generated</div>
+                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Alerts created</div>
                 <div id="kpi-mon-alerts" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#B42318] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
-              </div>
-              <div id="kpi-mon-dropped-card" class="nids-card p-4 hidden">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Packets dropped</div>
-                <div id="kpi-mon-dropped" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#B42318] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">since start</div>
+                <div class="text-[12px] text-[#64748B]">from loaded detector</div>
               </div>
             </section>
 
-            <!-- Stopped Instruction Callout -->
-            <div id="mon-stopped-callout" class="nids-card p-5 text-center hidden">
-              <p class="text-[14px] font-semibold text-[#101828]">Monitoring is currently stopped</p>
-              <p id="mon-stopped-hint" class="text-[13px] text-[#4B5563] mt-1">Press Start Monitoring above to begin observing packet headers and flow summaries.</p>
-            </div>
-
-            <!-- C. Two-Column Area -->
+            <!-- Two-Column Area -->
             <div class="nids-mon-columns">
               <!-- Left: Recent Flows Table -->
               <section class="nids-card flex flex-col min-w-0" aria-label="Recent flows">
                 <div class="p-4 border-b border-[#D9DEE5] flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 class="text-[15px] font-semibold text-[#101828]">Recent flows</h2>
-                    <p class="text-[12px] text-[#4B5563]">Rolling window of up to 100 newest flows (headers &amp; counts only)</p>
+                    <h2 class="text-[15px] font-semibold text-[#101828]">Recent captured flows</h2>
+                    <p class="text-[12px] text-[#4B5563]">Rolling window of up to 100 newest flows (packet headers only)</p>
                   </div>
                   <button id="mon-pause-btn" type="button" class="nids-btn-secondary nids-btn-sm">Pause table</button>
                 </div>
 
-                <!-- Filters -->
                 <div class="p-3 border-b border-[#E4E7EC] bg-[#F8FAFC] flex flex-wrap items-end gap-3">
                   <div class="flex-1 min-w-[160px]">
                     <label for="flow-filter-ip" class="block text-[12px] font-medium text-[#475467] mb-1">Search IP</label>
-                    <input id="flow-filter-ip" type="text" class="nids-input" placeholder="e.g. 192.168.1.10" />
-                  </div>
-                  <div class="min-w-[140px]">
-                    <label for="flow-filter-status" class="block text-[12px] font-medium text-[#475467] mb-1">Status</label>
-                    <select id="flow-filter-status" class="nids-select">
-                      <option value="all">All statuses</option>
-                      <option value="normal">Normal</option>
-                      <option value="needs_investigation">Needs investigation</option>
-                      <option value="suspicious">Suspicious</option>
-                    </select>
+                    <input id="flow-filter-ip" type="text" class="nids-input" placeholder="e.g. 192.168.13.113" />
                   </div>
                   <div class="min-w-[120px]">
                     <label for="flow-filter-proto" class="block text-[12px] font-medium text-[#475467] mb-1">Protocol</label>
@@ -195,8 +164,8 @@
                         <th class="text-right">Packets</th>
                         <th class="text-right">Bytes</th>
                         <th class="text-right">Duration</th>
-                        <th>Status</th>
-                        <th>Source</th>
+                        <th>Service / Flag</th>
+                        <th>Prediction</th>
                       </tr>
                     </thead>
                     <tbody id="mon-flows-tbody" class="divide-y divide-[#D9DEE5]"></tbody>
@@ -204,70 +173,32 @@
                 </div>
 
                 <div id="mon-flows-empty" class="py-10 px-4 text-center text-[13px] text-[#4B5563]">
-                  No flows observed yet in this session.
+                  No flows captured yet. Press Start Monitoring to capture real packets on the selected interface.
                 </div>
 
                 <div class="px-4 py-3 border-t border-[#D9DEE5] bg-[#F8FAFC] text-[12px] text-[#4B5563] flex flex-wrap items-center justify-between gap-2">
-                  <span>Normal traffic is counted and shown briefly here. It is not stored as alerts.</span>
+                  <span>Normal flows are counted and never stored as alerts.</span>
                   <span id="mon-flows-count-label">0 / 100 rows</span>
                 </div>
               </section>
 
-              <!-- Right: Suspicious Activity Feed -->
-              <section class="nids-card flex flex-col min-w-0" aria-label="Suspicious activity feed">
+              <!-- Right: Alerts Feed -->
+              <section class="nids-card flex flex-col min-w-0" aria-label="Alerts feed">
                 <div class="p-4 border-b border-[#D9DEE5] flex items-center justify-between gap-2">
                   <div>
-                    <h2 class="text-[15px] font-semibold text-[#101828]">Suspicious activity</h2>
-                    <p class="text-[12px] text-[#4B5563]">Alerts recorded for investigation</p>
+                    <h2 class="text-[15px] font-semibold text-[#101828]">Alerts from live pipeline</h2>
+                    <p class="text-[12px] text-[#4B5563]">Sorted by priority score (High to Low)</p>
                   </div>
                   <a href="alerts.html" class="text-[13px] font-medium text-[#1D4ED8] hover:underline">All alerts →</a>
                 </div>
                 <div class="p-4">
                   <div id="mon-feed-empty" class="py-8 text-center text-[13px] text-[#4B5563]">
-                    No suspicious activity detected so far.
+                    No alerts recorded.
                   </div>
                   <div id="mon-feed-list" class="nids-feed-list" aria-live="polite"></div>
                 </div>
               </section>
             </div>
-
-            <!-- D. Traffic Chart -->
-            <section class="nids-card p-4" aria-label="Flow volume per minute chart">
-              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F2F4F7]">
-                <div>
-                  <h2 class="text-[14px] font-semibold text-[#101828]">Flow volume per minute</h2>
-                  <p class="text-[12px] text-[#4B5563]">All observed flows vs suspicious flows</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-4 text-[12px] text-[#475467]">
-                  <span class="inline-flex items-center gap-1.5">
-                    <span class="w-3 h-3 rounded-[2px] bg-[#94A3B8] inline-block" aria-hidden="true"></span> All flows
-                  </span>
-                  <span class="inline-flex items-center gap-1.5">
-                    <span class="w-3 h-3 rounded-[2px] bg-[#C2410C] inline-block" aria-hidden="true"></span> Suspicious flows
-                  </span>
-                  <button id="mon-chart-toggle-btn" type="button" class="nids-btn-secondary nids-btn-sm">
-                    Show data table
-                  </button>
-                </div>
-              </div>
-
-              <div id="mon-chart-svg-wrap" class="w-full pt-4">
-                <svg id="mon-traffic-svg" class="w-full h-48" viewBox="0 0 720 180" role="img" aria-label="Bar chart of all flows and suspicious flows per minute"></svg>
-              </div>
-
-              <div id="mon-chart-table-wrap" class="hidden pt-3 nids-table-wrap">
-                <table>
-                  <thead>
-                    <tr class="bg-[#F9FAFB] border-b border-[#D9DEE5]">
-                      <th>Minute</th>
-                      <th class="text-right">All flows</th>
-                      <th class="text-right">Suspicious flows</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mon-chart-tbody" class="divide-y divide-[#D9DEE5]"></tbody>
-                </table>
-              </div>
-            </section>
           </div>
         </div>
       </main>
@@ -275,7 +206,6 @@
 
     <script src="../js/api.js"></script>
     <script src="../js/config.js"></script>
-    <script src="../js/mock-data.js"></script>
     <script src="../js/auth.js"></script>
     <script src="../js/components.js"></script>
     <script src="../js/main.js"></script>

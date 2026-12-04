@@ -154,10 +154,14 @@ document.addEventListener('DOMContentLoaded', function () {
       var alEl = document.getElementById('ov-mon-alerts');
 
       if (pill) {
-        if (st.state === 'monitoring') {
-          pill.textContent = 'Monitoring';
+        var mState = st.state || st.monitoring || 'stopped';
+        if (mState === 'running') {
+          pill.textContent = 'Running';
           pill.className = 'nids-status-pill nids-status-pill--monitoring';
-        } else if (st.state === 'error') {
+        } else if (mState === 'no_detector_loaded') {
+          pill.textContent = 'no_detector_loaded';
+          pill.className = 'nids-status-pill nids-status-pill--starting';
+        } else if (mState === 'error') {
           pill.textContent = 'Error';
           pill.className = 'nids-status-pill nids-status-pill--error';
         } else {
@@ -166,9 +170,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }
       if (srcBadge) {
-        var isSim = st.source === 'simulation' || (window.NidsConfig && window.NidsConfig.USE_MOCK);
-        srcBadge.textContent = isSim ? 'Simulation' : 'Live';
-        srcBadge.className = isSim ? 'nids-label-sim' : 'nids-label-live';
+        var det = st.detector_status || 'no_detector_loaded';
+        srcBadge.textContent = det === 'loaded' ? 'Live' : 'no_detector_loaded';
+        srcBadge.className = det === 'loaded' ? 'nids-label-live' : 'nids-badge nids-badge-medium';
       }
       if (ifaceEl) ifaceEl.textContent = (st.interface || 'Ethernet') + (st.interface_ip ? (' (' + st.interface_ip + ')') : '');
       if (durEl) durEl.textContent = st.state === 'monitoring' ? formatDuration(st.uptime_s) : '00:00:00';

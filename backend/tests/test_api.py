@@ -1,183 +1,167 @@
-"""Integration and unit tests for the NIDS Flask backend."""
+"""Integration tests for health, live interfaces, pipeline, alerts, priority, and CSV analysis."""
 
-import os
+import io
+import pickle
 import sys
 import tempfile
-import unittest
 from pathlib import Path
+import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 import config  # noqa: E402
-import db  # noqa: E402
+import detector  # noqa: E402
 from app import create_app  # noqa: E402
-from detection_engine import RuleDetectionEngine  # noqa: E402
+from monitor_service import monitor_service  # noqa: E402
 
 
-class NidsBackendTestCase(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        config.DB_PATH = Path(self.tmp.name) / "test_nids.db"
-        self.app = create_app()
-        self.client = self.app.test_client()
+class DummyArtifactModel:
+    """Minimal picklable model used only inside unit tests to verify real artifact loading."""
 
-    def tearDown(self):
-        self.tmp.cleanup()
-
-    def _login(self, email: str, password: str) -> str:
-        res = self.client.post("/api/v1/auth/login", json={"email": email, "password": password})
-        self.assertEqual(res.status_code, 200)
-        temp_tok = res.get_json()["tempToken"]
-        otp_res = self.client.post("/api/v1/auth/otp/verify", json={"tempToken": temp_tok, "code": config.DEV_OTP_CODE})
-        self.assertEqual(otp_res.status_code, 200)
-        return otp_res.get_json()["token"]
-
-    def test_auth_and_rbac(self):
-        # Unauthenticated request rejected
-        res = self.client.get("/api/v1/monitor/status")
-        self.assertEqual(res.status_code, 401)
-
-        # Analyst cannot start monitoring or read monitor settings
-        analyst_tok = self._login("analyst01@campus.edu", "nids2026")
-        res = self.client.post(
-            "/api/v1/monitor/start",
-            headers={"Authorization": f"Bearer {analyst_tok}"},
-            json={"mode": "simulation"},
-        )
-        self.assertEqual(res.status_code, 403)
-
-        res = self.client.get(
-            "/api/v1/monitor/settings",
-            headers={"Authorization": f"Bearer {analyst_tok}"},
-        )
-        self.assertEqual(res.status_code, 403)
-
-    def test_monitor_start_stop_and_coverage(self):
-        admin_tok = self._login("admin@campus.edu", "admin2026")
-        headers = {"Authorization": f"Bearer {admin_tok}"}
-
-        res = self.client.post("/api/v1/monitor/start", headers=headers, json={"mode": "simulation", "interface": "Ethernet"})
-        self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.get_json()["state"], "monitoring")
-
-        cov = self.client.get("/api/v1/monitor/coverage", headers=headers)
-        self.assertEqual(cov.status_code, 200)
-        self.assertTrue(cov.get_json()["service"]["database_ok"])
-
-        stop_res = self.client.post("/api/v1/monitor/stop", headers=headers)
-        self.assertEqual(stop_res.status_code, 200)
-        self.assertEqual(stop_res.get_json()["state"], "stopped")
-
-    def test_detection_engine_rules_and_monitor_exclusion(self):
-        engine = RuleDetectionEngine()
-        settings = config.DEFAULT_MONITOR_SETTINGS
-        hosts = config.DEFAULT_KNOWN_HOSTS
-
-        # Monitor's own IP (192.168.1.40) must NEVER be flagged as suspicious
-        mon_res = engine.evaluate_flow(
-            {
-                "src_ip": "192.168.1.40",
-                "dst_ip": "192.168.1.20",
-                "dst_port": 80,
-                "protocol": "TCP",
-                "packets": 50,
-                "bytes": 3000,
-                "completed": False,
-                "batch_connections": 40,
-                "source": "simulation",
-            },
-            settings,
-            hosts,
-        )
-        self.assertEqual(mon_res["flow"]["status"], "normal")
-        self.assertIsNone(mon_res["alert"])
-
-        # Normal user (System C) completed request -> normal, no alert
-        norm_res = engine.evaluate_flow(
-            {
-                "src_ip": "192.168.1.30",
-                "dst_ip": "192.168.1.20",
-                "dst_port": 80,
-                "protocol": "TCP",
-                "packets": 10,
-                "bytes": 2400,
-                "completed": True,
-                "source": "simulation",
-            },
-            settings,
-            hosts,
-        )
-        self.assertEqual(norm_res["flow"]["status"], "normal")
-        self.assertIsNone(norm_res["alert"])
-
-        # Suspicious burst (System A) -> creates alert, repeated burst increments times_seen
-        s1 = engine.evaluate_flow(
-            {
-                "src_ip": "192.168.1.10",
-                "dst_ip": "192.168.1.20",
-                "dst_port": 80,
-                "protocol": "TCP",
-                "packets": 42,
-                "bytes": 2500,
-                "completed": False,
-                "batch_connections": 30,
-                "source": "simulation",
-            },
-            settings,
-            hosts,
-            force_rule="burst_new_connections",
-        )
-        self.assertEqual(s1["alert_action"], "created")
-        self.assertEqual(s1["alert"]["times_seen"], 1)
-
-        s2 = engine.evaluate_flow(
-            {
-                "src_ip": "192.168.1.10",
-                "dst_ip": "192.168.1.20",
-                "dst_port": 80,
-                "protocol": "TCP",
-                "packets": 42,
-                "bytes": 2500,
-                "completed": False,
-                "batch_connections": 30,
-                "source": "simulation",
-            },
-            settings,
-            hosts,
-            force_rule="burst_new_connections",
-        )
-        self.assertEqual(s2["alert_action"], "updated")
-        self.assertEqual(s2["alert"]["id"], s1["alert"]["id"])
-        self.assertEqual(s2["alert"]["times_seen"], 2)
-
-    def test_demo_scenarios_and_note_review(self):
-        admin_tok = self._login("admin@campus.edu", "admin2026")
-        headers = {"Authorization": f"Bearer {admin_tok}"}
-
-        # Scenario 1: Normal traffic -> 0 alerts
-        r1 = self.client.post("/api/v1/demo/scenarios/1/run", headers=headers)
-        self.assertEqual(r1.status_code, 200)
-        self.assertEqual(len(r1.get_json()["alerts"]), 0)
-
-        # Scenario 2: Suspicious pattern -> 1 rule-based alert
-        r2 = self.client.post("/api/v1/demo/scenarios/2/run", headers=headers)
-        self.assertEqual(r2.status_code, 200)
-        aid = r2.get_json()["alert_id"]
-        self.assertIsNotNone(aid)
-
-        # Saving a note only must NOT change review_status
-        rev = self.client.post(f"/api/v1/alerts/{aid}/review", headers=headers, json={"note": "Investigating burst"})
-        self.assertEqual(rev.status_code, 200)
-        self.assertEqual(rev.get_json()["review_status"], "Unreviewed")
-        self.assertEqual(rev.get_json()["analyst_note"], "Investigating burst")
-
-        # Reset demo data clears demo alerts
-        rst = self.client.post("/api/v1/demo/reset", headers=headers)
-        self.assertEqual(rst.status_code, 200)
-        self.assertGreaterEqual(rst.get_json()["cleared_demo_alerts"], 1)
+    def predict_flow(self, features):
+        if features.get("flag") == "S0" or features.get("serror_rate", 0) >= 0.8:
+            return {
+                "label": "DoS",
+                "confidence": 0.92,
+                "probabilities": {"DoS": 0.92, "Normal": 0.08},
+                "top_features": [{"feature": "serror_rate", "value": features.get("serror_rate"), "contribution": 0.45}],
+            }
+        return {
+            "label": "Normal",
+            "confidence": 0.98,
+            "probabilities": {"Normal": 0.98, "DoS": 0.02},
+            "top_features": [],
+        }
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.fixture()
+def client_env():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        config.DB_PATH = tmp_path / "test_nids.db"
+        orig_models_dir = detector.MODELS_DIR
+        models_dir = tmp_path / "models"
+        models_dir.mkdir()
+        detector.MODELS_DIR = models_dir
+        monitor_service._detector = detector.Detector(models_dir=models_dir)
+
+        app = create_app()
+        yield app.test_client(), models_dir
+
+        detector.MODELS_DIR = orig_models_dir
+        monitor_service._detector = detector.Detector(models_dir=orig_models_dir)
+
+
+def _login(client, email, password):
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200
+    tmp_tok = r.get_json()["tempToken"]
+    o = client.post("/api/v1/auth/otp/verify", json={"tempToken": tmp_tok, "code": config.DEV_OTP_CODE})
+    assert o.status_code == 200
+    return o.get_json()["token"]
+
+
+def test_health_and_interfaces(client_env):
+    client, _ = client_env
+    h = client.get("/api/v1/health")
+    assert h.status_code == 200
+    data = h.get_json()
+    assert data["status"] == "ok"
+    assert data["monitoring"] in ("stopped", "running", "no_detector_loaded")
+    assert data["detector_status"] == "no_detector_loaded"
+
+    tok = _login(client, "admin@campus.edu", "admin2026")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    ifaces = client.get("/api/v1/interfaces", headers=headers)
+    assert ifaces.status_code == 200
+    iface_list = ifaces.get_json()
+    assert len(iface_list) >= 1
+    first_name = iface_list[0]["name"]
+
+    sel = client.post("/api/v1/monitor/interface", headers=headers, json={"interface": first_name})
+    assert sel.status_code == 200
+    assert sel.get_json()["name"] == first_name
+
+    bad_sel = client.post("/api/v1/monitor/interface", headers=headers, json={"interface": "nonexistent-iface-99"})
+    assert bad_sel.status_code == 400
+
+
+def test_no_detector_loaded_creates_zero_alerts(client_env):
+    client, _ = client_env
+    tok = _login(client, "admin@campus.edu", "admin2026")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    res = monitor_service.process_flow_batch(
+        [{"src_ip": "192.168.13.50", "dst_ip": "192.168.13.113", "src_port": 1234, "dst_port": 80, "protocol": "TCP", "packets": 5, "bytes": 300, "tcp_flags": {"SYN": 5, "ACK": 0}}],
+        local_ip="192.168.13.113",
+    )
+    assert res["alerts"] == []
+
+    al = client.get("/api/v1/alerts", headers=headers)
+    assert al.status_code == 200
+    body = al.get_json()
+    assert body["detector_status"] == "no_detector_loaded"
+    assert body["total"] == 0
+
+
+def test_real_pipeline_with_loaded_model_and_review_and_csv(client_env):
+    client, models_dir = client_env
+    with (models_dir / "test_model.pkl").open("wb") as fh:
+        pickle.dump(DummyArtifactModel(), fh)
+    monitor_service._detector.reload()
+    assert monitor_service._detector.is_loaded()
+
+    tok = _login(client, "admin@campus.edu", "admin2026")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    # Pipeline batch: 1 Normal + 1 DoS (S0)
+    res = monitor_service.process_flow_batch(
+        [
+            {"src_ip": "192.168.13.20", "dst_ip": "192.168.13.113", "src_port": 50001, "dst_port": 443, "protocol": "TCP", "packets": 4, "bytes": 1200, "tcp_flags": {"SYN": 1, "ACK": 3, "FIN": 1}},
+            {"src_ip": "192.168.13.99", "dst_ip": "192.168.13.113", "src_port": 50002, "dst_port": 80, "protocol": "TCP", "packets": 10, "bytes": 600, "tcp_flags": {"SYN": 10, "ACK": 0}},
+        ],
+        local_ip="192.168.13.113",
+    )
+    assert res["allowed_count"] == 1
+    assert len(res["alerts"]) == 1
+    aid = res["alerts"][0]["id"]
+    assert res["alerts"][0]["priority"] == "High"  # 0.7 * 0.92 = 0.644
+
+    # Ranked alerts endpoint
+    al = client.get("/api/v1/alerts?page=1&perPage=10", headers=headers)
+    assert al.status_code == 200
+    assert al.get_json()["total"] == 1
+
+    # Detail + review
+    det = client.get(f"/api/v1/alerts/{aid}", headers=headers)
+    assert det.status_code == 200
+    assert len(det.get_json()["top_features"]) == 1
+
+    rev = client.post(f"/api/v1/alerts/{aid}/review", headers=headers, json={"action": "Confirm", "note": "Verified"})
+    assert rev.status_code == 200
+    assert rev.get_json()["status"] == "Confirmed"
+
+    # Priority summary
+    ps = client.get("/api/v1/priority/summary", headers=headers)
+    assert ps.status_code == 200
+    assert ps.get_json()["High"] == 1
+    assert ps.get_json()["allowed"] == 1
+
+    # Threshold validation
+    bad_th = client.put("/api/v1/monitor/settings", headers=headers, json={"medium_threshold": 0.8, "high_threshold": 0.5})
+    assert bad_th.status_code == 400
+
+    # CSV upload
+    csv_data = "protocol_type,service,flag,src_bytes\ntcp,http,S0,600\ntcp,http,SF,200\n"
+    up = client.post(
+        "/api/v1/analyse",
+        headers=headers,
+        data={"file": (io.BytesIO(csv_data.encode("utf-8")), "test.csv")},
+        content_type="multipart/form-data",
+    )
+    assert up.status_code == 200
+    assert up.get_json()["alerts_created"] == 1
+    assert up.get_json()["allowed_count"] == 1
