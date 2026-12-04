@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capabilities | NIDS Platform</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/nids-logo.svg" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/public-pages.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="pub-body" data-pub-page="capabilities">
+  <div id="public-spatial-stage" aria-hidden="true"></div>
+  <div class="pub-spatial-scrim" aria-hidden="true"></div>
+
+  <div class="pub-shell-wrap">
+    <div id="pub-nav-root"></div>
+
+    <main class="pub-main">
+      <!-- Chapter Hero -->
+      <section class="pub-hero">
+        <div class="pub-container">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+            <span class="pub-pill">Chapter 02 // Interactive System Capabilities</span>
+            <span class="pub-status-badge pub-status-mock">Interactive Demonstration · Illustrative Telemetry</span>
+          </div>
+          <h1 class="text-[32px] sm:text-[42px] font-bold text-[#0f2540] tracking-tight leading-tight max-w-3xl mb-3">
+            From Raw Network Telemetry to Explainable Analyst Decisions
+          </h1>
+          <p class="text-[16px] text-[#334155] max-w-3xl leading-relaxed mb-6">
+            Explore how NIDS monitors traffic, extracts 41 NSL-KDD features, validates CSV uploads, classifies attacks, scores alert priority, explains drivers with SHAP, and closes the loop in the analyst dashboard.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="cap-autoplay-btn" class="pub-btn pub-btn-primary">
+              <span>Play 8-Stage Walkthrough</span>
+            </button>
+            <a href="register.html" class="pub-btn pub-btn-secondary">Create Analyst Session</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-12">
+        <div class="pub-container space-y-10">
+
+          <!-- PART 1: 8-STAGE INTERACTIVE VISUAL CAPABILITY WORKBENCH -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div>
+                <span class="font-mono text-[11.5px] font-semibold text-[#1d4ed8]">LIVE VISUAL STORYBOARD</span>
+                <h2 class="text-[22px] font-bold text-[#0f2540]">End-to-End Capability Demonstration</h2>
+              </div>
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Select input traffic scenario">
+                <button type="button" class="pub-tab-btn is-active" data-cap-scen="dos">DoS: SYN Flood</button>
+                <button type="button" class="pub-tab-btn" data-cap-scen="probe">Probe: Port Scan</button>
+                <button type="button" class="pub-tab-btn" data-cap-scen="r2l">R2L: Brute-Force</button>
+                <button type="button" class="pub-tab-btn" data-cap-scen="csv">Batch CSV (41 Cols)</button>
+              </div>
+            </div>
+
+            <!-- 8 Selectable Capability Steps -->
+            <div class="pub-step-grid-8 mb-6" role="tablist" aria-label="8 NIDS Capabilities">
+              <button type="button" class="pub-tab-btn is-active justify-center text-[12px] px-2 py-2" data-cap-step="0">01 Monitor</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="1">02 Analysis</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="2">03 CSV Upload</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="3">04 Classify</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="4">05 Alert Gen</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="5">06 XAI SHAP</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="6">07 Review</button>
+              <button type="button" class="pub-tab-btn justify-center text-[12px] px-2 py-2" data-cap-step="7">08 Insights</button>
+            </div>
+
+            <!-- Dynamic Dual-Pane Visual Stage -->
+            <div class="pub-grid-12">
+              <!-- Left Visual Canvas & Telemetry -->
+              <div class="pub-col-7 pub-subcard flex flex-col justify-between gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <span id="cap-step-code" class="font-mono text-[11px] font-semibold text-[#1d4ed8]">CAPABILITY 01 // NETWORK MONITORING</span>
+                    <h3 id="cap-step-title" class="text-[19px] font-bold text-[#0f2540]">Continuous Flow &amp; Replay Ingestion</h3>
+                  </div>
+                  <span id="cap-step-status" class="pub-status-badge pub-status-mock">Simulated Replay</span>
+                </div>
+
+                <p id="cap-step-desc" class="text-[13.5px] text-[#334155] leading-relaxed">
+                  Replays NSL-KDD Test+ connection vectors or ingests border tap metadata without introducing inline forwarding latency.
+                </p>
+
+                <!-- High-DPI Animated Telemetry Canvas -->
+                <div class="bg-white border border-[#d9dee5] rounded-[8px] p-3">
+                  <div class="flex items-center justify-between text-[11.5px] font-mono text-[#64748b] mb-2">
+                    <span>LIVE TELEMETRY VISUALIZATION (ILLUSTRATIVE)</span>
+                    <span id="cap-canvas-metric" class="text-[#1d4ed8] font-semibold">248.6 kpps // Window 2.0s</span>
+                  </div>
+                  <canvas id="cap-telemetry-canvas" width="640" height="170" class="pub-canvas-wave rounded"></canvas>
+                </div>
+
+                <!-- 41-Feature Vector & CSV Check Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="cap-vector-strip"></div>
+              </div>
+
+              <!-- Right Live Triage, XAI & Dashboard Preview -->
+              <div class="pub-col-5 pub-dark-panel flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between border-b pb-3 mb-4" style="border-color:#1e3a5f;">
+                    <span class="font-mono text-[11.5px] text-[#94a3b8]">EXPLAINABLE VERDICT &amp; TRIAGE</span>
+                    <span id="cap-verdict-badge" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold" style="background:rgba(220,38,38,0.25); color:#fca5a5;">DoS // PRIORITY 2.43</span>
+                  </div>
+
+                  <div class="pub-grid-3 mb-4 text-center">
+                    <div class="pub-dark-tile">
+                      <div class="font-mono text-[10px] text-[#94a3b8]">CLASS</div>
+                      <div id="cap-out-class" class="text-[15px] font-bold mt-0.5">DoS</div>
+                    </div>
+                    <div class="pub-dark-tile">
+                      <div class="font-mono text-[10px] text-[#94a3b8]">CONFIDENCE</div>
+                      <div id="cap-out-conf" class="text-[15px] font-bold text-[#38bdf8] mt-0.5">97.2%</div>
+                    </div>
+                    <div class="pub-dark-tile">
+                      <div class="font-mono text-[10px] text-[#94a3b8]">QUEUE</div>
+                      <div id="cap-out-queue" class="text-[15px] font-bold mt-0.5">142 Unrev.</div>
+                    </div>
+                  </div>
+
+                  <div class="text-[11px] font-mono text-[#94a3b8] uppercase mb-2">Top SHAP Feature Drivers</div>
+                  <div id="cap-shap-bars" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Interactive Analyst Review Action -->
+                <div class="pt-3 space-y-2.5" style="border-top:1px solid #1e3a5f;">
+                  <div class="flex items-center justify-between text-[12px] text-[#cbd5e1]">
+                    <span>Analyst Review Action (Live UI Feedback):</span>
+                    <span id="cap-review-status" class="font-mono text-[#38bdf8]">Unreviewed</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="cap-btn-confirm" class="pub-dark-btn">
+                      Confirm Attack
+                    </button>
+                    <button type="button" id="cap-btn-fp" class="pub-dark-btn-muted">
+                      Mark False Positive
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 2: PRIORITY SCORING SANDBOX & AUTH CAPABILITIES -->
+          <div class="pub-grid-12 nids-reveal">
+            <div class="pub-col-7 pub-card p-6 space-y-4">
+              <span class="pub-pill">Interactive Formula // Alert Generation</span>
+              <h2 class="text-[20px] font-bold text-[#0f2540]">Severity-Weighted Alert Priority Engine</h2>
+              <p class="text-[13.5px] text-[#475467] leading-relaxed">
+                Every detection is prioritized using <code>priority = severity_weight × confidence</code> so critical intrusions (DoS, U2R, R2L) always surface above noisy probes.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="calc-class" class="block text-[12.5px] font-semibold text-[#334155] mb-1">Attack Category</label>
+                  <select id="calc-class" class="nids-select">
+                    <option value="3.0|U2R">U2R — Privilege Escalation (3.0×)</option>
+                    <option value="2.5|DoS" selected>DoS — Denial of Service (2.5×)</option>
+                    <option value="2.2|R2L">R2L — Remote to Local (2.2×)</option>
+                    <option value="1.4|Probe">Probe — Port Reconnaissance (1.4×)</option>
+                    <option value="0.2|Normal">Normal — Benign Flow (0.2×)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="calc-conf" class="block text-[12.5px] font-semibold text-[#334155] mb-1">
+                    Model Confidence: <span id="calc-conf-val" class="font-mono text-[#1d4ed8]">94%</span>
+                  </label>
+                  <input id="calc-conf" type="range" min="50" max="100" value="94" class="w-full accent-[#1d4ed8] cursor-pointer mt-2" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center pt-1">
+                <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-[6px] p-3">
+                  <div class="text-[11px] font-mono text-[#64748b]">WEIGHT</div>
+                  <div id="calc-weight-out" class="text-[18px] font-bold text-[#0f2540] font-mono">2.50</div>
+                </div>
+                <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-[6px] p-3">
+                  <div class="text-[11px] font-mono text-[#64748b]">CONFIDENCE</div>
+                  <div id="calc-conf-out" class="text-[18px] font-bold text-[#0f2540] font-mono">0.94</div>
+                </div>
+                <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-[6px] p-3">
+                  <div class="text-[11px] font-mono text-[#64748b]">PRIORITY SCORE</div>
+                  <div id="calc-score-out" class="text-[18px] font-bold text-[#1d4ed8] font-mono">2.35</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span id="calc-badge" class="nids-badge nids-badge-high">High Priority</span>
+                <span id="calc-routing" class="text-[12.5px] text-[#475467]">Routed to top of Analyst Alerts queue.</span>
+              </div>
+            </div>
+
+            <!-- Security & Operator Access Capabilities Visual Summary -->
+            <div class="pub-col-5 pub-card p-6 flex flex-col justify-between gap-4">
+              <div>
+                <span class="pub-pill pub-pill-safe mb-3">Access &amp; CSV Governance</span>
+                <h2 class="text-[20px] font-bold text-[#0f2540] mb-2">CSV Validation &amp; Role-Guarded Console</h2>
+                <p class="text-[13.5px] text-[#475467] leading-relaxed mb-4">
+                  In-console capabilities integrate strictly with <code>NidsAuth</code> &amp; <code>NidsApi</code> across both Analyst and Administrator roles:
+                </p>
+                <ul class="space-y-2.5 text-[13px] text-[#334155]">
+                  <li class="flex items-start gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#1d4ed8] mt-1.5 shrink-0"></span>
+                    <span><strong>Batch CSV Validation:</strong> Checks <code>.csv</code> extension, 20 MB cap, and 41-feature NSL-KDD column alignment in <code>analyse-file.html</code>.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#059669] mt-1.5 shrink-0"></span>
+                    <span><strong>2FA Authentication &amp; Sessions:</strong> Password login + 6-digit OTP verification + 30-min idle timeout &amp; active session management.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#d97706] mt-1.5 shrink-0"></span>
+                    <span><strong>Dashboard Insights:</strong> Live single-source summary counters (<code>getAlertSummary()</code>) syncing header bell, sidebar badge, and Overview KPIs.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <a href="login.html" class="pub-btn pub-btn-primary">Sign In to Console</a>
+                <a href="architecture.html" class="pub-btn pub-btn-secondary">Explore Architecture &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next Chapter Bar -->
+          <div class="pub-chapter-bar nids-reveal">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#38bdf8]">Next Chapter // 03 of 05</span>
+              <h2 class="text-[20px] font-bold mt-0.5">Inspect the 11-Stage Internal System Architecture</h2>
+              <p class="text-[13.5px] text-[#cbd5e1]">Trace how traffic flows from Ingestion &amp; Preprocessing through ML Detection, API, Database &amp; Dashboard.</p>
+            </div>
+            <a href="architecture.html" class="pub-btn pub-btn-primary" style="background: #38bdf8; color: #0f2540;">
+              Continue to Architecture &rarr;
+            </a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <div id="pub-footer-root"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/public-shell.js"></script>
+  <script src="../js/spatial-backdrop.js"></script>
+  <script src="../js/pages/capabilities.js"></script>
+</body>
+</html>

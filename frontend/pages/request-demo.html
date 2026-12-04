@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Walkthrough | NIDS</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/nids-logo.svg" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/public-pages.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="pub-body" data-pub-page="">
+  <div id="public-spatial-stage" aria-hidden="true"></div>
+  <div class="pub-spatial-scrim" aria-hidden="true"></div>
+
+  <div class="pub-shell-wrap">
+    <div id="pub-nav-root"></div>
+
+    <main class="pub-main">
+      <section class="pub-hero">
+        <div class="pub-container max-w-4xl">
+          <span class="pub-pill mb-3">Demonstration &amp; Walkthrough</span>
+          <h1 class="text-[30px] sm:text-[36px] font-bold text-[#0f2540] tracking-tight leading-tight mb-3">
+            Project Walkthrough &amp; Evaluation Inquiry
+          </h1>
+          <p class="text-[15.5px] text-[#334155] leading-relaxed max-w-2xl">
+            Explore the offline NSL-KDD intrusion detection console directly by registering an analyst session or signing in, or record a walkthrough focus note below.
+          </p>
+        </div>
+      </section>
+
+      <section class="py-12">
+        <div class="pub-container max-w-3xl">
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="hidden items-start gap-2.5 p-3 mb-5 bg-[#ECFDF3] border border-[#A7F3D0] rounded-[6px] text-[13px] text-[#027A48]" id="walkthrough-success" role="status" aria-live="polite">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+              <span id="walkthrough-success-text" class="font-medium">Walkthrough note recorded locally in this session.</span>
+            </div>
+
+            <form id="demoForm" class="space-y-4">
+              <div>
+                <label for="req-name" class="block text-[13px] font-semibold text-[#334155] mb-1.5">Your Name</label>
+                <input id="req-name" type="text" required placeholder="Reviewer name" class="nids-input" />
+              </div>
+              <div>
+                <label for="req-email" class="block text-[13px] font-semibold text-[#334155] mb-1.5">Institutional Email</label>
+                <input id="req-email" type="email" required placeholder="reviewer@campus.edu" class="nids-input" />
+              </div>
+              <div>
+                <label for="req-notes" class="block text-[13px] font-semibold text-[#334155] mb-1.5">Walkthrough Focus Area</label>
+                <textarea id="req-notes" rows="4" placeholder="e.g., NSL-KDD replay mode, TreeSHAP explanations, or 5-class model comparison" class="nids-textarea"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button type="submit" id="submitDemoBtn" class="pub-btn pub-btn-primary">
+                  <span>Record Walkthrough Note</span>
+                </button>
+                <a href="register.html" class="pub-btn pub-btn-secondary">Register &amp; Test Console</a>
+                <a href="login.html" class="text-[13.5px] font-semibold text-[#1d4ed8] hover:underline ml-auto">Open Sign In &rarr;</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="pub-footer-root"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/components.js"></script>
+  <script src="../js/public-shell.js"></script>
+  <script src="../js/spatial-backdrop.js"></script>
+  <script src="../js/pages/request-demo.js"></script>
+</body>
+</html>

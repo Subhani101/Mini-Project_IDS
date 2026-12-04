@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy &amp; Responsible Use | NIDS Platform</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/nids-logo.svg" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/public-pages.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="pub-body" data-pub-page="compliance">
+  <div id="public-spatial-stage" aria-hidden="true"></div>
+  <div class="pub-spatial-scrim" aria-hidden="true"></div>
+
+  <div class="pub-shell-wrap">
+    <div id="pub-nav-root"></div>
+
+    <main class="pub-main">
+      <!-- Chapter Hero -->
+      <section class="pub-hero">
+        <div class="pub-container">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+            <span class="pub-pill pub-pill-safe">Chapter 04 // Trust, Privacy &amp; Governance</span>
+            <span class="pub-status-badge pub-status-mock">Academic Prototype · No Compliance Certification Claimed</span>
+          </div>
+          <h1 class="text-[32px] sm:text-[42px] font-bold text-[#0f2540] tracking-tight leading-tight max-w-3xl mb-3">
+            Privacy Boundaries, Access Controls &amp; Responsible Use
+          </h1>
+          <p class="text-[16px] text-[#334155] max-w-3xl leading-relaxed">
+            Visualizing exactly how NIDS handles connection metadata, authentication, role separation, CSV file validation, audit logging, and honest system boundaries without inventing unsupported certifications.
+          </p>
+        </div>
+      </section>
+
+      <section class="py-12">
+        <div class="pub-container space-y-10">
+
+          <!-- VISUAL 1: DATA HANDLING BOUNDARY DIAGRAM -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="font-mono text-[11px] font-semibold text-[#059669]">01 // DATA HANDLING &amp; MINIMIZATION</span>
+                <h2 class="text-[20px] font-bold text-[#0f2540]">Header-Only Benchmark Scope &amp; Payload Exclusion</h2>
+              </div>
+              <span class="pub-status-badge pub-status-live">Zero PII Captured</span>
+            </div>
+
+            <div class="pub-subcard overflow-x-auto">
+              <svg viewBox="0 0 820 158" class="w-full" style="min-width:620px;" role="img" aria-label="NIDS data minimization boundary diagram">
+                <path d="M 185 78 L 245 78 M 445 78 L 515 78 M 685 78 L 735 78" stroke="#059669" stroke-width="2" class="nids-svg-flow" fill="none"/>
+                <path d="M 345 108 L 345 135 L 440 135" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
+
+                <rect x="16" y="42" width="168" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="28" y="64" font-family="monospace" font-size="10" font-weight="700" fill="#1d4ed8">INPUT SOURCE</text>
+                <text x="28" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f2540">NSL-KDD / CSV Flow</text>
+                <text x="28" y="102" font-family="monospace" font-size="10.5" fill="#64748b">Public Benchmark</text>
+
+                <rect x="245" y="42" width="200" height="72" rx="8" fill="#ecfdf3" stroke="#059669" stroke-width="1.5"/>
+                <text x="257" y="64" font-family="monospace" font-size="10" font-weight="700" fill="#059669">SANITATION FILTER</text>
+                <text x="257" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f2540">41 Statistical Vectors</text>
+                <text x="257" y="102" font-family="monospace" font-size="10.5" fill="#047857">64B Header Principle</text>
+
+                <rect x="515" y="42" width="170" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="527" y="64" font-family="monospace" font-size="10" font-weight="700" fill="#1d4ed8">SESSION SCOPE</text>
+                <text x="527" y="84" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f2540">sessionStorage Only</text>
+                <text x="527" y="102" font-family="monospace" font-size="10.5" fill="#64748b">Cleared on Tab Close</text>
+
+                <rect x="735" y="42" width="72" height="72" rx="8" fill="#0f2540"/>
+                <text x="747" y="75" font-family="monospace" font-size="10" font-weight="700" fill="#38bdf8">SHAP</text>
+                <text x="747" y="92" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff">Review</text>
+
+                <rect x="440" y="121" width="366" height="28" rx="5" fill="#fef3f2" stroke="#fecdca"/>
+                <text x="454" y="139" font-family="monospace" font-size="10.5" font-weight="700" fill="#b42318">EXCLUDED: Raw Payloads / Personal PII / Cookies</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- VISUAL 2: INTERACTIVE RBAC & AUTHENTICATION GATE MATRIX -->
+          <div class="pub-grid-12 nids-reveal">
+            <div class="pub-col-7 pub-card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="font-mono text-[11px] font-semibold text-[#1d4ed8]">02 // AUTHENTICATION &amp; RBAC</span>
+                  <h2 class="text-[20px] font-bold text-[#0f2540]">Interactive Role Clearance Explorer</h2>
+                </div>
+                <div class="inline-flex rounded-[6px] border border-[#d9dee5] bg-[#f8fafc] p-1 gap-1" role="group" aria-label="Select user role to inspect permissions">
+                  <button type="button" class="pub-tab-btn is-active" data-rbac-role="analyst">Analyst Console</button>
+                  <button type="button" class="pub-tab-btn" data-rbac-role="admin">Admin Console</button>
+                </div>
+              </div>
+
+              <div id="rbac-matrix-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]"></div>
+
+              <div class="p-3.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0] text-[12.5px] text-[#475467]">
+                <strong>Auth Controls Active Today:</strong> 3-attempt 60-second login lockout (<code>login.js</code>), mandatory 6-digit OTP step (<code>otp.html</code>), neutral forgot-password responses, 30-min session TTL, and <code>pageshow</code> bfcache protection on logout.
+              </div>
+            </div>
+
+            <!-- VISUAL 3: CSV VALIDATION GATE & AUDIT TRAIL -->
+            <div class="pub-col-5 pub-card p-6 space-y-4">
+              <span class="font-mono text-[11px] font-semibold text-[#1d4ed8]">03 // FILE VALIDATION &amp; AUDIT LOGGING</span>
+              <h2 class="text-[20px] font-bold text-[#0f2540]">4-Gate CSV Safety &amp; Audit Ledger</h2>
+
+              <div class="space-y-2 text-[12.5px]">
+                <div class="flex items-center justify-between p-2.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                  <span class="font-semibold text-[#0f2540]">1. Extension Check</span>
+                  <span class="font-mono text-[#059669] font-semibold">.csv only</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                  <span class="font-semibold text-[#0f2540]">2. Payload Size Ceiling</span>
+                  <span class="font-mono text-[#059669] font-semibold">&le; 20 MB max</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                  <span class="font-semibold text-[#0f2540]">3. NSL-KDD Feature Schema</span>
+                  <span class="font-mono text-[#1d4ed8] font-semibold">41 Columns Required</span>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                  <span class="font-semibold text-[#0f2540]">4. Safe DOM Rendering</span>
+                  <span class="font-mono text-[#1d4ed8] font-semibold">textContent / NidsUI.el()</span>
+                </div>
+              </div>
+
+              <div class="pub-dark-panel font-mono text-[11.5px] space-y-1.5" style="padding:14px;">
+                <div class="text-[#38bdf8] font-semibold">SAMPLE AUDIT ENTRY (APPEND-ONLY LOG)</div>
+                <div class="text-[#e2e8f0]">ACTOR: Administrator (Admin) · TARGET: ALT-9402</div>
+                <div class="text-[#94a3b8]">ACTION: ALERT_REVOKED · REASON: "Verified scanner test"</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUAL 4: SECURITY CONSIDERATIONS, RESPONSIBLE USE & HONEST LIMITATIONS -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 nids-reveal">
+            <div class="pub-card p-6 pub-card-border-safe">
+              <span class="font-mono text-[11px] font-semibold text-[#059669]">04 // RESPONSIBLE USE &amp; SECURITY CONSIDERATIONS</span>
+              <h2 class="text-[19px] font-bold text-[#0f2540] mt-1 mb-3">Design Safeguards &amp; Ethical Principles</h2>
+              <ul class="space-y-2 text-[13.5px] text-[#334155] list-disc pl-5">
+                <li><strong>Human-in-the-Loop Accountability:</strong> TreeSHAP and DeepLIFT drivers support analyst judgement rather than autonomous unreviewed blocking.</li>
+                <li><strong>XSS Mitigation:</strong> UI builders use <code>textContent</code> and safe DOM constructors (<code>NidsUI.el()</code>) rather than unsafe raw HTML interpolation.</li>
+                <li><strong>Academic &amp; UN SDG Alignment:</strong> Built strictly for educational network intrusion analysis (SDG-9 &amp; SDG-16 transparency).</li>
+              </ul>
+            </div>
+
+            <div class="pub-card p-6 pub-card-border-alert">
+              <span class="font-mono text-[11px] font-semibold text-[#b42318]">05 // SYSTEM LIMITATIONS (NO UNSUPPORTED CLAIMS)</span>
+              <h2 class="text-[19px] font-bold text-[#0f2540] mt-1 mb-3">Explicit Prototype Boundaries</h2>
+              <ul class="space-y-2 text-[13.5px] text-[#334155] list-disc pl-5">
+                <li><strong>No Compliance Certifications:</strong> This academic prototype is <strong>not</strong> ISO 27001, SOC 2, HIPAA, or GDPR certified.</li>
+                <li><strong>Mock Authentication State:</strong> When <code>USE_MOCK = true</code>, accounts live in static JSON &amp; <code>sessionStorage</code>. Production requires Flask server-side JWT, Argon2/bcrypt hashing, and database RBAC checks.</li>
+                <li><strong>No Live NIC Capture:</strong> Browser client operates solely on NSL-KDD mock/CSV records and does not actuate firewalls.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- RUNTIME BROWSER SECURITY HYGIENE INSPECTOR -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="pub-pill mb-2">Interactive Verification</span>
+                <h2 class="text-[20px] font-bold text-[#0f2540]">Runtime Security &amp; Session State Inspector</h2>
+                <p class="text-[13.5px] text-[#475467]">Reads live runtime configuration directly from <code>NidsConfig</code>, <code>NidsAuth</code>, and <code>sessionStorage</code>.</p>
+              </div>
+              <button type="button" id="verify-button" class="pub-btn pub-btn-primary">Run Live State Check</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div class="p-3.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                <div class="text-[11px] font-mono text-[#64748b] uppercase">Data Transport Mode</div>
+                <div id="insp-mode" class="text-[14px] font-semibold font-mono text-[#0f2540] mt-1">Checking…</div>
+              </div>
+              <div class="p-3.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                <div class="text-[11px] font-mono text-[#64748b] uppercase">Session Authentication</div>
+                <div id="insp-auth" class="text-[14px] font-semibold font-mono text-[#0f2540] mt-1">Checking…</div>
+              </div>
+              <div class="p-3.5 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0]">
+                <div class="text-[11px] font-mono text-[#64748b] uppercase">Session TTL Configured</div>
+                <div id="insp-ttl" class="text-[14px] font-semibold font-mono text-[#0f2540] mt-1">Checking…</div>
+              </div>
+            </div>
+
+            <div id="verification-box" class="p-4 rounded-[6px] bg-[#f8fafc] border border-[#d9dee5] font-mono text-[12.5px] text-[#334155] space-y-1">
+              Click "Run Live State Check" to verify current client storage keys and dataset scope.
+            </div>
+          </div>
+
+          <!-- Next Chapter Bar -->
+          <div class="pub-chapter-bar nids-reveal">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#38bdf8]">Final Chapter // 05 of 05</span>
+              <h2 class="text-[20px] font-bold mt-0.5">Explore ML Models, Confusion Matrix &amp; SHAP Explainability</h2>
+              <p class="text-[13.5px] text-[#cbd5e1]">Inspect the NSL-KDD preprocessing pipeline, Random Forest, XGBoost, LSTM/Transformer benchmarks, and interactive feature attributions.</p>
+            </div>
+            <a href="ml-models.html" class="pub-btn pub-btn-primary" style="background: #38bdf8; color: #0f2540;">
+              Continue to Models &rarr;
+            </a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <div id="pub-footer-root"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/public-shell.js"></script>
+  <script src="../js/spatial-backdrop.js"></script>
+  <script src="../js/pages/compliance.js"></script>
+</body>
+</html>

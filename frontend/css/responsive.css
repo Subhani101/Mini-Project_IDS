@@ -1,0 +1,34 @@
+@media (max-width: 1439px) {
+  .nids-col-lowprio {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .nids-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .nids-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .nids-main-shell {
+    padding-left: 0;
+  }
+
+  .nids-topbar {
+    left: 0;
+    padding: 0 16px;
+  }
+
+  .nids-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .nids-topbar-gateway,
+  .nids-topbar-monitoring,
+  .nids-topbar-user-info {
+    display: none;
+  }
+}

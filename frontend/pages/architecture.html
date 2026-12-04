@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architecture | NIDS Platform</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/nids-logo.svg" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/animations.css" />
+  <link rel="stylesheet" href="../css/public-pages.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="pub-body" data-pub-page="architecture">
+  <div id="public-spatial-stage" aria-hidden="true"></div>
+  <div class="pub-spatial-scrim" aria-hidden="true"></div>
+
+  <div class="pub-shell-wrap">
+    <div id="pub-nav-root"></div>
+
+    <main class="pub-main">
+      <!-- Chapter Hero -->
+      <section class="pub-hero">
+        <div class="pub-container">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+            <span class="pub-pill">Chapter 03 // 11-Stage Internal System Architecture</span>
+            <span class="pub-status-badge pub-status-mock">Frontend Active · Flask API &amp; DB Contracted</span>
+          </div>
+          <h1 class="text-[32px] sm:text-[42px] font-bold text-[#0f2540] tracking-tight leading-tight max-w-3xl mb-3">
+            Inside the NIDS Detection, API &amp; Console Pipeline
+          </h1>
+          <p class="text-[16px] text-[#334155] max-w-3xl leading-relaxed mb-6">
+            Explore the full 11-component architecture separating data ingestion, ML/XAI scoring, contracted Flask REST services, database storage, and the browser operator console.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="arch-trace-btn" class="pub-btn pub-btn-primary">
+              <span>Animate 11-Stage Data Trace</span>
+            </button>
+            <button type="button" id="arch-prev-btn" class="pub-btn pub-btn-secondary">&larr; Prev Stage</button>
+            <button type="button" id="arch-next-btn" class="pub-btn pub-btn-secondary">Next Stage &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-12">
+        <div class="pub-container space-y-10">
+
+          <!-- HIGH-RESOLUTION 11-STAGE INTERACTIVE ARCHITECTURE DIAGRAM -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <h2 class="text-[21px] font-bold text-[#0f2540]">11-Stage End-to-End Pipeline &amp; System Layers</h2>
+                <p class="text-[13.5px] text-[#475467]">Click any node below to inspect its technical role, input/output schemas, and implementation status.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11.5px]">
+                <span class="pub-status-badge pub-status-live">Frontend Implemented</span>
+                <span class="pub-status-badge pub-status-mock">Mock Simulated</span>
+                <span class="pub-status-badge pub-status-planned">Backend / DB Pending</span>
+              </div>
+            </div>
+
+            <div class="pub-grid-12">
+              <!-- High-Res Layered SVG Pipeline Diagram -->
+              <div class="pub-col-8 pub-subcard overflow-x-auto">
+                <svg viewBox="-6 0 868 470" class="w-full" style="min-width:680px;" role="img" aria-label="11-stage interactive NIDS architecture diagram">
+                  <!-- Architectural Layer Swimlanes -->
+                  <rect x="12" y="14" width="836" height="100" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+                  <text x="24" y="34" font-family="monospace" font-size="10.5" font-weight="700" fill="#1d4ed8">LAYER 01 // INPUT &amp; FEATURE ENGINEERING PIPELINE</text>
+
+                  <rect x="12" y="130" width="836" height="104" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+                  <text x="24" y="150" font-family="monospace" font-size="10.5" font-weight="700" fill="#0f2540">LAYER 02 // ML/DL DETECTION &amp; EXPLAINABILITY ENGINE</text>
+
+                  <rect x="12" y="250" width="836" height="100" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+                  <text x="24" y="270" font-family="monospace" font-size="10.5" font-weight="700" fill="#b54708">LAYER 03 // CONTRACTED FLASK REST API &amp; PERSISTENCE (USE_MOCK SWITCHABLE)</text>
+
+                  <rect x="12" y="366" width="836" height="90" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-opacity="0.35"/>
+                  <text x="24" y="386" font-family="monospace" font-size="10.5" font-weight="700" fill="#059669">LAYER 04 // FRONTEND OPERATOR DASHBOARD (ACTIVE IN BROWSER)</text>
+
+                  <!-- Animated Flow Paths cleanly routed via outer gutter so text never collides -->
+                  <path d="M 192 74 L 222 74 M 388 74 L 418 74 M 604 74 L 634 74" stroke="#1d4ed8" stroke-width="2" class="nids-svg-flow" fill="none"/>
+                  <path d="M 731 102 L 731 122 L 2 122 L 2 191 L 24 191" stroke="#1d4ed8" stroke-width="2" class="nids-svg-flow" fill="none"/>
+                  <path d="M 194 192 L 224 192 M 392 192 L 422 192 M 606 192 L 636 192" stroke="#1d4ed8" stroke-width="2" class="nids-svg-flow" fill="none"/>
+                  <path d="M 732 220 L 732 242 L 2 242 L 2 310 L 40 310" stroke="#d97706" stroke-width="2" class="nids-svg-flow" fill="none"/>
+                  <path d="M 290 310 L 350 310 M 610 310 L 660 310" stroke="#d97706" stroke-width="2" class="nids-svg-flow" fill="none"/>
+                  <path d="M 540 338 L 540 392 M 744 338 L 744 392" stroke="#059669" stroke-width="2.2" class="nids-svg-flow" fill="none"/>
+
+                  <!-- 1..4: Input & Preprocessing -->
+                  <g class="arch-node-btn is-selected" data-arch-node="input" transform="translate(24, 46)">
+                    <rect width="168" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">01 // INGEST</text>
+                    <text x="10" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Dataset / Traffic Input</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="preprocess" transform="translate(222, 46)">
+                    <rect width="166" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">02 // SANITIZE</text>
+                    <text x="10" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Preprocessing</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="extraction" transform="translate(418, 46)">
+                    <rect width="186" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">03 // 41 VECTORS</text>
+                    <text x="10" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Feature Extraction</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="validation" transform="translate(634, 46)">
+                    <rect width="194" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#059669">04 // CSV SCHEMA</text>
+                    <text x="10" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Feature Validation</text>
+                  </g>
+
+                  <!-- 5..8: ML Detection, Classification, XAI, Alert Gen -->
+                  <g class="arch-node-btn" data-arch-node="detection" transform="translate(24, 162)">
+                    <rect width="170" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="21" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">05 // INFERENCE</text>
+                    <text x="10" y="40" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">ML Detection</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="classify" transform="translate(224, 162)">
+                    <rect width="168" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="21" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">06 // 5-CLASS</text>
+                    <text x="10" y="40" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Classification</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="xai" transform="translate(422, 162)">
+                    <rect width="184" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="21" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">07 // ATTRIBUTION</text>
+                    <text x="10" y="40" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Explainability (SHAP)</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="alertgen" transform="translate(636, 162)">
+                    <rect width="192" height="58" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="10" y="21" font-family="monospace" font-size="9.5" font-weight="700" fill="#dc2626">08 // PRIORITY</text>
+                    <text x="10" y="40" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Alert Generation</text>
+                  </g>
+
+                  <!-- 9..10: Backend API & Database -->
+                  <g class="arch-node-btn" data-arch-node="api" transform="translate(40, 282)">
+                    <rect width="250" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="12" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#b54708">09 // REST CONTRACT (/api/v1)</text>
+                    <text x="12" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Backend API (Flask + NidsApi)</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="database" transform="translate(350, 282)">
+                    <rect width="260" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="12" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#b54708">10 // PERSISTENCE LAYER</text>
+                    <text x="12" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">Database (Mock JSON &rarr; SQL)</text>
+                  </g>
+
+                  <g class="arch-node-btn" data-arch-node="authlayer" transform="translate(660, 282)">
+                    <rect width="168" height="56" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <text x="12" y="20" font-family="monospace" font-size="9.5" font-weight="700" fill="#059669">SECURITY GATE</text>
+                    <text x="12" y="39" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#0f2540">OTP &amp; RBAC Auth</text>
+                  </g>
+
+                  <!-- 11: Dashboard -->
+                  <g class="arch-node-btn" data-arch-node="dashboard" transform="translate(180, 392)">
+                    <rect width="600" height="50" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+                    <text x="16" y="21" font-family="monospace" font-size="9.5" font-weight="700" fill="#059669">11 // CLIENT ACTIVE WORKSPACE</text>
+                    <text x="16" y="38" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f2540">NIDS Operator Dashboard (Overview, Alerts, Detail XAI, CSV Analysis, Admin)</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Live Technical Component Inspector -->
+              <aside class="pub-col-4 pub-subcard space-y-4" style="border-color:#d9dee5; padding:20px;" aria-live="polite">
+                <div class="flex items-center justify-between gap-2 border-b border-[#e2e8f0] pb-3">
+                  <span id="arch-insp-tag" class="font-mono text-[11px] font-semibold text-[#1d4ed8]">STAGE 01 // INGESTION</span>
+                  <span id="arch-insp-status" class="pub-status-badge pub-status-mock">Mock Simulated</span>
+                </div>
+                <h3 id="arch-insp-title" class="text-[19px] font-bold text-[#0f2540]">Dataset / Traffic Input</h3>
+                <p id="arch-insp-desc" class="text-[13.5px] text-[#334155] leading-relaxed"></p>
+
+                <div class="space-y-2 text-[12.5px]">
+                  <div class="bg-white border border-[#e2e8f0] rounded-[6px] p-2.5">
+                    <span class="font-mono text-[10.5px] text-[#64748b] block">INPUT CONTRACT</span>
+                    <span id="arch-insp-in" class="font-mono text-[#0f2540] font-semibold">—</span>
+                  </div>
+                  <div class="bg-white border border-[#e2e8f0] rounded-[6px] p-2.5">
+                    <span class="font-mono text-[10.5px] text-[#64748b] block">OUTPUT PAYLOAD</span>
+                    <span id="arch-insp-out" class="font-mono text-[#1d4ed8] font-semibold">—</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-[11px] font-mono font-semibold text-[#64748b] uppercase mb-1.5">Repository References</div>
+                  <div id="arch-insp-files" class="flex flex-wrap gap-1.5"></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- CONTRACTED API ENDPOINT EXPLORER -->
+          <div class="pub-card p-6 sm:p-8 nids-reveal">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-[20px] font-bold text-[#0f2540]">REST API Contract Explorer (<code>/api/v1</code>)</h2>
+                <p class="text-[13.5px] text-[#475467]">Frontend calls route cleanly through <code>js/api.js</code>, toggling between mock JSON and Flask endpoints via <code>NidsConfig.USE_MOCK</code>.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="pub-tab-btn is-active" data-api-tab="auth">Auth &amp; Sessions</button>
+                <button type="button" class="pub-tab-btn" data-api-tab="alerts">Alerts &amp; Stats</button>
+                <button type="button" class="pub-tab-btn" data-api-tab="ml">Models &amp; Analysis</button>
+                <button type="button" class="pub-tab-btn" data-api-tab="admin">Admin &amp; Settings</button>
+              </div>
+            </div>
+            <div id="arch-api-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Next Chapter Bar -->
+          <div class="pub-chapter-bar nids-reveal">
+            <div>
+              <span class="font-mono text-[11px] uppercase tracking-wider text-[#38bdf8]">Next Chapter // 04 of 05</span>
+              <h2 class="text-[20px] font-bold mt-0.5">Privacy, Access Governance &amp; Responsible Use</h2>
+              <p class="text-[13.5px] text-[#cbd5e1]">Examine how NIDS protects operator credentials, sessions, file uploads, and audit trails—and its honest prototype boundaries.</p>
+            </div>
+            <a href="compliance.html" class="pub-btn pub-btn-primary" style="background: #38bdf8; color: #0f2540;">
+              Continue to Privacy &amp; Use &rarr;
+            </a>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <div id="pub-footer-root"></div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/public-shell.js"></script>
+  <script src="../js/spatial-backdrop.js"></script>
+  <script src="../js/pages/architecture.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NIDS - Alert Detail</title>
+    <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/pages.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="stylesheet" href="../css/monitoring.css" />
+    <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
+    <script src="../js/config.js"></script>
+  </head>
+  <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="alerts">
+    <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="nids-sidebar" class="nids-sidebar"></aside>
+
+    <div class="nids-main-shell">
+      <header class="nids-topbar"></header>
+      <script src="../js/shell.js"></script>
+
+      <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
+        <div class="max-w-[1440px] mx-auto p-6 nids-mon-pad">
+          <!-- Loading Skeleton -->
+          <div id="view-loading" class="space-y-4">
+            <div class="h-10 w-64 bg-[#E4E7EC] rounded-[4px] animate-pulse"></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="h-28 bg-white border border-[#D9DEE5] rounded-[6px] animate-pulse"></div>
+              <div class="h-28 bg-white border border-[#D9DEE5] rounded-[6px] animate-pulse"></div>
+              <div class="h-28 bg-white border border-[#D9DEE5] rounded-[6px] animate-pulse"></div>
+            </div>
+          </div>
+
+          <!-- Not Found State -->
+          <div id="view-notfound" class="hidden py-16 px-4 max-w-[560px] mx-auto text-center nids-card">
+            <h2 class="text-[18px] font-semibold text-[#101828]">Alert not found</h2>
+            <p id="notfound-msg" class="text-[13px] text-[#475467] mt-2">
+              No alert identifier was provided or the alert record could not be located.
+            </p>
+            <div class="mt-5 flex items-center justify-center gap-3">
+              <a href="alerts.html" class="nids-btn-primary">Back to Alerts</a>
+              <a href="live-monitoring.html" class="nids-btn-secondary">Live Monitoring</a>
+            </div>
+          </div>
+
+          <!-- Main Detail View -->
+          <div id="view-main" class="hidden space-y-4">
+            <!-- 1. Header -->
+            <section class="nids-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 text-[13px] text-[#475467]">
+                  <a href="alerts.html" class="hover:text-[#1D4ED8] hover:underline">Alerts</a>
+                  <span>/</span>
+                  <span id="ad-breadcrumb-id" class="font-medium text-[#101828]">—</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 id="ad-title" class="text-[20px] font-semibold text-[#101828] tracking-tight">—</h1>
+                  <span id="ad-priority-badge"></span>
+                  <span id="ad-severity-badge"></span>
+                  <span id="ad-status-badge"></span>
+                  <span id="ad-method-badge"></span>
+                  <span id="ad-source-badge"></span>
+                </div>
+                <p id="ad-detected-time" class="text-[13px] text-[#475467]">Detected —</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="alerts.html" class="nids-btn-secondary nids-btn-sm">Back to Alerts</a>
+              </div>
+            </section>
+
+            <!-- 7. Three Separate Scores (Clear distinction) -->
+            <section class="nids-card p-4" aria-label="Separate assessment scores">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E4E7EC]">
+                <h2 class="text-[14px] font-semibold text-[#101828]">Three separate scores</h2>
+                <span class="text-[12px] text-[#475467]">Confidence, Severity, and Priority measure different things and are computed independently.</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-3 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+                  <div class="text-[12px] uppercase tracking-wider text-[#64748B] font-semibold">1. Detection confidence</div>
+                  <div id="ad-score-confidence" class="text-[20px] font-semibold text-[#101828] nids-kpi-num mt-1">—</div>
+                  <p class="text-[12px] text-[#475467] mt-1">How strongly the observed packet-header pattern matched the rule criteria.</p>
+                </div>
+                <div class="p-3 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+                  <div class="text-[12px] uppercase tracking-wider text-[#64748B] font-semibold">2. Threat severity</div>
+                  <div id="ad-score-severity" class="text-[20px] font-semibold text-[#101828] mt-1">—</div>
+                  <p class="text-[12px] text-[#475467] mt-1">Potential impact if the activity turns out to be unwanted.</p>
+                </div>
+                <div class="p-3 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">
+                  <div class="text-[12px] uppercase tracking-wider text-[#64748B] font-semibold">3. Alert priority</div>
+                  <div id="ad-score-priority" class="text-[20px] font-semibold text-[#101828] mt-1">—</div>
+                  <p class="text-[12px] text-[#475467] mt-1">Triage order combining severity, evidence strength, repeats, and destination importance.</p>
+                </div>
+              </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Left 7 cols -->
+              <div class="lg:col-span-7 space-y-4">
+                <!-- 2. Why this alert was generated -->
+                <section class="nids-card p-4">
+                  <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Why this alert was generated</h2>
+                  <p id="ad-why-paragraph" class="text-[13px] text-[#1F2937] leading-relaxed">—</p>
+                </section>
+
+                <!-- 3. Rule that triggered -->
+                <section class="nids-card p-4">
+                  <div class="flex items-center justify-between pb-2 mb-3 border-b border-[#E4E7EC]">
+                    <h2 class="text-[14px] font-semibold text-[#101828]">Rule that triggered</h2>
+                    <span id="ad-rule-version" class="text-[12px] text-[#64748B] nids-mono">v1.0</span>
+                  </div>
+                  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
+                    <div>
+                      <dt class="text-[#64748B] text-[12px]">Rule name</dt>
+                      <dd id="ad-rule-name" class="font-medium nids-mono text-[#101828] mt-0.5">—</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[#64748B] text-[12px]">Category</dt>
+                      <dd id="ad-rule-category" class="font-medium text-[#101828] mt-0.5">—</dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <dt class="text-[#64748B] text-[12px]">Description</dt>
+                      <dd id="ad-rule-desc" class="text-[#475467] mt-0.5">—</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <!-- 4. Evidence Table -->
+                <section class="nids-card p-4">
+                  <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Evidence</h2>
+                  <div class="nids-table-wrap">
+                    <table>
+                      <thead>
+                        <tr class="bg-[#F9FAFB] border-b border-[#D9DEE5]">
+                          <th>Metric</th>
+                          <th class="text-right">Observed</th>
+                          <th class="text-right">Threshold</th>
+                          <th class="text-right">Normal baseline</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ad-evidence-tbody" class="divide-y divide-[#D9DEE5]"></tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <!-- 6. Observed Traffic Statistics (headers & counts only) -->
+                <section class="nids-card p-4">
+                  <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Observed traffic statistics (headers &amp; counts only)</h2>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
+                    <div class="p-2.5 bg-[#F8FAFC] rounded-[4px] border border-[#E4E7EC]">
+                      <div class="text-[11px] uppercase text-[#64748B]">Packets</div>
+                      <div id="ad-stat-packets" class="font-semibold text-[#101828] nids-kpi-num mt-0.5">—</div>
+                    </div>
+                    <div class="p-2.5 bg-[#F8FAFC] rounded-[4px] border border-[#E4E7EC]">
+                      <div class="text-[11px] uppercase text-[#64748B]">Bytes</div>
+                      <div id="ad-stat-bytes" class="font-semibold text-[#101828] nids-kpi-num mt-0.5">—</div>
+                    </div>
+                    <div class="p-2.5 bg-[#F8FAFC] rounded-[4px] border border-[#E4E7EC]">
+                      <div class="text-[11px] uppercase text-[#64748B]">Duration</div>
+                      <div id="ad-stat-duration" class="font-semibold text-[#101828] nids-kpi-num mt-0.5">—</div>
+                    </div>
+                    <div class="p-2.5 bg-[#F8FAFC] rounded-[4px] border border-[#E4E7EC]">
+                      <div class="text-[11px] uppercase text-[#64748B]">Rate</div>
+                      <div id="ad-stat-rate" class="font-semibold text-[#101828] nids-kpi-num mt-0.5">—</div>
+                    </div>
+                  </div>
+                  <div class="mt-3 text-[13px] text-[#475467]">
+                    <span>TCP flags observed: </span>
+                    <span id="ad-stat-flags" class="nids-mono text-[#101828]">—</span>
+                  </div>
+                </section>
+
+                <!-- 9. Recommended Investigation Steps -->
+                <section class="nids-card p-4">
+                  <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Recommended investigation steps</h2>
+                  <ol id="ad-steps-list" class="list-decimal pl-5 space-y-1.5 text-[13px] text-[#1F2937]"></ol>
+                </section>
+              </div>
+
+              <!-- Right 5 cols -->
+              <div class="lg:col-span-5 space-y-4">
+                <!-- 5. Source and Destination -->
+                <section class="nids-card p-4">
+                  <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Source and destination</h2>
+                  <dl class="space-y-2 text-[13px]">
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-[#64748B]">Source IP : Port</dt>
+                      <dd id="ad-src" class="nids-mono font-medium text-[#101828]">—</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-[#64748B]">Destination IP : Port</dt>
+                      <dd id="ad-dst" class="nids-mono font-medium text-[#101828]">—</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-[#64748B]">Protocol</dt>
+                      <dd id="ad-proto" class="font-medium text-[#101828]">—</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-[#64748B]">First seen</dt>
+                      <dd id="ad-first-seen" class="nids-mono text-[#475467]">—</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-[#64748B]">Last seen</dt>
+                      <dd id="ad-last-seen" class="nids-mono text-[#475467]">—</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <dt class="text-[#64748B]">Times seen</dt>
+                      <dd id="ad-times-seen" class="font-semibold text-[#101828]">1</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <!-- 8. Why this priority -->
+                <section class="nids-card p-4">
+                  <div class="flex items-center justify-between pb-2 mb-3 border-b border-[#E4E7EC]">
+                    <h2 class="text-[14px] font-semibold text-[#101828]">Why this priority</h2>
+                    <span id="ad-prio-total" class="text-[12px] font-semibold text-[#101828]">—</span>
+                  </div>
+                  <ul id="ad-prio-reasons" class="space-y-2 text-[13px]"></ul>
+                </section>
+
+                <!-- 11. Review Panel -->
+                <section class="nids-card p-4">
+                  <div class="flex items-center justify-between pb-2 mb-3 border-b border-[#E4E7EC]">
+                    <h2 class="text-[14px] font-semibold text-[#101828]">Review</h2>
+                    <span id="ad-review-status-pill" class="text-[12px] font-medium text-[#475467]">Unreviewed</span>
+                  </div>
+                  <div class="space-y-3">
+                    <div>
+                      <label for="analyst-note" class="block text-[12px] font-medium text-[#475467] mb-1">Analyst note</label>
+                      <textarea id="analyst-note" class="nids-textarea" placeholder="Add investigation notes (saving a note does not change the review status)..."></textarea>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button id="btn-save-note" type="button" class="nids-btn-secondary nids-btn-sm">Save note</button>
+                      <button id="btn-confirm-attack" type="button" class="nids-btn-primary nids-btn-sm">Confirm</button>
+                      <button id="btn-false-positive" type="button" class="nids-btn-secondary nids-btn-sm">Mark as false positive</button>
+                      <button id="btn-needs-investigation" type="button" class="nids-btn-secondary nids-btn-sm">Needs more investigation</button>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 10. Related Flows / Alerts -->
+                <section class="nids-card p-4">
+                  <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Related alerts</h2>
+                  <div id="ad-related-list" class="space-y-2 text-[13px]"></div>
+                </section>
+
+                <!-- 12. Reserved Future ML Block -->
+                <section class="nids-future-ml-card" aria-label="Future ML analysis">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 class="text-[14px] font-semibold text-[#1F2937]">ML analysis</h2>
+                    <span class="nids-label-future-ml">Future ML</span>
+                  </div>
+                  <p id="ad-future-ml-text" class="text-[13px] text-[#4B5563]">
+                    ML analysis: not available yet. Live alerts currently rely on explainable rule thresholds.
+                  </p>
+                  <div id="ad-sample-ml-list" class="mt-3 space-y-1.5 hidden"></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/mock-data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/pages/alert-detail.js"></script>
+  </body>
+</html>
