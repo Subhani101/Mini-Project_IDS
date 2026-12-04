@@ -38,7 +38,7 @@
   }
 
   function realFetch(method, path, body, isFormData) {
-    var url = getConfig().API_BASE_URL + path;
+    var url = getConfig().API_BASE_URL.replace(/\/$/, '') + path;
     var opts = { method: method, headers: authHeaders() };
     if (isFormData) {
       delete opts.headers['Content-Type'];
@@ -49,12 +49,16 @@
     return fetch(url, opts)
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (payload) {
-          if (!r.ok) return fail(payload.error || payload.message || ('HTTP ' + r.status));
+          if (!r.ok) {
+            var detail = payload.error || payload.message || r.statusText || 'Request failed';
+            return fail('HTTP ' + r.status + ' at ' + url + ': ' + detail);
+          }
           return ok(payload.data !== undefined ? payload.data : payload);
         });
       })
       .catch(function (err) {
-        return fail(err && err.message ? err.message : 'Network error');
+        var msg = (err && err.message) ? err.message : 'Connection refused or network error';
+        return fail('Failed to reach ' + url + ' (' + msg + ')');
       });
   }
 
@@ -516,126 +520,34 @@
       return this.getAlertSummary(range);
     },
 
-    /* ── Alerts ── */
+    /* ── Alerts & Priority (Real API only) ── */
+    getHealth: function () {
+      return realFetch('GET', '/health');
+    },
+
+    getPrioritySummary: function () {
+      return realFetch('GET', '/priority/summary');
+    },
+
     getAlerts: function (filters) {
-      if (!getConfig().USE_MOCK) {
-        var qs = filters ? '?' + new URLSearchParams(filters).toString() : '';
-        return realFetch('GET', '/alerts' + qs).then(function (res) {
-          if (res && res.ok && Array.isArray(res.data)) {
-            res.data = res.data.map(normalizeAlert);
-          }
-          return res;
-        });
-      }
-      return wait().then(ensureMockState).then(function (s) {
-        var list = s.alerts.map(normalizeAlert).filter(function (a) {
-          return String(a.attack_type || '').toLowerCase() !== 'normal';
-        });
-        var fPrio = filters && filters.priority ? filters.priority : 'all';
-        var includeInfo = filters && (filters.includeInformational === true || filters.includeInformational === 'true');
-        if (fPrio !== 'Informational' && !includeInfo) {
-          list = list.filter(function (a) { return a.priority !== 'Informational'; });
-        }
-        if (filters) {
-          var fType = filters.type || filters.attackType;
-          if (fType && fType !== 'all') {
-            list = list.filter(function (a) {
-              return String(a.attack_type || '').toLowerCase() === fType.toLowerCase() || String(a.category || '').toLowerCase() === fType.toLowerCase();
-            });
-          }
-          if (fPrio && fPrio !== 'all') {
-            list = list.filter(function (a) { return String(a.priority || '').toLowerCase() === fPrio.toLowerCase(); });
-          }
-          if (filters.status && filters.status !== 'all') {
-            list = list.filter(function (a) { return String(a.review_status || '').toLowerCase() === filters.status.toLowerCase(); });
-          }
-          if (filters.method && filters.method !== 'all') {
-            list = list.filter(function (a) { return String(a.detection_method || '').toLowerCase() === filters.method.toLowerCase(); });
-          }
-          if (filters.source && filters.source !== 'all') {
-            list = list.filter(function (a) { return String(a.source || '').toLowerCase() === filters.source.toLowerCase(); });
-          }
-          if (filters.search) {
-            var q = filters.search.toLowerCase();
-            list = list.filter(function (a) {
-              return String(a.id || '').toLowerCase().includes(q)
-                || String(a.src_ip || '').toLowerCase().includes(q)
-                || String(a.dst_ip || '').toLowerCase().includes(q)
-                || String(a.attack_type || '').toLowerCase().includes(q)
-                || String(a.category || '').toLowerCase().includes(q)
-                || String(a.evidence || '').toLowerCase().includes(q);
-            });
-          }
-        }
-        return ok(list);
-      });
+      var qs = filters ? '?' + new URLSearchParams(filters).toString() : '';
+      return realFetch('GET', '/alerts' + qs);
     },
 
     getAlert: function (id) {
-      if (!getConfig().USE_MOCK) {
-        return realFetch('GET', '/alerts/' + encodeURIComponent(id)).then(function (res) {
-          if (res && res.ok && res.data) res.data = normalizeAlert(res.data);
-          return res;
-        });
-      }
-      return wait().then(ensureMockState).then(function (s) {
-        if (!id) return fail('Alert not found.');
-        var found = s.alerts.find(function (a) { return a.id === id; });
-        if (!found) return fail('Alert not found.');
-        var norm = normalizeAlert(found);
-        norm.related_alerts = s.alerts
-          .filter(function (x) { return x.id !== id && (x.src_ip === norm.src_ip || x.dst_ip === norm.dst_ip); })
-          .slice(0, 5)
-          .map(normalizeAlert);
-        return ok(norm);
-      });
+      return realFetch('GET', '/alerts/' + encodeURIComponent(id));
     },
 
     getExplanation: function (alertId) {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/alerts/' + encodeURIComponent(alertId) + '/explanation');
-      return wait(120).then(ensureMockState).then(function (s) {
-        var found = s.alerts.find(function (a) { return a.id === alertId; });
-        if (!found) return fail('Alert not found.');
-        return ok({ method: found.explanation_method || 'Rule-based', features: found.explanation || [], evidence_items: found.evidence_items || [] });
-      });
+      return realFetch('GET', '/alerts/' + encodeURIComponent(alertId));
     },
 
-    reviewAlert: function (id, decision, reason) {
-      if (!getConfig().USE_MOCK) {
-        return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/review', { decision: decision, reason: reason })
-          .then(function (res) {
-            if (res && res.ok) {
-              if (res.data) res.data = normalizeAlert(res.data);
-              dispatchAlertUpdate();
-            }
-            return res;
-          });
-      }
-      return wait().then(ensureMockState).then(function (s) {
-        var found = s.alerts.find(function (a) { return a.id === id; });
-        if (!found) return fail('Alert not found.');
-        var auditAction = 'ALERT_NOTE_SAVED';
-        if (decision === 'confirm' || decision === 'Confirmed Attack' || decision === 'Confirmed') {
-          found.status = 'Confirmed';
-          found.review_status = 'Confirmed';
-          auditAction = 'ALERT_CONFIRM';
-        } else if (decision === 'false_positive' || decision === 'False Positive' || decision === 'False positive') {
-          found.status = 'False Positive';
-          found.review_status = 'False Positive';
-          auditAction = 'ALERT_FALSE_POSITIVE';
-        } else if (decision === 'needs_investigation' || decision === 'Needs more investigation' || decision === 'Needs investigation') {
-          found.status = 'Needs more investigation';
-          found.review_status = 'Needs more investigation';
-          auditAction = 'ALERT_NEEDS_INVESTIGATION';
-        }
-        if (reason !== undefined && reason !== null && String(reason).trim() !== '') {
-          found.analyst_note = String(reason).trim();
-        }
-        addAuditEntry(s, auditAction, id, reason || ('Status: ' + (found.review_status || found.status)));
-        saveMockState();
-        dispatchAlertUpdate();
-        return ok(normalizeAlert(found));
-      });
+    reviewAlert: function (id, action, note) {
+      return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/review', { action: action, note: note || '' })
+        .then(function (res) {
+          if (res && res.ok) dispatchAlertUpdate();
+          return res;
+        });
     },
 
     quarantineAlert: function (id, reason) {
@@ -1058,137 +970,40 @@
       });
     },
 
-    /* ── Live Network Monitoring ── */
+    /* ── Live Network Monitoring (Real Backend Only) ── */
     getMonitorInterfaces: function () {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/monitor/interfaces');
-      return wait(100).then(ensureMockState).then(function (s) {
-        var m = ensureMonitorBucket(s);
-        return ok(m.interfaces.slice());
+      return realFetch('GET', '/interfaces');
+    },
+
+    selectMonitorInterface: function (ifaceName) {
+      return realFetch('POST', '/monitor/interface', { interface: ifaceName }).then(function (res) {
+        if (res && res.ok) window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: res.data }));
+        return res;
       });
     },
 
     startMonitoring: function (opts) {
       var payload = opts || {};
-      if (!getConfig().USE_MOCK) {
-        return realFetch('POST', '/monitor/start', payload).then(function (res) {
-          if (res && res.ok) window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: res.data }));
-          return res;
-        });
-      }
-      return wait(220).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        var mode = (payload.mode || m.settings.mode || 'simulation').toLowerCase();
-        if (mode === 'pcap' && !String(payload.pcap || m.settings.pcap_file || '').trim()) {
-          return fail('PCAP replay requires a capture file name.');
-        }
-        var ifaceName = payload.interface || m.settings.interface || 'Ethernet';
-        var ifaceObj = m.interfaces.find(function (i) { return i.name === ifaceName; });
-        var nowIso = new Date().toISOString();
-        m.status = {
-          state: 'monitoring',
-          interface: ifaceName,
-          interface_ip: ifaceObj ? ifaceObj.ip : (m.settings.interface_ip || '192.168.1.40'),
-          mode: mode,
-          pcap_file: payload.pcap || m.settings.pcap_file || '',
-          started_at: nowIso,
-          uptime_s: 0,
-          packets: 0,
-          flows: 0,
-          normal_flows: 0,
-          needs_investigation: 0,
-          suspicious_flows: 0,
-          alerts: 0,
-          dropped: 0,
-          last_heartbeat: nowIso,
-          last_error: null,
-          source: 'simulation',
-        };
-        m.flows = [];
-        m.tickCount = 0;
-        m.aConnAccum = 0;
-        addAuditEntry(s, 'MONITOR_START', ifaceName, 'Started monitoring (Simulation mode)');
-        saveMockState();
-        window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: Object.assign({}, m.status) }));
-        return ok(Object.assign({}, m.status));
+      return realFetch('POST', '/monitor/start', payload).then(function (res) {
+        if (res && res.ok) window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: res.data }));
+        return res;
       });
     },
 
     stopMonitoring: function () {
-      if (!getConfig().USE_MOCK) {
-        return realFetch('POST', '/monitor/stop', {}).then(function (res) {
-          if (res && res.ok) window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: res.data }));
-          return res;
-        });
-      }
-      return wait(180).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        m.status.state = 'stopped';
-        m.status.last_heartbeat = new Date().toISOString();
-        addAuditEntry(s, 'MONITOR_STOP', m.status.interface, 'Stopped monitoring');
-        saveMockState();
-        window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: Object.assign({}, m.status) }));
-        return ok(Object.assign({}, m.status));
+      return realFetch('POST', '/monitor/stop', {}).then(function (res) {
+        if (res && res.ok) window.dispatchEvent(new CustomEvent('nids:monitor-updated', { detail: res.data }));
+        return res;
       });
     },
 
     getMonitorStatus: function () {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/monitor/status');
-      return wait(60).then(ensureMockState).then(function (s) {
-        var m = ensureMonitorBucket(s);
-        if (m.status.state === 'monitoring' && m.status.started_at) {
-          m.status.uptime_s = Math.max(0, Math.floor((Date.now() - Date.parse(m.status.started_at)) / 1000));
-        }
-        return ok(Object.assign({}, m.status));
-      });
+      return realFetch('GET', '/monitor/status');
     },
 
     getMonitorFlows: function (opts) {
       var limit = (opts && opts.limit) || 100;
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/monitor/flows?limit=' + encodeURIComponent(limit));
-      return wait(60).then(ensureMockState).then(function (s) {
-        var m = ensureMonitorBucket(s);
-        return ok(m.flows.slice(0, limit));
-      });
-    },
-
-    getMonitorCoverage: function () {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/monitor/coverage');
-      return wait(120).then(ensureMockState).then(function (s) {
-        var m = ensureMonitorBucket(s);
-        var hosts = (m.settings.known_hosts || []).map(function (h) {
-          var vis = h.packets_seen > 0 ? 'Visible' : (h.last_seen ? 'Not seen recently' : 'Not visible');
-          return Object.assign({}, h, { visibility: vis });
-        });
-        var visibleIps = hosts.filter(function (h) { return h.visibility === 'Visible'; }).map(function (h) { return h.ip; });
-        var hbAge = m.status.last_heartbeat ? Math.max(0, Math.round((Date.now() - Date.parse(m.status.last_heartbeat)) / 1000)) : null;
-        return ok({
-          service: {
-            state: m.status.state,
-            mode: m.status.mode,
-            interface: m.status.interface,
-            interface_ip: m.status.interface_ip,
-            uptime_s: m.status.uptime_s || 0,
-            last_heartbeat: m.status.last_heartbeat,
-            heartbeat_age_s: hbAge,
-            packets_seen: m.status.packets,
-            packets_dropped: m.status.dropped,
-            open_flows: m.status.state === 'monitoring' ? 6 : 0,
-            queue_length: 0,
-            database_ok: true,
-            last_error: m.status.last_error,
-          },
-          placement: m.settings.placement || 'mirror',
-          visibility_summary: visibleIps.length
-            ? ('The monitor can see traffic involving: ' + visibleIps.join(', '))
-            : 'No host traffic has been observed yet in this simulation session.',
-          visible_ips: visibleIps,
-          hosts: hosts,
-          gaps: m.gaps || [],
-          note: 'If traffic is not visible, the system does not guess the source.',
-        });
-      });
+      return realFetch('GET', '/monitor/flows?limit=' + encodeURIComponent(limit));
     },
 
     monitorStreamUrl: function () {
@@ -1197,509 +1012,75 @@
       return base + '/monitor/stream' + (tok ? ('?token=' + encodeURIComponent(tok)) : '');
     },
 
-    /**
-     * Opens a real-time monitor stream:
-     * - Real mode: uses EventSource on monitorStreamUrl() and falls back to 2s polling on error.
-     * - Mock mode: runs an internal timer that generates simulated lab flows & alerts (source: "simulation").
-     */
     openMonitorStream: function (handlers) {
       var cb = handlers || {};
       var closed = false;
       var pollTimer = null;
-      var mockTimer = null;
       var es = null;
 
       function emitConn(modeLabel) {
         if (cb.onConnectionChange) cb.onConnectionChange(modeLabel);
       }
 
-      if (!getConfig().USE_MOCK) {
-        function startPolling() {
-          if (closed || pollTimer) return;
-          emitConn('polling');
-          var pollMs = (window.NidsConfig && window.NidsConfig.MONITOR_POLL_MS) || 2000;
-          pollTimer = setInterval(function () {
-            if (closed) return;
-            window.NidsApi.getMonitorStatus().then(function (r) {
-              if (r && r.ok && cb.onStatus) cb.onStatus(r.data);
-            });
-            window.NidsApi.getMonitorFlows({ limit: 100 }).then(function (r) {
-              if (r && r.ok && cb.onFlows) cb.onFlows(r.data, true);
-            });
-            if (cb.onHeartbeat) cb.onHeartbeat({ timestamp: new Date().toISOString() });
-          }, pollMs);
-        }
-
-        if (typeof window.EventSource === 'function') {
-          try {
-            es = new EventSource(this.monitorStreamUrl());
-            es.addEventListener('open', function () { emitConn('sse'); });
-            es.addEventListener('status', function (ev) {
-              emitConn('sse');
-              try { if (cb.onStatus) cb.onStatus(JSON.parse(ev.data)); } catch (e) {}
-            });
-            es.addEventListener('flows', function (ev) {
-              try { if (cb.onFlows) cb.onFlows(JSON.parse(ev.data), false); } catch (e) {}
-            });
-            es.addEventListener('alert', function (ev) {
-              try { if (cb.onAlert) cb.onAlert(JSON.parse(ev.data)); } catch (e) {}
-            });
-            es.addEventListener('heartbeat', function (ev) {
-              try { if (cb.onHeartbeat) cb.onHeartbeat(JSON.parse(ev.data)); } catch (e) {}
-            });
-            es.onerror = function () {
-              if (es) { es.close(); es = null; }
-              startPolling();
-            };
-          } catch (e) {
-            startPolling();
-          }
-        } else {
-          startPolling();
-        }
-
-        return {
-          close: function () {
-            closed = true;
-            if (es) { es.close(); es = null; }
-            if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-          },
-        };
+      function startPolling() {
+        if (closed || pollTimer) return;
+        emitConn('polling');
+        var pollMs = (window.NidsConfig && window.NidsConfig.MONITOR_POLL_MS) || 2000;
+        pollTimer = setInterval(function () {
+          if (closed) return;
+          window.NidsApi.getMonitorStatus().then(function (r) {
+            if (r && r.ok && cb.onStatus) cb.onStatus(r.data);
+            else if (r && !r.ok && cb.onError) cb.onError(r.error);
+          });
+          window.NidsApi.getMonitorFlows({ limit: 100 }).then(function (r) {
+            if (r && r.ok && cb.onFlows) cb.onFlows(r.data, true);
+          });
+        }, pollMs);
       }
 
-      // Mock simulation stream generator
-      emitConn('sse');
-      mockTimer = setInterval(function () {
-        if (closed) return;
-        ensureMockState().then(function (s) {
-          var m = ensureMonitorBucket(s);
-          var nowIso = new Date().toISOString();
-          if (m.status.state !== 'monitoring') {
-            if (cb.onStatus) cb.onStatus(Object.assign({}, m.status));
-            return;
-          }
-
-          m.tickCount += 1;
-          m.status.uptime_s = m.status.started_at
-            ? Math.max(0, Math.floor((Date.now() - Date.parse(m.status.started_at)) / 1000))
-            : (m.status.uptime_s + 2);
-          m.status.last_heartbeat = nowIso;
-
-          // Never mark System D (monitor IP) as source; System C (192.168.1.30) completed HTTP stays Normal.
-          var batch = [];
-          m.flowSeq += 1;
-          batch.push({
-            id: 'F-' + m.flowSeq,
-            time: nowIso,
-            src_ip: '192.168.1.30',
-            src_port: 51000 + (m.tickCount * 17) % 10000,
-            dst_ip: '192.168.1.20',
-            dst_port: 80,
-            protocol: 'TCP',
-            packets: 12 + (m.tickCount % 9),
-            bytes: 2800 + (m.tickCount % 5) * 640,
-            duration_s: 0.6,
-            status: 'normal',
-            alert_id: null,
-            source: 'simulation',
+      if (typeof window.EventSource === 'function') {
+        try {
+          es = new EventSource(this.monitorStreamUrl());
+          es.addEventListener('open', function () { emitConn('sse'); });
+          es.addEventListener('status', function (ev) {
+            emitConn('sse');
+            try { if (cb.onStatus) cb.onStatus(JSON.parse(ev.data)); } catch (e) {}
           });
-          m.flowSeq += 1;
-          batch.push({
-            id: 'F-' + m.flowSeq,
-            time: nowIso,
-            src_ip: '192.168.1.30',
-            src_port: 52000 + (m.tickCount * 13) % 9000,
-            dst_ip: '192.168.1.20',
-            dst_port: 443,
-            protocol: 'TCP',
-            packets: 18,
-            bytes: 5400,
-            duration_s: 1.1,
-            status: 'normal',
-            alert_id: null,
-            source: 'simulation',
+          es.addEventListener('flows', function (ev) {
+            try { if (cb.onFlows) cb.onFlows(JSON.parse(ev.data), false); } catch (e) {}
           });
-
-          // Mark host visibility on C & B
-          (m.settings.known_hosts || []).forEach(function (h) {
-            if (h.ip === '192.168.1.30' || h.ip === '192.168.1.20') {
-              h.last_seen = nowIso;
-              h.packets_seen = (h.packets_seen || 0) + 15;
-            }
+          es.addEventListener('alert', function (ev) {
+            try { if (cb.onAlert) cb.onAlert(JSON.parse(ev.data)); } catch (e) {}
           });
-
-          var generatedAlert = null;
-          // System A (192.168.1.10) triggers rule threshold every 3rd tick
-          if (m.tickCount % 3 === 0) {
-            var thresh = Number((m.settings.thresholds && m.settings.thresholds.new_connections_10s) || 20);
-            var obsConns = Math.max(thresh + 14, 34);
-            var incConns = Math.max(10, obsConns - 4);
-            var existingAlert = s.alerts.find(function (a) {
-              return a.rule === 'burst_new_connections' && a.src_ip === '192.168.1.10' && (a.review_status || a.status) === 'Unreviewed';
-            });
-
-            if (existingAlert) {
-              existingAlert.times_seen = Number(existingAlert.times_seen || 1) + 1;
-              existingAlert.last_seen = nowIso;
-              existingAlert.timestamp = nowIso;
-              existingAlert.evidence = obsConns + ' new connections in 10 s, ' + incConns + ' incomplete';
-              generatedAlert = normalizeAlert(existingAlert);
-            } else {
-              var newId = 'MON-' + String(m.alertSeq++).padStart(4, '0');
-              var newAlert = {
-                id: newId,
-                timestamp: nowIso,
-                src_ip: '192.168.1.10',
-                src_port: 51322,
-                dst_ip: '192.168.1.20',
-                dst_port: 80,
-                protocol: 'TCP',
-                protocol_type: 'tcp',
-                service: 'http',
-                flag: 'S0',
-                category: 'Connection burst',
-                attack_type: 'DoS',
-                rule: 'burst_new_connections',
-                rule_version: '1.0',
-                detection_method: 'rule',
-                evidence: obsConns + ' new connections in 10 s, ' + incConns + ' incomplete',
-                evidence_items: [
-                  { metric: 'new_connections_10s', observed: obsConns, threshold: thresh, baseline: 3 },
-                  { metric: 'incomplete_ratio', observed: 0.89, threshold: 0.70, baseline: 0.05 },
-                ],
-                traffic_stats: { packets: 42, bytes: 2520, duration_s: 1.2, rate_bps: 2100, tcp_flags: { SYN: 38, ACK: 4, RST: 2 } },
-                confidence: 0.82,
-                severity: 'Medium',
-                priority: 'High',
-                priority_label: 'High',
-                priority_reasons: [
-                  { factor: 'Severity weight', points: 2.0 },
-                  { factor: 'Evidence strength', points: 2.9 },
-                  { factor: 'Repeat occurrences', points: 0.5 },
-                  { factor: 'Destination importance', points: 1.5 },
-                  { factor: 'Correlated events', points: 0.0 },
-                ],
-                recommended_steps: [
-                  'Verify if 192.168.1.10 is running an authorized lab test.',
-                  'Inspect incomplete SYN handshakes towards 192.168.1.20:80.',
-                  'Confirm or mark as false positive after checking host activity.',
-                ],
-                times_seen: 1,
-                first_seen: nowIso,
-                last_seen: nowIso,
-                review_status: 'Unreviewed',
-                status: 'Unreviewed',
-                source: 'simulation',
-              };
-              s.alerts.unshift(newAlert);
-              m.status.alerts += 1;
-              generatedAlert = normalizeAlert(newAlert);
-              dispatchAlertUpdate();
-            }
-
-            m.flowSeq += 1;
-            batch.unshift({
-              id: 'F-' + m.flowSeq,
-              time: nowIso,
-              src_ip: '192.168.1.10',
-              src_port: 51322,
-              dst_ip: '192.168.1.20',
-              dst_port: 80,
-              protocol: 'TCP',
-              packets: 42,
-              bytes: 2520,
-              duration_s: 1.2,
-              status: 'suspicious',
-              alert_id: generatedAlert.id,
-              priority: generatedAlert.priority,
-              source: 'simulation',
-            });
-            m.status.suspicious_flows += 1;
-            (m.settings.known_hosts || []).forEach(function (h) {
-              if (h.ip === '192.168.1.10' || h.ip === '192.168.1.20') {
-                h.last_seen = nowIso;
-                h.packets_seen = (h.packets_seen || 0) + 42;
-              }
-            });
-          }
-
-          batch.forEach(function (fl) {
-            m.status.packets += fl.packets;
-            m.status.flows += 1;
-            if (fl.status === 'normal') m.status.normal_flows += 1;
-            else if (fl.status === 'needs_investigation') m.status.needs_investigation += 1;
-            m.flows.unshift(fl);
+          es.addEventListener('heartbeat', function (ev) {
+            try { if (cb.onHeartbeat) cb.onHeartbeat(JSON.parse(ev.data)); } catch (e) {}
           });
-          if (m.flows.length > 100) m.flows = m.flows.slice(0, 100);
-          saveMockState();
-
-          if (cb.onFlows) cb.onFlows(batch, false);
-          if (generatedAlert && cb.onAlert) cb.onAlert(generatedAlert);
-          if (cb.onStatus) cb.onStatus(Object.assign({}, m.status));
-          if (cb.onHeartbeat) cb.onHeartbeat({ timestamp: nowIso, state: m.status.state });
-        });
-      }, 2000);
+          es.onerror = function () {
+            if (es) { es.close(); es = null; }
+            startPolling();
+          };
+        } catch (e) {
+          startPolling();
+        }
+      } else {
+        startPolling();
+      }
 
       return {
         close: function () {
           closed = true;
-          if (mockTimer) { clearInterval(mockTimer); mockTimer = null; }
+          if (es) { es.close(); es = null; }
+          if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         },
       };
     },
 
     getMonitorSettings: function () {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/monitor/settings');
-      return wait(120).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        return ok(JSON.parse(JSON.stringify(m.settings)));
-      });
+      return realFetch('GET', '/monitor/settings');
     },
 
     saveMonitorSettings: function (patch) {
-      if (!getConfig().USE_MOCK) return realFetch('PUT', '/monitor/settings', patch);
-      return wait(150).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        if (m.status.state === 'monitoring' && !(patch && patch.applies_immediately)) {
-          return fail('Stop monitoring before changing capture interface, mode, or detection thresholds.');
-        }
-        if (patch.thresholds) m.settings.thresholds = Object.assign({}, m.settings.thresholds, patch.thresholds);
-        if (patch.retention) m.settings.retention = Object.assign({}, m.settings.retention, patch.retention);
-        ['interface', 'interface_ip', 'mode', 'pcap_file', 'placement'].forEach(function (k) {
-          if (patch[k] !== undefined) m.settings[k] = patch[k];
-        });
-        if (Array.isArray(patch.known_hosts)) {
-          m.settings.known_hosts = patch.known_hosts.map(function (h) {
-            return Object.assign({}, h, { is_monitor: !!(h.is_monitor || String(h.role || '').toLowerCase() === 'monitor') });
-          });
-        }
-        addAuditEntry(s, 'MONITOR_SETTINGS_UPDATE', 'monitor_settings', 'Updated live monitoring configuration');
-        saveMockState();
-        return ok(JSON.parse(JSON.stringify(m.settings)));
-      });
-    },
-
-    startBaseline: function (minutes) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/monitor/baseline', { action: 'start', minutes: minutes });
-      return wait(120).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        m.settings.baseline = Object.assign({}, m.settings.baseline, {
-          status: 'Learning',
-          learning_minutes: Math.max(1, Number(minutes || 5)),
-          started_at: new Date().toISOString(),
-        });
-        addAuditEntry(s, 'BASELINE_START', 'baseline', 'Started normal traffic baseline learning (' + m.settings.baseline.learning_minutes + ' min)');
-        saveMockState();
-        return ok(JSON.parse(JSON.stringify(m.settings)));
-      });
-    },
-
-    resetBaseline: function () {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/monitor/baseline', { action: 'reset' });
-      return wait(120).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        m.settings.baseline = {
-          status: 'Not learned',
-          learning_minutes: 5,
-          started_at: null,
-          normal_connections_10s: 3,
-          normal_bytes_per_sec: 12500,
-        };
-        addAuditEntry(s, 'BASELINE_RESET', 'baseline', 'Reset learned baseline');
-        saveMockState();
-        return ok(JSON.parse(JSON.stringify(m.settings)));
-      });
-    },
-
-    runDemoScenario: function (id) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/demo/scenarios/' + encodeURIComponent(id) + '/run', {});
-      return wait(220).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var m = ensureMonitorBucket(s);
-        var sid = String(id);
-        var nowIso = new Date().toISOString();
-
-        function makeDemoAlert(opts) {
-          var aid = 'MON-DEMO-' + String(m.alertSeq++).padStart(3, '0');
-          var al = {
-            id: aid,
-            timestamp: nowIso,
-            src_ip: opts.src_ip,
-            src_port: opts.src_port || 52400,
-            dst_ip: opts.dst_ip,
-            dst_port: opts.dst_port || 80,
-            protocol: opts.protocol || 'TCP',
-            protocol_type: (opts.protocol || 'TCP').toLowerCase(),
-            service: opts.service || 'http',
-            flag: opts.flag || 'S0',
-            category: opts.category,
-            attack_type: opts.attack_type || 'DoS',
-            rule: opts.rule,
-            rule_version: '1.0',
-            detection_method: 'rule',
-            evidence: opts.evidence,
-            evidence_items: opts.evidence_items || [],
-            traffic_stats: opts.traffic_stats || { packets: 42, bytes: 3200, duration_s: 1.4, rate_bps: 2280, tcp_flags: { SYN: 38, ACK: 4 } },
-            confidence: opts.confidence || 0.78,
-            severity: opts.severity || 'Medium',
-            priority: opts.priority || 'Medium',
-            priority_label: opts.priority || 'Medium',
-            priority_reasons: opts.priority_reasons || [
-              { factor: 'Severity weight', points: 2.0 },
-              { factor: 'Evidence strength', points: 2.5 },
-              { factor: 'Repeat occurrences', points: 0.5 },
-              { factor: 'Destination importance', points: 1.5 },
-              { factor: 'Correlated events', points: 0.0 },
-            ],
-            recommended_steps: opts.steps || [
-              'Verify source host identity in the lab network.',
-              'Review evidence thresholds vs baseline.',
-            ],
-            times_seen: 1,
-            first_seen: nowIso,
-            last_seen: nowIso,
-            review_status: 'Unreviewed',
-            status: 'Unreviewed',
-            source: 'simulation',
-            is_demo: true,
-          };
-          s.alerts.unshift(al);
-          return normalizeAlert(al);
-        }
-
-        var result = null;
-        if (sid === '1') {
-          result = {
-            scenario_id: '1',
-            name: 'Normal traffic (System C -> System B)',
-            source: 'simulation',
-            alerts: [],
-            alert_id: null,
-            priority: 'None',
-            explanation: 'Completed HTTP traffic from System C (192.168.1.30) to System B (192.168.1.20) stayed below thresholds; zero alerts created.',
-          };
-        } else if (sid === '2') {
-          var a2 = makeDemoAlert({
-            src_ip: '192.168.1.10',
-            dst_ip: '192.168.1.20',
-            category: 'Connection burst',
-            attack_type: 'DoS',
-            rule: 'burst_new_connections',
-            evidence: '42 new connections in 10 s, 38 incomplete',
-            evidence_items: [{ metric: 'new_connections_10s', observed: 42, threshold: 20, baseline: 3 }],
-            severity: 'Medium',
-            priority: 'High',
-          });
-          result = {
-            scenario_id: '2',
-            name: 'Suspicious pattern (System A -> System B)',
-            source: 'simulation',
-            alerts: [a2],
-            alert_id: a2.id,
-            priority: a2.priority,
-            explanation: a2.evidence,
-          };
-        } else if (sid === '3') {
-          var a3 = makeDemoAlert({
-            src_ip: '192.168.1.30',
-            dst_ip: '192.168.1.20',
-            dst_port: 443,
-            service: 'https',
-            flag: 'SF',
-            category: 'Elevated traffic volume',
-            attack_type: 'Anomaly',
-            rule: 'traffic_rate_spike',
-            evidence: 'Traffic rate 4.5x over baseline with 28 completed handshakes (0 incomplete)',
-            evidence_items: [
-              { metric: 'baseline_rate_multiple', observed: 4.5, threshold: 4, baseline: 1 },
-              { metric: 'incomplete_ratio', observed: 0.0, threshold: 0.7, baseline: 0.05 },
-            ],
-            confidence: 0.54,
-            severity: 'Low',
-            priority: 'Informational',
-            steps: ['Connections completed cleanly; review if bulk transfer was expected and mark False Positive if benign.'],
-          });
-          result = {
-            scenario_id: '3',
-            name: 'False-positive check (heavy completed requests)',
-            source: 'simulation',
-            alerts: [a3],
-            alert_id: a3.id,
-            priority: a3.priority,
-            explanation: 'All 28 requests completed cleanly; flagged as Informational / Needs investigation only, never marked malicious.',
-          };
-        } else if (sid === '4') {
-          var alLow = makeDemoAlert({
-            src_ip: '192.168.1.10', dst_ip: '192.168.1.20', category: 'Rate spike', attack_type: 'Anomaly',
-            rule: 'traffic_rate_spike', evidence: 'Traffic rate 4.2x baseline', severity: 'Low', priority: 'Low',
-          });
-          var alMed = makeDemoAlert({
-            src_ip: '192.168.1.10', dst_ip: '192.168.1.20', dst_port: 8080, category: 'Port scan', attack_type: 'Probe',
-            rule: 'port_sweep', evidence: '12 distinct destination ports in 10 s', severity: 'Medium', priority: 'Medium',
-          });
-          var alHigh = makeDemoAlert({
-            src_ip: '192.168.1.10', dst_ip: '192.168.1.20', category: 'Connection burst', attack_type: 'DoS',
-            rule: 'burst_new_connections', evidence: '42 new connections in 10 s, 38 incomplete', severity: 'Medium', priority: 'High',
-          });
-          var alCrit = makeDemoAlert({
-            src_ip: '192.168.1.10', dst_ip: '192.168.1.20', dst_port: 22, service: 'ssh', category: 'Repeated failed remote login', attack_type: 'R2L',
-            rule: 'sensitive_port_probe', evidence: '30 failed SSH attempts on port 22 in 10 s', severity: 'High', priority: 'Critical',
-          });
-          result = {
-            scenario_id: '4',
-            name: 'Priority demonstration',
-            source: 'simulation',
-            alerts: [alLow, alMed, alHigh, alCrit],
-            alert_id: alCrit.id,
-            priority: 'Low, Medium, High, Critical',
-            explanation: 'Four simulated rule events generated distinct priorities based on severity weight, evidence strength, and destination role.',
-          };
-        } else if (sid === '5') {
-          m.gaps.unshift({
-            id: 'GAP-' + String(m.gaps.length + 1).padStart(3, '0'),
-            started_at: nowIso,
-            ended_at: nowIso,
-            reason: 'Switch forwarding / visibility limitation',
-            expected_flow: '192.168.1.10 -> 192.168.1.30 (unmirrored port)',
-            explanation: 'Traffic not visible to System D on an unmirrored switch port; no source IP was guessed.',
-          });
-          result = {
-            scenario_id: '5',
-            name: 'Visibility limitation',
-            source: 'simulation',
-            alerts: [],
-            alert_id: null,
-            priority: 'N/A',
-            explanation: 'Traffic not visible: recorded an observation gap on Monitor Coverage without inventing a source IP.',
-          };
-        } else {
-          return fail('Unknown demo scenario.');
-        }
-
-        addAuditEntry(s, 'DEMO_SCENARIO_RUN', 'Scenario ' + sid, result.name);
-        saveMockState();
-        dispatchAlertUpdate();
-        return ok(result);
-      });
-    },
-
-    resetDemoData: function () {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/demo/reset', {});
-      return wait(150).then(ensureMockState).then(function (s) {
-        if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised: Admin role required.');
-        var before = s.alerts.length;
-        s.alerts = s.alerts.filter(function (a) { return !a.is_demo && String(a.id || '').indexOf('MON-DEMO-') !== 0; });
-        var m = ensureMonitorBucket(s);
-        m.gaps = (m.gaps || []).filter(function (g) { return g.id === 'GAP-001'; });
-        addAuditEntry(s, 'DEMO_RESET', 'demo', 'Cleared simulated demo alerts and observation gaps');
-        saveMockState();
-        dispatchAlertUpdate();
-        return ok({ cleared_demo_alerts: before - s.alerts.length });
-      });
+      return realFetch('PUT', '/monitor/settings', patch);
     },
   };
 })();

@@ -1,64 +1,36 @@
-# NIDS Backend (Flask + SQLite + Explainable Rule Engine)
+# NIDS Priority & Alerts Backend
 
-Separate Python backend for **NIDS — Network Intrusion Detection and Traffic Analysis**.
+Real-traffic Flask + SQLite backend for **NIDS — Network Intrusion Detection and Traffic Analysis**.
 
-## Features
+## Architecture
 
-- **Authentication & RBAC (`/api/v1/auth/*`):** HMAC-signed bearer tokens, 2-step OTP verification, session revocation, password reset tokens, and Admin vs Analyst guards.
-- **Live Network Monitoring (`/api/v1/monitor/*`):**
-  - Interface discovery (`GET /monitor/interfaces`) via `psutil` with safe fallback.
-  - Three capture modes: `live` (header-only capture via Scapy/Npcap, never stores payloads), `pcap` (offline `.pcap` header replay), and `simulation` (safe lab A/B/C/D traffic generator).
-  - Server-Sent Events stream (`GET /monitor/stream`) emitting `status`, `flows`, `alert`, and `heartbeat` events.
-  - Explainable rule-based detection engine (`detection_engine.py`) with rolling 10 s windows, duplicate alert grouping (`times_seen`), separate `confidence` / `severity` / `priority` scores, and monitor-IP exclusion (System D is never reported as a suspicious source).
-  - Normal traffic is counted and held in a rolling 100-flow buffer only — never saved as alerts.
-- **Coverage, Settings & Safe Demo Scenarios (`/api/v1/monitor/coverage`, `/api/v1/monitor/settings`, `/api/v1/demo/*`).**
-- **Full NIDS API (`/api/v1/alerts`, `/rules`, `/incidents`, `/analyse/file`, `/models`, `/sensors`, `/reports`, `/admin/*`, `/settings`).**
+- `app.py` — Flask application (`127.0.0.1:5000`, `/api/v1/*`, CORS enabled)
+- `schema.sql` & `db.py` — SQLite schema (`alerts`, `settings`, `monitor_state`)
+- `features.py` — 41 NSL-KDD feature extractor from live packet-header flows
+- `detector.py` — `Detector` interface loading real model artifacts only from `backend/models/` (reports `no_detector_loaded` if none is present; zero fabricated predictions)
+- `priority.py` — Priority & decision layer (`priority_score = severity_weight * confidence`, `Normal = ALLOW`, `High >= 0.60`, `Medium >= 0.30`, `Low < 0.30`; OD-6 proposals)
+- `monitor_service.py` — Background Scapy/Npcap packet-header capture, live OS interface detection, and scope reporting (`local_host_only` vs `network_visible`)
 
-## Setup & Run (Live Npcap Capture)
+## Running the Backend & Frontend
 
-> For real packet capture on Windows with Wireshark/Npcap, open **PowerShell as Administrator**.
+> **Administrator required for live packet capture:** On Windows, Npcap requires running PowerShell as **Administrator** to capture packets on `Wi-Fi` / `Ethernet`.
 
-### Quick Start (Starts Backend + Frontend Together)
+1. **Start the Flask API on port `5000`:**
+   ```powershell
+   cd backend
+   .\.venv\Scripts\python.exe app.py
+   ```
+   Verify health at `http://127.0.0.1:5000/api/v1/health`.
 
-```powershell
-cd backend
-.\start_all.ps1
-```
+2. **Start the Frontend static server on port `8000`:**
+   ```powershell
+   cd frontend
+   ..\backend\.venv\Scripts\python.exe -m http.server 8000
+   ```
+   [frontend/js/config.js](../frontend/js/config.js) points to `API_BASE_URL: 'http://127.0.0.1:5000/api/v1'` with `USE_MOCK: false`.
 
-### Manual Setup
-
-```bash
-cd backend
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-
-pip install -r requirements.txt
-python check_capture.py
-python app.py
-```
-
-The server listens on `http://127.0.0.1:5000` with API base `/api/v1`.
-
-## Running Tests
-
-```bash
-cd backend
-python -m unittest discover -s tests -v
-```
-
-## Frontend Connection
-
-[frontend/js/config.js](../frontend/js/config.js) is configured for the Flask backend:
-
-```js
-USE_MOCK: false,
-API_BASE_URL: 'http://127.0.0.1:5000/api/v1',
-```
-
-## Default Dev Accounts (seeded in SQLite on first run)
-
-| Role | Email | Password | Dev OTP |
-|---|---|---|---|
-| Admin | `admin@campus.edu` | `admin2026` | `123456` |
-| Analyst | `analyst01@campus.edu` | `nids2026` | `123456` |
+3. **Run tests:**
+   ```powershell
+   cd backend
+   .\.venv\Scripts\pytest.exe -q
+   ```

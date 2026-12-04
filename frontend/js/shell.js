@@ -194,23 +194,26 @@
     if (window.NidsAuth && !window.NidsAuth.isLoggedIn()) return;
 
     window.NidsApi.getMonitorStatus().then(function (res) {
-      if (!res || !res.ok || !res.data) return;
+      if (!res || !res.ok || !res.data) {
+        pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] whitespace-nowrap no-underline';
+        dot.className = 'w-2 h-2 rounded-full bg-[#B42318] shrink-0';
+        txt.textContent = 'Service not responding';
+        return;
+      }
       var st = res.data;
-      var isSim = st.source === 'simulation' || (window.NidsConfig && window.NidsConfig.USE_MOCK);
-      if (st.state === 'monitoring') {
-        if (isSim) {
-          pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] whitespace-nowrap no-underline';
-          dot.className = 'w-2 h-2 rounded-full bg-[#B54708] shrink-0';
-          txt.textContent = 'Simulation: Monitoring';
-        } else {
-          pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] whitespace-nowrap no-underline';
-          dot.className = 'w-2 h-2 rounded-full bg-[#027A48] shrink-0';
-          txt.textContent = 'Monitoring';
-        }
+      var mState = st.state || st.monitoring || 'stopped';
+      if (mState === 'running') {
+        pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] whitespace-nowrap no-underline';
+        dot.className = 'w-2 h-2 rounded-full bg-[#027A48] shrink-0';
+        txt.textContent = 'Monitoring: Running';
+      } else if (mState === 'no_detector_loaded') {
+        pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#FFFAEB] border border-[#FEDF89] text-[#B54708] whitespace-nowrap no-underline';
+        dot.className = 'w-2 h-2 rounded-full bg-[#B54708] shrink-0';
+        txt.textContent = 'no_detector_loaded';
       } else {
         pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#F2F4F7] border border-[#D9DEE5] text-[#475467] whitespace-nowrap no-underline';
         dot.className = 'w-2 h-2 rounded-full bg-[#98A2B3] shrink-0';
-        txt.textContent = isSim ? 'Simulation: Stopped' : 'Stopped';
+        txt.textContent = 'Stopped';
       }
     });
   }

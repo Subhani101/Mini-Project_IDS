@@ -1,6 +1,6 @@
 /**
  * Monitor Settings page (Admin only).
- * Shows an inline "Admin only" message if an Analyst navigates here directly.
+ * Fetches GET /api/v1/interfaces fresh on every page load & refresh (never stores IP in browser).
  */
 document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
@@ -18,310 +18,136 @@ document.addEventListener('DOMContentLoaded', function () {
   if (mainWrap) mainWrap.classList.remove('hidden');
 
   var ifaceSelect = document.getElementById('ms-interface');
-  var pcapWrap = document.getElementById('ms-pcap-wrap');
-  var pcapInput = document.getElementById('ms-pcap-file');
+  var ifaceDetails = document.getElementById('ms-iface-details');
+  var medInput = document.getElementById('th-medium');
+  var highInput = document.getElementById('th-high');
+  var errMed = document.getElementById('err-th-medium');
+  var errHigh = document.getElementById('err-th-high');
   var saveBtn = document.getElementById('ms-save-btn');
-  var unsavedBadge = document.getElementById('ms-unsaved-badge');
-  var runningWarn = document.getElementById('ms-running-warning');
-  var hostsTbody = document.getElementById('ms-hosts-tbody');
+  var errBanner = document.getElementById('ms-error-banner');
+  var errText = document.getElementById('ms-error-text');
 
-  var isRunning = false;
-  var dirty = false;
-  var hostsState = [];
   var interfacesList = [];
 
-  function markDirty(flag) {
-    dirty = flag !== false;
-    if (unsavedBadge) unsavedBadge.classList.toggle('hidden', !dirty);
+  function showBanner(msg) {
+    if (!errBanner || !errText) return;
+    if (msg) {
+      errText.textContent = msg;
+      errBanner.classList.remove('hidden');
+    } else {
+      errBanner.classList.add('hidden');
+    }
+  }
+
+  function renderSelectedDetails(name) {
+    if (!ifaceDetails) return;
+    var item = interfacesList.find(function (i) { return i.name === name; });
+    if (!item) {
+      ifaceDetails.textContent = 'No matching live interface selected.';
+      return;
+    }
+    ifaceDetails.textContent = '';
+    ifaceDetails.appendChild(el('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' }, [
+      el('div', {}, [el('strong', { text: 'Name: ' }), el('span', { text: item.name })]),
+      el('div', {}, [el('strong', { text: 'IPv4: ' }), el('span', { className: 'nids-mono', text: item.IPv4 || item.ip || '—' })]),
+      el('div', {}, [el('strong', { text: 'MAC: ' }), el('span', { className: 'nids-mono', text: item.MAC || '—' })]),
+      el('div', {}, [el('strong', { text: 'Status: ' }), el('span', { text: (item.is_up ? 'Up' : 'Down') + (item.is_wifi ? ' · Wi-Fi' : '') })]),
+    ]));
   }
 
   function renderInterfaces(list, selectedName) {
-    if (!ifaceSelect) return;
     interfacesList = list || [];
+    if (!ifaceSelect) return;
     ifaceSelect.textContent = '';
     interfacesList.forEach(function (item) {
-      var label = (item.friendly_name || item.name) + ' (' + (item.ip || 'no IP') + ' · ' + (item.state || 'Up') + ')';
+      var ipVal = item.IPv4 || item.ip || 'no IP';
+      var label = item.name + ' – ' + ipVal + ' (' + (item.is_up ? 'Up' : 'Down') + (item.is_wifi ? ', Wi-Fi' : '') + ')';
       var opt = el('option', { value: item.name, text: label });
       if (item.name === selectedName) opt.selected = true;
       ifaceSelect.appendChild(opt);
     });
-  }
-
-  function renderHosts() {
-    if (!hostsTbody) return;
-    hostsTbody.textContent = '';
-    hostsState.forEach(function (h, idx) {
-      var isMon = h.is_monitor || String(h.role || '').toLowerCase() === 'monitor';
-      var labelIn = el('input', {
-        type: 'text',
-        className: 'nids-input',
-        value: h.label || '',
-        'aria-label': 'Host label',
-        onInput: function (e) { h.label = e.target.value; markDirty(true); },
-      });
-      var ipIn = el('input', {
-        type: 'text',
-        className: 'nids-input nids-mono',
-        value: h.ip || '',
-        'aria-label': 'Host IP address',
-        onInput: function (e) { h.ip = e.target.value; markDirty(true); },
-      });
-      var roleSel = el('select', {
-        className: 'nids-select',
-        'aria-label': 'Host role',
-        onChange: function (e) {
-          h.role = e.target.value;
-          h.is_monitor = e.target.value === 'Monitor';
-          markDirty(true);
-          renderHosts();
-        },
-      }, ['Web server', 'Normal user', 'Monitor', 'Other'].map(function (r) {
-        var opt = el('option', { value: r, text: r });
-        if (h.role === r) opt.selected = true;
-        return opt;
-      }));
-      var portsIn = el('input', {
-        type: 'text',
-        className: 'nids-input nids-mono',
-        value: h.allowed_ports || '',
-        'aria-label': 'Allowed ports',
-        onInput: function (e) { h.allowed_ports = e.target.value; markDirty(true); },
-      });
-      var noteNode = isMon
-        ? el('span', { className: 'nids-badge nids-badge-info', text: 'Monitor – never reported as a source' })
-        : el('span', { className: 'text-[12px] text-[#64748B]', text: 'Monitored host' });
-
-      var delBtn = el('button', {
-        type: 'button',
-        className: 'nids-btn-sm nids-btn-secondary',
-        disabled: isMon,
-        onClick: function () {
-          hostsState.splice(idx, 1);
-          markDirty(true);
-          renderHosts();
-        },
-      }, 'Remove');
-
-      hostsTbody.appendChild(el('tr', {}, [
-        el('td', {}, [labelIn]),
-        el('td', {}, [ipIn]),
-        el('td', {}, [roleSel]),
-        el('td', {}, [portsIn]),
-        el('td', {}, [noteNode]),
-        el('td', { className: 'text-right' }, [delBtn]),
-      ]));
-    });
-  }
-
-  function updatePcapVisibility() {
-    var sel = document.querySelector('input[name="ms-mode"]:checked');
-    if (pcapWrap) pcapWrap.classList.toggle('hidden', !sel || sel.value !== 'pcap');
-  }
-
-  function applySettingsToForm(s) {
-    if (!s) return;
-    renderInterfaces(interfacesList, s.interface);
-    var modeVal = s.mode || 'simulation';
-    document.querySelectorAll('input[name="ms-mode"]').forEach(function (r) { r.checked = r.value === modeVal; });
-    if (pcapInput) pcapInput.value = s.pcap_file || '';
-    updatePcapVisibility();
-
-    var placeVal = s.placement || 'mirror';
-    document.querySelectorAll('input[name="ms-placement"]').forEach(function (r) { r.checked = r.value === placeVal; });
-
-    var th = s.thresholds || {};
-    document.getElementById('th-conns').value = String(th.new_connections_10s || 20);
-    document.getElementById('th-ports').value = String(th.distinct_ports_10s || 10);
-    var inc = Number(th.incomplete_ratio || 70);
-    document.getElementById('th-incomplete').value = String(inc <= 1 ? Math.round(inc * 100) : inc);
-    document.getElementById('th-multiple').value = String(th.baseline_multiple || 4);
-    document.getElementById('th-repeat').value = String(th.repeat_windows || 2);
-
-    var bl = s.baseline || {};
-    var blBadge = document.getElementById('ms-baseline-status');
-    if (blBadge) {
-      blBadge.textContent = bl.status || 'Not learned';
-      blBadge.className = bl.status === 'Ready'
-        ? 'nids-badge nids-badge-low'
-        : (bl.status === 'Learning' ? 'nids-badge nids-badge-medium' : 'nids-badge nids-badge-info');
-    }
-    document.getElementById('ms-baseline-mins').value = String(bl.learning_minutes || 5);
-
-    var ret = s.retention || {};
-    document.getElementById('ret-flows').value = String(ret.flow_days || 7);
-    document.getElementById('ret-alerts').value = String(ret.alert_days || 30);
-
-    hostsState = (s.known_hosts || []).map(function (h) { return Object.assign({}, h); });
-    renderHosts();
-    markDirty(false);
+    renderSelectedDetails(ifaceSelect.value);
   }
 
   function validateThresholds() {
-    var checks = [
-      { id: 'th-conns', err: 'err-th-conns', min: 1, max: 100000, label: 'New connections per 10 s' },
-      { id: 'th-ports', err: 'err-th-ports', min: 1, max: 65535, label: 'Distinct ports per 10 s' },
-      { id: 'th-incomplete', err: 'err-th-incomplete', min: 1, max: 100, label: 'Incomplete-connection ratio' },
-      { id: 'th-multiple', err: 'err-th-multiple', min: 1, max: 1000, label: 'Rate multiple over baseline' },
-      { id: 'th-repeat', err: 'err-th-repeat', min: 1, max: 100, label: 'Repeat windows' },
-    ];
-    var valid = true;
-    checks.forEach(function (c) {
-      var input = document.getElementById(c.id);
-      var errEl = document.getElementById(c.err);
-      var raw = input ? input.value.trim() : '';
-      var num = Number(raw);
-      var msg = '';
-      if (!raw || isNaN(num)) msg = c.label + ' must be a number.';
-      else if (num < c.min || num > c.max) msg = c.label + ' must be between ' + c.min + ' and ' + c.max + '.';
-      if (errEl) {
-        errEl.textContent = msg;
-        errEl.classList.toggle('hidden', !msg);
-      }
-      if (msg) valid = false;
-    });
-    return valid;
+    var m = Number(medInput.value);
+    var h = Number(highInput.value);
+    var mMsg = '';
+    var hMsg = '';
+    if (isNaN(m) || m <= 0 || m >= 1) mMsg = 'Medium threshold must be > 0 and < 1.';
+    if (isNaN(h) || h <= 0 || h > 1) hMsg = 'High threshold must be > 0 and <= 1.';
+    if (!mMsg && !hMsg && m >= h) hMsg = 'High threshold must be strictly greater than Medium threshold.';
+    if (errMed) { errMed.textContent = mMsg; errMed.classList.toggle('hidden', !mMsg); }
+    if (errHigh) { errHigh.textContent = hMsg; errHigh.classList.toggle('hidden', !hMsg); }
+    return !mMsg && !hMsg;
   }
 
-  // Load initial data
-  Promise.all([
-    window.NidsApi.getMonitorInterfaces(),
-    window.NidsApi.getMonitorSettings(),
-    window.NidsApi.getMonitorStatus(),
-  ]).then(function (results) {
-    var ifRes = results[0];
-    var setRes = results[1];
-    var stRes = results[2];
+  function loadFresh() {
+    showBanner(null);
+    Promise.all([
+      window.NidsApi.getMonitorInterfaces(),
+      window.NidsApi.getMonitorSettings(),
+    ]).then(function (results) {
+      var ifRes = results[0];
+      var setRes = results[1];
+      if (!ifRes || !ifRes.ok) {
+        showBanner((ifRes && ifRes.error) || 'Failed to load live interfaces.');
+        return;
+      }
+      if (!setRes || !setRes.ok) {
+        showBanner((setRes && setRes.error) || 'Failed to load monitor settings.');
+        renderInterfaces(ifRes.data, '');
+        return;
+      }
+      var s = setRes.data;
+      renderInterfaces(ifRes.data, s.interface);
+      if (medInput) medInput.value = String(s.medium_threshold != null ? s.medium_threshold : 0.30);
+      if (highInput) highInput.value = String(s.high_threshold != null ? s.high_threshold : 0.60);
+    });
+  }
 
-    interfacesList = (ifRes && ifRes.ok && ifRes.data) ? ifRes.data : [];
-    if (stRes && stRes.ok && stRes.data) {
-      isRunning = stRes.data.state === 'monitoring' || stRes.data.state === 'starting';
-      if (runningWarn) runningWarn.classList.toggle('hidden', !isRunning);
-      if (saveBtn) saveBtn.disabled = isRunning;
-    }
-    if (setRes && setRes.ok && setRes.data) {
-      applySettingsToForm(setRes.data);
-    } else {
-      window.NidsUI.showToast((setRes && setRes.error) || 'Failed to load settings.', 'error');
-    }
-  });
+  if (ifaceSelect) {
+    ifaceSelect.addEventListener('change', function () {
+      var chosen = ifaceSelect.value;
+      renderSelectedDetails(chosen);
+      window.NidsApi.selectMonitorInterface(chosen).then(function (res) {
+        if (!res || !res.ok) {
+          showBanner((res && res.error) || 'Failed to select interface.');
+          return;
+        }
+        window.NidsUI.showToast('Selected interface: ' + res.data.name + ' (' + res.data.IPv4 + ')', 'success');
+        loadFresh();
+      });
+    });
+  }
 
   document.getElementById('ms-refresh-ifaces').addEventListener('click', function () {
-    window.NidsApi.getMonitorInterfaces().then(function (res) {
-      if (res && res.ok) {
-        renderInterfaces(res.data, ifaceSelect.value);
-        window.NidsUI.showToast('Interface list refreshed.', 'info');
-      }
-    });
-  });
-
-  document.querySelectorAll('input[name="ms-mode"]').forEach(function (r) {
-    r.addEventListener('change', function () { updatePcapVisibility(); markDirty(true); });
-  });
-  document.querySelectorAll('input[name="ms-placement"]').forEach(function (r) {
-    r.addEventListener('change', function () { markDirty(true); });
-  });
-  ['ms-interface', 'ms-pcap-file', 'th-conns', 'th-ports', 'th-incomplete', 'th-multiple', 'th-repeat', 'ret-flows', 'ret-alerts'].forEach(function (id) {
-    var node = document.getElementById(id);
-    if (node) node.addEventListener('input', function () { markDirty(true); });
+    loadFresh();
+    window.NidsUI.showToast('Refreshed live OS interfaces.', 'info');
   });
 
   document.getElementById('ms-reset-thresholds').addEventListener('click', function () {
-    document.getElementById('th-conns').value = '20';
-    document.getElementById('th-ports').value = '10';
-    document.getElementById('th-incomplete').value = '70';
-    document.getElementById('th-multiple').value = '4';
-    document.getElementById('th-repeat').value = '2';
+    medInput.value = '0.30';
+    highInput.value = '0.60';
     validateThresholds();
-    markDirty(true);
-    window.NidsUI.showToast('Thresholds reset to defaults (save to apply).', 'info');
-  });
-
-  document.getElementById('ms-baseline-start').addEventListener('click', function () {
-    var mins = Number(document.getElementById('ms-baseline-mins').value || 5);
-    if (isNaN(mins) || mins < 1) {
-      window.NidsUI.showToast('Baseline duration must be at least 1 minute.', 'error');
-      return;
-    }
-    window.NidsApi.startBaseline(mins).then(function (res) {
-      if (res && res.ok) {
-        applySettingsToForm(res.data);
-        window.NidsUI.showToast('Baseline learning started.', 'success');
-      } else {
-        window.NidsUI.showToast((res && res.error) || 'Could not start baseline.', 'error');
-      }
-    });
-  });
-
-  document.getElementById('ms-baseline-reset').addEventListener('click', function () {
-    window.NidsApi.resetBaseline().then(function (res) {
-      if (res && res.ok) {
-        applySettingsToForm(res.data);
-        window.NidsUI.showToast('Baseline reset.', 'info');
-      }
-    });
-  });
-
-  document.getElementById('ms-add-host').addEventListener('click', function () {
-    hostsState.push({
-      id: 'HOST-' + String(hostsState.length + 1).padStart(2, '0'),
-      label: 'New Host',
-      ip: '192.168.1.',
-      role: 'Other',
-      allowed_ports: '80, 443',
-      is_monitor: false,
-    });
-    markDirty(true);
-    renderHosts();
   });
 
   saveBtn.addEventListener('click', function () {
-    if (isRunning) {
-      window.NidsUI.showToast('Stop monitoring before saving capture settings.', 'error');
-      return;
-    }
-    if (!validateThresholds()) {
-      window.NidsUI.showToast('Fix threshold validation errors before saving.', 'error');
-      return;
-    }
-    var modeSel = document.querySelector('input[name="ms-mode"]:checked');
-    var placeSel = document.querySelector('input[name="ms-placement"]:checked');
-    var chosenIface = ifaceSelect.value;
-    var ifaceObj = interfacesList.find(function (i) { return i.name === chosenIface; });
-
-    var patch = {
-      interface: chosenIface,
-      interface_ip: ifaceObj ? ifaceObj.ip : '192.168.1.40',
-      mode: modeSel ? modeSel.value : 'simulation',
-      pcap_file: pcapInput ? pcapInput.value.trim() : '',
-      placement: placeSel ? placeSel.value : 'mirror',
-      thresholds: {
-        new_connections_10s: Number(document.getElementById('th-conns').value),
-        distinct_ports_10s: Number(document.getElementById('th-ports').value),
-        incomplete_ratio: Number(document.getElementById('th-incomplete').value),
-        baseline_multiple: Number(document.getElementById('th-multiple').value),
-        repeat_windows: Number(document.getElementById('th-repeat').value),
-      },
-      retention: {
-        flow_days: Math.max(1, Number(document.getElementById('ret-flows').value || 7)),
-        alert_days: Math.max(1, Number(document.getElementById('ret-alerts').value || 30)),
-      },
-      known_hosts: hostsState,
-    };
-
-    window.NidsApi.saveMonitorSettings(patch).then(function (res) {
+    if (!validateThresholds()) return;
+    window.NidsApi.saveMonitorSettings({
+      interface: ifaceSelect.value,
+      medium_threshold: Number(medInput.value),
+      high_threshold: Number(highInput.value),
+    }).then(function (res) {
       if (!res || !res.ok) {
-        window.NidsUI.showToast((res && res.error) || 'Failed to save settings.', 'error');
+        showBanner((res && res.error) || 'Failed to save settings.');
         return;
       }
-      applySettingsToForm(res.data);
-      window.NidsUI.showToast('Monitor settings saved.', 'success');
+      showBanner(null);
+      window.NidsUI.showToast('Settings saved.', 'success');
+      loadFresh();
     });
   });
 
-  window.addEventListener('beforeunload', function (e) {
-    if (dirty) {
-      e.preventDefault();
-      e.returnValue = '';
-    }
-  });
+  loadFresh();
 });
