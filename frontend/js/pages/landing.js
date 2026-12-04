@@ -2033,6 +2033,15 @@
     }, prefersReducedMotion ? 10 : 480);
   }
 
+  if (window.location.hash === '#signin') {
+    setTimeout(() => openLoginPortal(), 120);
+  }
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#signin' && !state.loginActive) {
+      openLoginPortal();
+    }
+  });
+
   function closeLoginPortal() {
     state.loginActive = false;
     document.body.classList.remove('login-active');
@@ -2134,12 +2143,14 @@
         return;
       }
 
-      if (res.data && res.data.otpRequired) {
-        window.NidsAuth.setPendingOtp(res.data.tempToken, res.data.user);
+      const otpToken = res.data && (res.data.otpSessionToken || res.data.tempToken);
+      if (otpToken || (res.data && res.data.otpRequired)) {
+        const emailAddr = res.data.email || (res.data.user && res.data.user.email) || opVal;
+        window.NidsAuth.setPendingOtp(otpToken, emailAddr, res.data.setup || null);
         if (mfaToggle && mfaToggle.checked && /^\d{6}$/.test(mfaVal)) {
           authStatus.textContent = 'Verifying 6-digit authenticator token...';
-          const otpRes = await window.NidsApi.verifyOtp(res.data.tempToken, mfaVal);
-          if (!otpRes || !otpRes.ok) {
+          const otpRes = await window.NidsApi.verifyOtp(otpToken, mfaVal);
+          if (!otpRes || !otpRes.ok || !otpRes.data || !otpRes.data.token) {
             if (portalSubmitBtn) portalSubmitBtn.disabled = false;
             authStatus.textContent = (otpRes && otpRes.error) || 'Invalid 6-digit verification code.';
             authStatus.classList.add('visible', 'error');
@@ -2152,6 +2163,13 @@
         }
         authStatus.textContent = 'Credentials accepted. Redirecting to 2-factor authenticator verification...';
         window.location.href = 'pages/otp.html';
+        return;
+      }
+
+      if (!res.data || !res.data.token) {
+        if (portalSubmitBtn) portalSubmitBtn.disabled = false;
+        authStatus.textContent = 'OTP verification is required before entering the console.';
+        authStatus.classList.add('visible', 'error');
         return;
       }
 

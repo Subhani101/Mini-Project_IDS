@@ -149,11 +149,13 @@
     },
 
     goToLogin: function () {
-      window.location.href = 'login.html';
+      var inPages = (window.location.pathname || '').indexOf('/pages/') !== -1;
+      window.location.href = inPages ? '../index.html#signin' : 'index.html#signin';
     },
 
     goToOverview: function () {
-      window.location.href = 'overview.html';
+      var inPages = (window.location.pathname || '').indexOf('/pages/') !== -1;
+      window.location.href = inPages ? 'overview.html' : 'pages/overview.html';
     },
 
     homeUrl: function () {
@@ -183,10 +185,12 @@
     },
 
     logout: function () {
+      var inPages = (window.location.pathname || '').indexOf('/pages/') !== -1;
+      var target = inPages ? '../index.html#signin' : 'index.html#signin';
       var done = function () {
         window.NidsAuth.clearSession();
         window.NidsAuth.setFlashToast('You have been signed out.', 'info');
-        window.location.replace('login.html');
+        window.location.replace(target);
       };
       if (window.NidsApi && typeof window.NidsApi.logout === 'function' && (memToken || _get(TOKEN_KEY))) {
         window.NidsApi.logout().then(done, done);

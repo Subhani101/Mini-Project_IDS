@@ -26,11 +26,11 @@
 
       <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
         <div class="max-w-[1440px] mx-auto p-6 nids-mon-pad space-y-4">
-          <!-- Honest Detector Status Banner (when no trained model artifact is loaded) -->
+          <!-- Detector Status Banner (when planned ML models are not loaded) -->
           <div id="mon-detector-banner" class="nids-sim-banner hidden" role="status">
             <div class="flex items-center gap-2">
-              <span class="nids-badge nids-badge-medium">no_detector_loaded</span>
-              <span>No trained model artifact found in <code>backend/models/</code>. Packet headers and flows are counted, and zero alerts are created until a model is loaded.</span>
+              <span class="nids-badge nids-badge-info">Rule-based engine</span>
+              <span>Rule-based passive packet capture is active. Planned ML models (Random Forest, XGBoost, LSTM, Transformer) are not trained yet and are not required for live monitoring.</span>
             </div>
           </div>
 
@@ -60,7 +60,7 @@
                 <div class="flex flex-wrap items-center gap-3">
                   <span id="mon-status-pill" class="nids-status-pill">
                     <span id="mon-status-icon" aria-hidden="true"></span>
-                    <span id="mon-status-text">Stopped</span>
+                    <span id="mon-status-text">Idle</span>
                   </span>
 
                   <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#475467]">
@@ -70,7 +70,7 @@
                   </div>
 
                   <span id="mon-scope-badge" class="nids-badge nids-badge-info">Scope: local_host_only</span>
-                  <span id="mon-detector-badge" class="nids-badge nids-badge-medium">Detector: no_detector_loaded</span>
+                  <span id="mon-detector-badge" class="nids-badge nids-badge-info">Engine: Rule-based</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">

@@ -140,6 +140,16 @@ def init_db(db_path: Optional[Path] = None) -> None:
                     severity TEXT DEFAULT 'Low',
                     ip TEXT DEFAULT '127.0.0.1'
                 );
+
+                CREATE TABLE IF NOT EXISTS contact_submissions (
+                    id TEXT PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    message TEXT NOT NULL,
+                    ip TEXT DEFAULT '127.0.0.1',
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             _migrate_schema(conn)

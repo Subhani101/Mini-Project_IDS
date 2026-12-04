@@ -498,3 +498,49 @@
 | `pages/reset-password.html` | `pages/forgot-password.html` | in use | keep |
 | `pages/sensor-fleet.html` | `js/shell.js`, `pages/access-denied.html`, `pages/admin.html`, `pages/analyse-file.html` (+8 more) | in use | keep |
 | `pages/settings.html` | `js/shell.js`, `pages/access-denied.html`, `pages/admin.html`, `pages/analyse-file.html` (+8 more) | in use | keep |
+
+---
+
+## 7. Step 2 — Landing Page (`index.html`) Verification (1440×900)
+
+| Check | Result | Notes |
+|---|---|---|
+| 1. No console errors / failed requests | PASS | `console=[]`, `fails=[]` |
+| 2. 3D canvas fills viewport & animates (2s+) | PASS | `1440 × 900` |
+| 3. Intro dome plays once, skippable, no replay on reload | PASS | `sessionStorage['nids-intro-seen']` |
+| 4. Top bar brand, 5 links, 1 Sign In button, `#contact` | PASS | `Home`, `About us`, `Contact us`, `How it works`, `Project walkthrough` |
+| 5. Sign In validation, OTP checkbox toggle, Escape close | PASS | Empty fields show validation; OTP box toggles; Escape closes |
+| 6. Hero card only button is `Project walkthrough` | PASS | `['Project walkthrough']` |
+| 7. Chapter cards `scene-01`..`scene-06` uniform & left-aligned | PASS | `width=400px`, `padding=24px`, `left=84px` |
+| 8. Scene-04 attack buttons (`DoS`, `Probe`, `R2L`, `Clear scenario`) | PASS | All 4 interactive buttons present |
+| 9. Last page (`scene-07`) never shows server tooltip | PASS | `tooltip_visible=False` |
+| 10. Alert console: no IP `...` truncation | PASS | 36 table cells checked |
+| 11. Footer: no `Built with Python`, no `Roadmap`, `Privacy Policy` below `About us` | PASS | Verified |
+| 12. No `sample`/`mock`/`demo`/`example`/`illustrative` in alert console | PASS | None found |
+| 13. No `FERPA`, `ISO-27001`, `256-bit` anywhere | PASS | None found |
+
+## 8. Step 4 — Responsiveness Audit (`index.html`)
+
+| Width | Zoom | Overflow X | Canvas Size | Hero Width | Rail Hidden | Mobile Menu | Result |
+|---|---|---|---|---|---|---|---|
+| 1440px | 80% / 100% / 125% | No | 1152×720 / 1440×900 / 1800×1125 | 320 / 400 / 500 | No | No | PASS |
+| 1280px | 80% / 100% / 125% | No | 1024×720 / 1280×900 / 1600×1125 | 320 / 400 / 500 | No | No | PASS |
+| 1024px | 80% / 100% / 125% | No | 819×720 / 1024×900 / 1280×1125 | 320 / 400 / 500 | No | No | PASS |
+| 768px | 80% / 100% / 125% | No | 614×720 / 768×900 / 960×1125 | 742 / 736 / 728 | Yes | Yes | PASS |
+| 600px | 80% / 100% / 125% | No | 480×720 / 600×900 / 750×1125 | 574 / 568 / 560 | Yes | Yes | PASS |
+| 390px | 80% / 100% / 125% | No | 312×675 / 390×844 / 488×1055 | 364 / 358 / 350 | Yes | Yes | PASS |
+
+## 9. Step 7 — Cross-Page Playwright Verification
+
+Tested `index.html`, `walkthrough.html`, `about.html`, and `privacy.html` at `1920×1080`, `1440×900`, `1366×768`, `768×1024`, `390×844`, and `360×800`: **24/24 PASS** (`0` console errors, `0` failed requests, `0` horizontal overflow, all anchors `#implementation-plan`, `#future-enhancements`, `#team`, `#contact` present, background canvas `pointer-events: none` on all content pages).
+
+## 10. Unused, Duplicate & Orphan File Report (Do Not Delete)
+
+| File path | File type | Usage status | Evidence | Recommendation |
+|---|---|---|---|---|
+| `frontend/pages/not-found.html` | HTML | POSSIBLY UNUSED (Orphan) | No HTML link or JS redirect points to it | Keep as 404 fallback page |
+| `frontend/pages/register.html` + `js/pages/register.js` | HTML / JS | OBSOLETE | `POST /auth/register` was removed in backend auth hardening; linked only from `login.html` | Review for deletion or replace with "Contact Admin" notice |
+| `frontend/pages/capabilities.html`, `architecture.html`, `compliance.html`, `ml-models.html`, `request-demo.html` | HTML | IN USE (legacy public pages) | Linked from `js/public-shell.js` / `pages/login.html`; superseded on landing page by `walkthrough.html`, `about.html`, `privacy.html` | Review with owner before deleting |
+| `frontend/js/data-service.js`, `frontend/js/mock-data.js` | JS | POSSIBLY UNUSED / DUPLICATE | Legacy shims; `js/api.js` is the active data layer | Review for deletion after confirming no page imports them |
+| `frontend/css/public-pages.css` | CSS | IN USE (legacy public pages) | Used by `pages/capabilities.html`, `architecture.html`, `compliance.html`, `ml-models.html`, `request-demo.html` | Keep while legacy public pages exist |
+| `frontend/js/spatial-backdrop.js` | JS | POSSIBLY UNUSED | Superseded by `js/pages/landing.js` and `js/pages/background.js` | Review for deletion if no `pages/*.html` imports it |

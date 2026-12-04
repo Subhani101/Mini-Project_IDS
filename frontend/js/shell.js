@@ -159,9 +159,9 @@
           '</div>' +
         '</div>' +
         '<div class="flex items-center gap-4 shrink-0 overflow-visible">' +
-          '<a href="live-monitoring.html" id="topbar-monitoring-pill" class="nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#F2F4F7] border border-[#D9DEE5] text-[#475467] whitespace-nowrap no-underline">' +
-            '<span id="topbar-monitoring-dot" class="w-2 h-2 rounded-full bg-[#98A2B3] shrink-0"></span>' +
-            '<span id="topbar-monitoring-text" class="text-[13px] font-semibold">Stopped</span>' +
+          '<a href="live-monitoring.html" id="topbar-monitoring-pill" class="nids-topbar-monitoring hidden items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] whitespace-nowrap no-underline">' +
+            '<span id="topbar-monitoring-dot" class="w-2 h-2 rounded-full bg-[#027A48] shrink-0"></span>' +
+            '<span id="topbar-monitoring-text" class="text-[13px] font-semibold">Monitoring: Active</span>' +
           '</a>' +
           '<div class="relative overflow-visible shrink-0">' +
             '<button type="button" data-notifications-btn aria-label="Notifications" class="w-9 h-9 flex items-center justify-center rounded-[4px] border border-[#D9DEE5] bg-white text-[#475467] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors">' +
@@ -197,7 +197,7 @@
       if (!res || !res.ok || !res.data) {
         pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] whitespace-nowrap no-underline';
         dot.className = 'w-2 h-2 rounded-full bg-[#B42318] shrink-0';
-        txt.textContent = 'Service not responding';
+        txt.textContent = 'Monitoring service unavailable';
         return;
       }
       var st = res.data;
@@ -205,15 +205,13 @@
       if (mState === 'running') {
         pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] whitespace-nowrap no-underline';
         dot.className = 'w-2 h-2 rounded-full bg-[#027A48] shrink-0';
-        txt.textContent = 'Monitoring: Running';
-      } else if (mState === 'no_detector_loaded') {
-        pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#FFFAEB] border border-[#FEDF89] text-[#B54708] whitespace-nowrap no-underline';
-        dot.className = 'w-2 h-2 rounded-full bg-[#B54708] shrink-0';
-        txt.textContent = 'no_detector_loaded';
+        txt.textContent = 'Monitoring: Active';
+      } else if (mState === 'error') {
+        pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] whitespace-nowrap no-underline';
+        dot.className = 'w-2 h-2 rounded-full bg-[#B42318] shrink-0';
+        txt.textContent = 'Monitoring error';
       } else {
-        pill.className = 'nids-topbar-monitoring inline-flex items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#F2F4F7] border border-[#D9DEE5] text-[#475467] whitespace-nowrap no-underline';
-        dot.className = 'w-2 h-2 rounded-full bg-[#98A2B3] shrink-0';
-        txt.textContent = 'Stopped';
+        pill.className = 'nids-topbar-monitoring hidden';
       }
     });
   }

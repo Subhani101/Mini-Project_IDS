@@ -198,10 +198,8 @@ class MonitorService:
             matched = self._resolve_interface(self._interface or None)
             iface_name = matched["name"] if matched else (self._interface or "")
             iface_ip = matched["IPv4"] if matched else ""
-            uptime_s = int(time.monotonic() - self._started_mono) if (self._state in ("running", "no_detector_loaded") and self._started_mono) else 0
+            uptime_s = int(time.monotonic() - self._started_mono) if (self._state == "running" and self._started_mono) else 0
             effective_state = self._state
-            if effective_state == "running" and not self._detector.is_loaded():
-                effective_state = "no_detector_loaded"
             return {
                 "state": effective_state,
                 "monitoring": effective_state,
@@ -279,7 +277,7 @@ class MonitorService:
             self._recent_flows.clear()
             self._stop_event.clear()
 
-            self._state = "running" if self._detector.is_loaded() else "no_detector_loaded"
+            self._state = "running"
 
             conn = db.get_connection()
             try:
@@ -335,6 +333,7 @@ class MonitorService:
         predictions: List[Dict[str, Any]] = []
         emitted_flows: List[Dict[str, Any]] = []
         saw_non_local = False
+        allowed_count = 0
 
         for rf in raw_flows:
             src_ip = str(rf.get("src_ip", ""))
@@ -365,6 +364,7 @@ class MonitorService:
             if detector_loaded:
                 pred = self._detector.predict(feats)
                 flow_entry["prediction"] = pred["label"]
+                flow_entry["detection_method"] = "ML"
                 predictions.append(
                     {
                         "row_number": self._row_seq,
@@ -379,18 +379,38 @@ class MonitorService:
                         "flow_start": flow_entry["time"],
                     }
                 )
+            else:
+                rule_pred = self._evaluate_rule_based(flow_entry, feats)
+                flow_entry["prediction"] = rule_pred["label"]
+                flow_entry["detection_method"] = "Rule-based"
+                if rule_pred["label"] != "Normal":
+                    predictions.append(
+                        {
+                            "row_number": self._row_seq,
+                            "label": rule_pred["label"],
+                            "confidence": rule_pred["confidence"],
+                            "top_features": rule_pred["top_features"],
+                            "source_ip": src_ip,
+                            "dest_ip": dst_ip,
+                            "src_port": flow_entry["src_port"],
+                            "dst_port": flow_entry["dst_port"],
+                            "protocol": flow_entry["protocol"],
+                            "flow_start": flow_entry["time"],
+                        }
+                    )
+                else:
+                    allowed_count += 1
 
             emitted_flows.append(flow_entry)
 
         created_alerts: List[Dict[str, Any]] = []
-        allowed_count = 0
 
-        if detector_loaded and predictions:
+        if predictions:
             conn = db.get_connection()
             try:
                 med, high = db.get_thresholds(conn)
                 res = priority.create_alerts(predictions, med, high)
-                allowed_count = res["allowed_count"]
+                allowed_count += res["allowed_count"]
                 if allowed_count:
                     db.increment_allowed_count(conn, allowed_count)
                 if res["alerts"]:
@@ -399,6 +419,13 @@ class MonitorService:
                         row = conn.execute("SELECT * FROM alerts WHERE id = ?", (aid,)).fetchone()
                         if row:
                             created_alerts.append(db.row_to_alert_dict(row))
+                conn.commit()
+            finally:
+                conn.close()
+        elif allowed_count:
+            conn = db.get_connection()
+            try:
+                db.increment_allowed_count(conn, allowed_count)
                 conn.commit()
             finally:
                 conn.close()
@@ -545,6 +572,92 @@ class MonitorService:
                 self._state = "error"
                 self._last_error = f"Live capture failed on {self._interface}: {exc}. Ensure Npcap is installed and run as Administrator."
                 self._broadcast("status", self.get_status())
+
+    @staticmethod
+    def _evaluate_rule_based(flow: Dict[str, Any], feats: Dict[str, Any]) -> Dict[str, Any]:
+        """Explainable threshold rules used independently of unfinished ML models."""
+        packets = int(flow.get("packets", 0))
+        dport = int(flow.get("dst_port", 0))
+        flag = str(feats.get("flag", "SF"))
+        serror = float(feats.get("serror_rate", 0.0))
+        count = int(feats.get("count", 0))
+        dst_srv_count = int(feats.get("dst_host_srv_count", 0))
+
+        if (flag == "S0" or serror >= 0.8) and packets >= 20:
+            return {
+                "label": "DoS",
+                "confidence": 0.85,
+                "top_features": [
+                    {"feature": "serror_rate", "value": serror, "contribution": 0.45},
+                    {"feature": "packets", "value": packets, "contribution": 0.30},
+                ],
+            }
+        if dst_srv_count >= 15 or int(feats.get("srv_count", 0)) >= 20 and float(feats.get("diff_srv_rate", 0.0)) >= 0.5:
+            return {
+                "label": "Probe",
+                "confidence": 0.78,
+                "top_features": [
+                    {"feature": "dst_host_srv_count", "value": dst_srv_count, "contribution": 0.40},
+                    {"feature": "diff_srv_rate", "value": feats.get("diff_srv_rate", 0.0), "contribution": 0.25},
+                ],
+            }
+        if dport in (21, 22, 23, 3389) and count >= 10:
+            return {
+                "label": "R2L",
+                "confidence": 0.75,
+                "top_features": [
+                    {"feature": "count", "value": count, "contribution": 0.42},
+                    {"feature": "dst_port", "value": dport, "contribution": 0.28},
+                ],
+            }
+        return {"label": "Normal", "confidence": 0.90, "top_features": []}
+
+    def get_coverage(self) -> Dict[str, Any]:
+        """Return real interface, service health, and visibility diagnostics."""
+        st = self.get_status()
+        ifaces = self.list_interfaces()
+        db_ok = True
+        try:
+            conn = db.get_connection()
+            conn.execute("SELECT 1").fetchone()
+            conn.close()
+        except Exception:
+            db_ok = False
+
+        hosts = [
+            {
+                "ip": i.get("IPv4") or "—",
+                "label": i.get("name") or "Interface",
+                "is_monitor": i.get("name") == st.get("interface"),
+                "last_seen": st.get("last_heartbeat"),
+                "packets_seen": st.get("packets", 0) if i.get("name") == st.get("interface") else 0,
+                "visibility": "Visible" if (st.get("state") == "running" and i.get("name") == st.get("interface") and st.get("packets", 0) > 0) else ("Not seen recently" if i.get("up") else "Not visible"),
+            }
+            for i in ifaces
+        ]
+
+        scope = st.get("scope", "local_host_only")
+        vis_summary = (
+            "Spanning/mirror traffic from external hosts is visible on this interface."
+            if scope == "network_visible"
+            else "Local host traffic only. Ordinary switched routers do not mirror other devices' traffic without SPAN/port mirroring or a network TAP."
+        )
+        return {
+            "service": {
+                "state": "monitoring" if st.get("state") == "running" else st.get("state", "stopped"),
+                "uptime_s": st.get("uptime_s", 0),
+                "heartbeat_age_s": 0 if st.get("last_heartbeat") else None,
+                "packets_seen": st.get("packets", 0),
+                "packets_dropped": st.get("dropped", 0),
+                "open_flows": len(self._recent_flows),
+                "queue_length": len(self._subscribers),
+                "database_ok": db_ok,
+                "last_error": st.get("last_error"),
+            },
+            "visibility_summary": vis_summary,
+            "hosts": hosts,
+            "gaps": [],
+        }
 
 
 monitor_service = MonitorService()

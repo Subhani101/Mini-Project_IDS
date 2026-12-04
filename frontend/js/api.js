@@ -51,6 +51,13 @@
         return r.json().catch(function () { return {}; }).then(function (payload) {
           if (!r.ok) {
             var detail = payload.error || payload.message || r.statusText || 'Request failed';
+            if (r.status === 401 && path.indexOf('/auth/login') !== 0 && path.indexOf('/auth/otp/') !== 0 && path.indexOf('/auth/forgot-password') !== 0 && path.indexOf('/auth/validate-reset-token') !== 0 && path.indexOf('/auth/reset-password') !== 0) {
+              if (window.NidsAuth) {
+                window.NidsAuth.clearSession();
+                window.NidsAuth.setFlashToast(detail, 'info');
+                window.NidsAuth.goToLogin();
+              }
+            }
             return fail('HTTP ' + r.status + ' at ' + url + ': ' + detail);
           }
           return ok(payload.data !== undefined ? payload.data : payload);
@@ -450,6 +457,11 @@
         if (!res || !res.ok) return res;
         return ok({ alertsCount: res.data.unreviewed, notificationsCount: res.data.unreviewed });
       });
+    },
+
+    getStatsTimeseries: function (range) {
+      if (!getConfig().USE_MOCK) return realFetch('GET', '/stats/timeseries?range=' + encodeURIComponent(range || '24h'));
+      return ok({ range: range || '24h', buckets: [] });
     },
 
     getAlertSummary: function (range) {
@@ -999,6 +1011,10 @@
 
     getMonitorStatus: function () {
       return realFetch('GET', '/monitor/status');
+    },
+
+    getMonitorCoverage: function () {
+      return realFetch('GET', '/monitor/coverage');
     },
 
     getMonitorFlows: function (opts) {

@@ -102,23 +102,19 @@ document.addEventListener('DOMContentLoaded', function () {
     var detStatus = st.detector_status || 'no_detector_loaded';
     var isRunning = state === 'running' || state === 'no_detector_loaded' || state === 'starting';
 
-    var pillLabel = state;
+    var pillLabel = 'Idle';
     var pillCls = 'nids-status-pill';
     var iconSym = '■';
     if (state === 'running') {
-      pillLabel = 'Running';
+      pillLabel = 'Monitoring is active';
       pillCls = 'nids-status-pill nids-status-pill--monitoring';
       iconSym = '●';
-    } else if (state === 'no_detector_loaded') {
-      pillLabel = 'Capturing (no_detector_loaded)';
-      pillCls = 'nids-status-pill nids-status-pill--starting';
-      iconSym = '!';
     } else if (state === 'error') {
-      pillLabel = 'Error';
+      pillLabel = 'Capture error';
       pillCls = 'nids-status-pill nids-status-pill--error';
       iconSym = '✕';
     } else if (state === 'stopped') {
-      pillLabel = 'Stopped';
+      pillLabel = 'Idle';
     }
 
     if (statusPill) statusPill.className = pillCls;
@@ -131,13 +127,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (scopeBadge) {
-      scopeBadge.textContent = 'Scope: ' + (st.scope || 'local_host_only');
+      scopeBadge.textContent = st.scope === 'network_visible' ? 'Visibility: Network SPAN' : 'Visibility: Local host';
       scopeBadge.className = st.scope === 'network_visible' ? 'nids-badge nids-badge-low' : 'nids-badge nids-badge-info';
     }
 
     if (detectorBadge) {
-      detectorBadge.textContent = 'Detector: ' + detStatus;
-      detectorBadge.className = detStatus === 'loaded' ? 'nids-badge nids-badge-low' : 'nids-badge nids-badge-medium';
+      detectorBadge.textContent = detStatus === 'loaded' ? 'Engine: ML + Rules' : 'Engine: Rule-based';
+      detectorBadge.className = detStatus === 'loaded' ? 'nids-badge nids-badge-low' : 'nids-badge nids-badge-info';
     }
 
     if (detectorBanner) {
@@ -191,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (flowsEmpty) flowsEmpty.classList.toggle('hidden', filtered.length > 0);
 
     filtered.forEach(function (f) {
-      var predLabel = f.prediction ? f.prediction : (f.detector_status || 'no_detector_loaded');
+      var predLabel = f.prediction ? f.prediction : (f.detection_method || 'Rule-based');
       flowsTbody.appendChild(el('tr', { className: 'nids-flow-row-quiet' }, [
         el('td', { className: 'nids-mono whitespace-nowrap', text: formatTimeOnly(f.time) }),
         el('td', { className: 'nids-mono whitespace-nowrap font-medium text-[#101828]', text: f.src_ip || '—' }),
@@ -211,10 +207,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!feedList) return;
     feedList.textContent = '';
     if (feedEmpty) {
-      var noDet = currentStatus && currentStatus.detector_status === 'no_detector_loaded';
-      feedEmpty.textContent = noDet && !alertsFeed.length
-        ? 'No detector loaded (no_detector_loaded). Zero alerts created.'
-        : 'No alerts recorded.';
+      feedEmpty.textContent = 'No alerts recorded.';
       feedEmpty.classList.toggle('hidden', alertsFeed.length > 0);
     }
 

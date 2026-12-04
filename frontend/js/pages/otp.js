@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var pending = window.NidsAuth ? window.NidsAuth.getPendingOtp() : null;
   var otpSessionToken = pending && (pending.otpSessionToken || pending.tempToken);
   if (!otpSessionToken) {
-    window.location.href = 'login.html';
+    window.location.href = '../index.html#signin';
     return;
   }
 

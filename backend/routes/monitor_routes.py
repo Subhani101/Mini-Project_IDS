@@ -53,6 +53,12 @@ def get_status():
     return jsonify(monitor_service.get_status())
 
 
+@monitor_bp.get("/monitor/coverage")
+@auth.require_auth
+def get_coverage():
+    return jsonify(monitor_service.get_coverage())
+
+
 @monitor_bp.get("/monitor/flows")
 @auth.require_auth
 def get_flows():

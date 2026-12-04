@@ -4,12 +4,15 @@ import csv
 import io
 import json
 import secrets
+import time
 import uuid
 from flask import Blueprint, g, jsonify, request
 from werkzeug.security import generate_password_hash
 
 import auth
+import config
 import db
+import detector
 import priority
 from detector import Detector
 from features import NSL_KDD_FEATURE_NAMES
@@ -84,22 +87,251 @@ def badge_counts():
         conn.close()
 
 
+def _cutoff_iso_for_range(range_label: str) -> str:
+    seconds_map = {
+        "15m": 15 * 60,
+        "1h": 60 * 60,
+        "24h": 24 * 60 * 60,
+        "7d": 7 * 24 * 60 * 60,
+    }
+    secs = seconds_map.get(str(range_label or "24h").lower(), 24 * 60 * 60)
+    return db.utc_now_iso(time.time() - secs)
+
+
 @system_bp.get("/stats/summary")
 @auth.require_auth
 def stats_summary():
-    summary = priority_summary().get_json()
+    range_label = request.args.get("range", "24h")
+    cutoff = _cutoff_iso_for_range(range_label)
+    st = monitor_service.get_status()
+    conn = db.get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT priority, attack_type, status, confidence, created_at FROM alerts WHERE created_at >= ?",
+            (cutoff,),
+        ).fetchall()
+        allowed = int(db.get_setting(conn, "allowed_count", "0") or 0)
+        active_users = conn.execute("SELECT COUNT(*) FROM users WHERE status = 'Active'").fetchone()[0]
+        recent_audit = [
+            dict(r)
+            for r in conn.execute("SELECT action, actor, timestamp FROM audit_logs ORDER BY timestamp DESC LIMIT 3").fetchall()
+        ]
+    finally:
+        conn.close()
+
+    by_class = {"Probe": 0, "DoS": 0, "R2L": 0, "U2R": 0}
+    high_prio = 0
+    unreviewed = 0
+    conf_sum = 0.0
+    for r in rows:
+        if r["priority"] == "High":
+            high_prio += 1
+        if r["attack_type"] in by_class:
+            by_class[r["attack_type"]] += 1
+        if r["status"] == "Unreviewed":
+            unreviewed += 1
+        conf_sum += float(r["confidence"] or 0.0)
+
+    total_alerts = len(rows)
+    avg_conf = (conf_sum / total_alerts) if total_alerts else 0.0
+    live_flows = int(st.get("flows", 0))
+    total_flows = max(live_flows, total_alerts + allowed)
     return jsonify(
         {
-            "unreviewed": summary["unreviewed"],
-            "highPriority": summary["High"],
-            "attacks": summary["total_alerts"],
-            "total": summary["total_alerts"],
-            "totalFlows": summary["total_alerts"] + summary["allowed"],
-            "byClass": summary["by_type"],
-            "monitoring": summary["monitoring"],
-            "detector_status": summary["detector_status"],
+            "range": range_label,
+            "unreviewed": unreviewed,
+            "highPriority": high_prio,
+            "attacks": total_alerts,
+            "total": total_alerts,
+            "totalFlows": total_flows,
+            "packets": int(st.get("packets", 0)),
+            "avgConfidence": round(avg_conf, 4),
+            "byClass": by_class,
+            "activeUsers": active_users,
+            "recentAudit": recent_audit,
+            "monitoring": st["monitoring"],
+            "detector_status": st["detector_status"],
         }
     )
+
+
+@system_bp.get("/stats/timeseries")
+@auth.require_auth
+def stats_timeseries():
+    range_label = request.args.get("range", "24h")
+    cutoff = _cutoff_iso_for_range(range_label)
+    conn = db.get_connection()
+    try:
+        rows = conn.execute(
+            "SELECT attack_type, created_at FROM alerts WHERE created_at >= ? ORDER BY created_at ASC",
+            (cutoff,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    buckets = {}
+    for r in rows:
+        ts = str(r["created_at"] or "")
+        label = ts[:16].replace("T", " ") if range_label in ("15m", "1h") else ts[:13].replace("T", " ") + ":00"
+        if label not in buckets:
+            buckets[label] = {"time": label, "total": 0, "DoS": 0, "Probe": 0, "R2L": 0, "U2R": 0}
+        buckets[label]["total"] += 1
+        if r["attack_type"] in buckets[label]:
+            buckets[label][r["attack_type"]] += 1
+
+    return jsonify(list(buckets.values())), 200
+
+
+@system_bp.get("/models")
+@auth.require_auth
+def get_models():
+    models_dir = detector.MODELS_DIR
+    artifacts = []
+    if models_dir.exists():
+        for f in sorted(models_dir.iterdir()):
+            if f.is_file() and f.suffix.lower() in (".pkl", ".joblib", ".pt", ".onnx"):
+                artifacts.append({"name": f.name, "sizeBytes": f.stat().st_size})
+
+    planned_models = [
+        {
+            "id": "random-forest",
+            "name": "Random Forest",
+            "family": "Classical ML (Ensemble)",
+            "status": "Planned (Not Trained)",
+            "trained": False,
+            "accuracy": None,
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "dataset": "NSL-KDD (Planned benchmark)",
+            "description": "Tree-based supervised classifier planned for tabular 41-feature flow classification with TreeSHAP explanations.",
+        },
+        {
+            "id": "xgboost",
+            "name": "XGBoost",
+            "family": "Gradient Boosted Trees",
+            "status": "Planned (Not Trained)",
+            "trained": False,
+            "accuracy": None,
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "dataset": "NSL-KDD (Planned benchmark)",
+            "description": "Gradient-boosted decision tree model planned for high-precision multi-class intrusion detection.",
+        },
+        {
+            "id": "lstm",
+            "name": "LSTM",
+            "family": "Deep Learning (Sequence)",
+            "status": "Planned (Not Trained)",
+            "trained": False,
+            "accuracy": None,
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "dataset": "NSL-KDD (Planned benchmark)",
+            "description": "Recurrent sequence model planned for temporal flow pattern analysis with DeepLIFT attribution.",
+        },
+        {
+            "id": "transformer",
+            "name": "Transformer",
+            "family": "Deep Learning (Attention)",
+            "status": "Planned (Not Trained)",
+            "trained": False,
+            "accuracy": None,
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "dataset": "NSL-KDD (Planned benchmark)",
+            "description": "Self-attention architecture planned for multi-class DoS, Probe, R2L, and U2R classification.",
+        },
+    ]
+
+    conn = db.get_connection()
+    try:
+        active_id = db.get_setting(conn, "active_model_id", "rule-based")
+    finally:
+        conn.close()
+
+    return jsonify(
+        {
+            "activeModelId": active_id,
+            "trainedArtifacts": artifacts,
+            "models": planned_models,
+            "datasets": [
+                {
+                    "id": "nsl-kdd",
+                    "name": "NSL-KDD",
+                    "status": "Planned Benchmark",
+                    "classes": ["Normal", "DoS", "Probe", "R2L", "U2R"],
+                    "features": 41,
+                }
+            ],
+        }
+    ), 200
+
+
+@system_bp.post("/models/active")
+@auth.require_admin
+def set_active_model():
+    data = request.get_json(silent=True) or {}
+    model_id = str(data.get("modelId", "")).strip()
+    if not model_id:
+        return jsonify({"error": "modelId is required."}), 400
+    conn = db.get_connection()
+    try:
+        db.set_setting(conn, "active_model_id", model_id)
+        db.add_audit_log(
+            conn,
+            g.current_user["name"],
+            g.current_user["role"],
+            "MODEL_SWITCH",
+            model_id,
+            f"Updated active model preference to {model_id}",
+            "Low",
+            request.remote_addr or "127.0.0.1",
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"activeModelId": model_id}), 200
+
+
+@system_bp.post("/contact")
+def submit_contact():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("name", "")).strip()
+    email = str(data.get("email", "")).strip()
+    subject = str(data.get("subject", "")).strip()
+    message = str(data.get("message", "")).strip()
+
+    if not name or not email or not subject or not message:
+        return jsonify({"error": "Name, email, subject, and message are required."}), 400
+    if "@" not in email or "." not in email.split("@")[-1]:
+        return jsonify({"error": "Please enter a valid email address."}), 400
+    if len(message) < 10:
+        return jsonify({"error": "Message must be at least 10 characters."}), 400
+
+    now = time.time()
+    ip = request.remote_addr or "127.0.0.1"
+    conn = db.get_connection()
+    try:
+        count, oldest = db.count_recent_ip_attempts(conn, ip, config.IP_RATE_WINDOW_SECONDS, now, kind="contact")
+        if count >= 10 and oldest is not None:
+            retry_after = max(1, int((oldest + config.IP_RATE_WINDOW_SECONDS) - now))
+            return jsonify({"error": "Too many enquiries submitted. Please try again later.", "retryAfter": retry_after}), 429
+
+        db.record_ip_attempt(conn, ip, now, success=1, kind="contact")
+        cid = f"CNT-{secrets.token_hex(4).upper()}"
+        conn.execute(
+            "INSERT INTO contact_submissions (id, name, email, subject, message, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (cid, name[:120], email[:160], subject[:160], message[:2000], ip, db.utc_now_iso(now)),
+        )
+        db.add_audit_log(conn, name[:80], "Public", "CONTACT_SUBMIT", email[:120], f"Subject: {subject[:80]}", "Low", ip)
+        conn.commit()
+        return jsonify({"success": True, "id": cid, "message": "Your enquiry has been recorded."}), 201
+    finally:
+        conn.close()
 
 
 @system_bp.post("/analyse")
