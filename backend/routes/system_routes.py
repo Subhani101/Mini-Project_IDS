@@ -185,84 +185,95 @@ def stats_timeseries():
 @system_bp.get("/models")
 @auth.require_auth
 def get_models():
-    models_dir = detector.MODELS_DIR
     artifacts = []
-    if models_dir.exists():
-        for f in sorted(models_dir.iterdir()):
+    if detector.MODELS_DIR.exists():
+        for f in sorted(detector.MODELS_DIR.iterdir()):
             if f.is_file() and f.suffix.lower() in (".pkl", ".joblib", ".pt", ".onnx"):
-                artifacts.append({"name": f.name, "sizeBytes": f.stat().st_size})
+                artifacts.append({"name": f.name, "sizeBytes": f.stat().st_size, "location": "backend/models"})
 
-    planned_models = [
-        {
-            "id": "random-forest",
-            "name": "Random Forest",
-            "family": "Classical ML (Ensemble)",
-            "status": "Planned (Not Trained)",
-            "trained": False,
-            "accuracy": None,
-            "precision": None,
-            "recall": None,
-            "f1": None,
-            "dataset": "NSL-KDD (Planned benchmark)",
-            "description": "Tree-based supervised classifier planned for tabular 41-feature flow classification with TreeSHAP explanations.",
-        },
-        {
-            "id": "xgboost",
-            "name": "XGBoost",
-            "family": "Gradient Boosted Trees",
-            "status": "Planned (Not Trained)",
-            "trained": False,
-            "accuracy": None,
-            "precision": None,
-            "recall": None,
-            "f1": None,
-            "dataset": "NSL-KDD (Planned benchmark)",
-            "description": "Gradient-boosted decision tree model planned for high-precision multi-class intrusion detection.",
-        },
-        {
-            "id": "lstm",
-            "name": "LSTM",
-            "family": "Deep Learning (Sequence)",
-            "status": "Planned (Not Trained)",
-            "trained": False,
-            "accuracy": None,
-            "precision": None,
-            "recall": None,
-            "f1": None,
-            "dataset": "NSL-KDD (Planned benchmark)",
-            "description": "Recurrent sequence model planned for temporal flow pattern analysis with DeepLIFT attribution.",
-        },
-        {
-            "id": "transformer",
-            "name": "Transformer",
-            "family": "Deep Learning (Attention)",
-            "status": "Planned (Not Trained)",
-            "trained": False,
-            "accuracy": None,
-            "precision": None,
-            "recall": None,
-            "f1": None,
-            "dataset": "NSL-KDD (Planned benchmark)",
-            "description": "Self-attention architecture planned for multi-class DoS, Probe, R2L, and U2R classification.",
-        },
-    ]
+    det = Detector()
+    if det._allow_ml_registry and det.ml_models_dir.exists():
+        for f in sorted(det.ml_models_dir.iterdir()):
+            if f.is_file() and f.suffix.lower() in (".pkl", ".joblib", ".pt", ".onnx"):
+                artifacts.append({"name": f.name, "sizeBytes": f.stat().st_size, "location": "ml/models"})
+
+    metrics_by_name = {}
+    if detector.ML_REPORTS_METRICS_PATH.exists():
+        try:
+            raw_metrics = json.loads(detector.ML_REPORTS_METRICS_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw_metrics, list):
+                metrics_by_name = {item.get("name"): item for item in raw_metrics if isinstance(item, dict)}
+        except Exception:
+            metrics_by_name = {}
+
+    metric_keys = {
+        "random-forest": ("RF 5-Class", "RF Binary", "RF 5-Class (5-Fold CV)"),
+        "xgboost": ("XGB 5-Class", "XGB Binary", "XGB 5-Class (5-Fold CV)"),
+        "lstm": ("LSTM 5-Class", "LSTM Binary", None),
+        "transformer": ("Transformer 5-Class", "Transformer Binary", None),
+    }
+
+    models_payload = []
+    any_trained = False
+    for model_id, spec in detector.MODEL_SPECS.items():
+        avail = detector.is_ml_model_available(model_id, scope="5class", ml_models_dir=det.ml_models_dir) if det._allow_ml_registry else {"available": False, "reason": "Isolated models directory"}
+        is_trained = bool(avail.get("available"))
+        if is_trained:
+            any_trained = True
+
+        m5_key, mbin_key, mcv_key = metric_keys[model_id]
+        m5 = metrics_by_name.get(m5_key) or {}
+        mbin = metrics_by_name.get(mbin_key) or {}
+        mcv = metrics_by_name.get(mcv_key) if mcv_key else None
+
+        models_payload.append(
+            {
+                "id": model_id,
+                "name": spec["name"],
+                "family": spec["family"],
+                "status": "Trained (Ready)" if is_trained else f"Unavailable ({avail.get('reason', 'Not Trained')})",
+                "trained": is_trained,
+                "explainer": spec["explainer"],
+                "accuracy": round(float(m5["accuracy"]), 4) if m5.get("accuracy") is not None else None,
+                "precision": None,
+                "recall": None,
+                "f1": round(float(m5["macro_f1"]), 4) if m5.get("macro_f1") is not None else None,
+                "macroF1": round(float(m5["macro_f1"]), 4) if m5.get("macro_f1") is not None else None,
+                "perClassF1": m5.get("per_class_f1") or {},
+                "binaryMetrics": {
+                    "accuracy": round(float(mbin["accuracy"]), 4) if mbin.get("accuracy") is not None else None,
+                    "macroF1": round(float(mbin["macro_f1"]), 4) if mbin.get("macro_f1") is not None else None,
+                    "fpr": round(float(mbin["fpr"]), 4) if mbin.get("fpr") is not None else None,
+                } if mbin else None,
+                "cvMetrics": {
+                    "accuracy": round(float(mcv["accuracy"]), 4) if mcv.get("accuracy") is not None else None,
+                    "macroF1": round(float(mcv["macro_f1"]), 4) if mcv.get("macro_f1") is not None else None,
+                    "perClassF1": mcv.get("per_class_f1") or {},
+                } if mcv else None,
+                "dataset": spec["dataset"],
+                "description": spec["description"],
+            }
+        )
 
     conn = db.get_connection()
     try:
-        active_id = db.get_setting(conn, "active_model_id", "rule-based")
+        saved_active = db.get_setting(conn, "active_model_id", "")
     finally:
         conn.close()
+
+    active_id = detector.resolve_model_id(saved_active) or det.active_model_id()
 
     return jsonify(
         {
             "activeModelId": active_id,
+            "detectorStatus": det.status(),
             "trainedArtifacts": artifacts,
-            "models": planned_models,
+            "models": models_payload,
             "datasets": [
                 {
                     "id": "nsl-kdd",
                     "name": "NSL-KDD",
-                    "status": "Planned Benchmark",
+                    "status": "Evaluated (KDDTrain / KDDTest)" if any_trained else "Planned Benchmark",
                     "classes": ["Normal", "DoS", "Probe", "R2L", "U2R"],
                     "features": 41,
                 }
@@ -272,29 +283,48 @@ def get_models():
 
 
 @system_bp.post("/models/active")
+@system_bp.put("/models/<path:path_model_id>/activate")
 @auth.require_admin
-def set_active_model():
+def set_active_model(path_model_id: str = ""):
     data = request.get_json(silent=True) or {}
-    model_id = str(data.get("modelId", "")).strip()
-    if not model_id:
+    raw_id = (path_model_id or str(data.get("modelId", ""))).strip()
+    if not raw_id:
         return jsonify({"error": "modelId is required."}), 400
+
+    canonical = detector.resolve_model_id(raw_id)
+    if not canonical:
+        return jsonify({"error": f"Unknown modelId '{raw_id}'."}), 400
+
+    if canonical not in ("rule-based", "ensemble"):
+        avail = detector.is_ml_model_available(canonical, scope="5class")
+        if not avail.get("available"):
+            return jsonify({"error": avail.get("reason", f"Model '{canonical}' is not available.")}), 400
+
     conn = db.get_connection()
     try:
-        db.set_setting(conn, "active_model_id", model_id)
+        db.set_setting(conn, "active_model_id", canonical)
         db.add_audit_log(
             conn,
             g.current_user["name"],
             g.current_user["role"],
             "MODEL_SWITCH",
-            model_id,
-            f"Updated active model preference to {model_id}",
+            canonical,
+            f"Updated active model preference to {canonical}",
             "Low",
             request.remote_addr or "127.0.0.1",
         )
         conn.commit()
     finally:
         conn.close()
-    return jsonify({"activeModelId": model_id}), 200
+
+    monitor_service._detector.reload(force=True)
+    return jsonify(
+        {
+            "success": True,
+            "activeModelId": canonical,
+            "detector_status": monitor_service._detector.status(),
+        }
+    ), 200
 
 
 @system_bp.post("/contact")
@@ -342,8 +372,19 @@ def analyse_csv():
     if not f:
         return jsonify({"error": "CSV file is required."}), 400
 
+    raw_model = (request.form.get("model") or "").strip()
+    requested_model_id = None
+    if raw_model:
+        requested_model_id = detector.resolve_model_id(raw_model)
+        if not requested_model_id or requested_model_id == "rule-based":
+            return jsonify({"error": f"Unsupported ML model '{raw_model}'."}), 400
+
+    task_scope = detector.normalize_scope(request.form.get("task") or request.form.get("scope"))
+    raw_explain = request.form.get("explanations", request.form.get("shap", "true"))
+    with_explanations = str(raw_explain).strip().lower() not in ("false", "0", "no")
+
     det = Detector()
-    if not det.is_loaded():
+    if not det.is_loaded() and not (requested_model_id and det._allow_ml_registry and det.ml_models_dir.exists()):
         return jsonify({"error": "No trained model artifact loaded in backend/models/ (no_detector_loaded)."}), 400
 
     text = f.read().decode("utf-8", errors="replace")
@@ -352,7 +393,9 @@ def analyse_csv():
         return jsonify({"error": "Row 1: CSV file has no header row."}), 400
 
     upload_id = "UPL-" + uuid.uuid4().hex[:8].upper()
-    predictions = []
+    parsed_rows = []
+    meta_rows = []
+    now_iso = db.utc_now_iso()
     for row_num, row in enumerate(reader, start=1):
         try:
             feats = {}
@@ -365,24 +408,61 @@ def analyse_csv():
                         feats[name] = 0
                     else:
                         feats[name] = float(raw_val)
-            pred = det.predict(feats)
-            predictions.append(
+            parsed_rows.append(feats)
+            meta_rows.append(
                 {
-                    "upload_id": upload_id,
                     "row_number": row_num,
-                    "label": pred["label"],
-                    "confidence": pred["confidence"],
-                    "top_features": pred.get("top_features", []),
                     "source_ip": row.get("src_ip", ""),
                     "dest_ip": row.get("dst_ip", ""),
                     "src_port": int(float(row.get("src_port", 0) or 0)),
                     "dst_port": int(float(row.get("dst_port", 0) or 0)),
                     "protocol": str(feats["protocol_type"]).upper(),
-                    "flow_start": db.utc_now_iso(),
+                    "service": feats["service"],
+                    "flow_start": now_iso,
                 }
             )
         except Exception as exc:
             return jsonify({"error": f"Row {row_num}: {exc}"}), 400
+
+    if not parsed_rows:
+        return jsonify({"error": "CSV file contains no data rows."}), 400
+
+    t0 = time.perf_counter()
+    try:
+        preds = det.predict_batch(
+            parsed_rows,
+            model_id=requested_model_id,
+            scope=task_scope,
+            explain=with_explanations,
+        )
+    except detector.DetectorNotLoadedError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"error": f"Inference failed: {exc}"}), 500
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    predictions = []
+    class_counts = {}
+    for meta, pred in zip(meta_rows, preds):
+        lbl = pred["label"]
+        class_counts[lbl] = class_counts.get(lbl, 0) + 1
+        predictions.append(
+            {
+                "upload_id": upload_id,
+                "row_number": meta["row_number"],
+                "label": lbl,
+                "confidence": pred["confidence"],
+                "top_features": pred.get("top_features", []),
+                "explainer": pred.get("explainer", ""),
+                "source_ip": meta["source_ip"],
+                "dest_ip": meta["dest_ip"],
+                "src_port": meta["src_port"],
+                "dst_port": meta["dst_port"],
+                "protocol": meta["protocol"],
+                "service": meta["service"],
+                "flow_start": meta["flow_start"],
+            }
+        )
 
     conn = db.get_connection()
     try:
@@ -391,19 +471,51 @@ def analyse_csv():
         if res["allowed_count"]:
             db.increment_allowed_count(conn, res["allowed_count"])
         ids = db.insert_alerts(conn, res["alerts"])
+        for alert_dict, aid in zip(res["alerts"], ids):
+            alert_dict["id"] = aid
         conn.commit()
     finally:
         conn.close()
+
+    alert_by_row = {a["row_number"]: a for a in res["alerts"]}
+    priority_counts = {"High": 0, "Medium": 0, "Low": 0}
+    for a in res["alerts"]:
+        if a["priority"] in priority_counts:
+            priority_counts[a["priority"]] += 1
+
+    preview_rows = []
+    for p in predictions[:200]:
+        al = alert_by_row.get(p["row_number"])
+        preview_rows.append(
+            {
+                "row": p["row_number"],
+                "predicted": p["label"],
+                "confidence": p["confidence"],
+                "priority": al["priority"] if al else "Normal",
+                "alert_id": al["id"] if al else None,
+                "top_features": p["top_features"],
+                "explainer": p["explainer"],
+                "protocol": p["protocol"],
+                "service": p["service"],
+            }
+        )
 
     return jsonify(
         {
             "upload_id": upload_id,
             "filename": f.filename,
+            "task": task_scope,
+            "model": requested_model_id or det.active_model_id(),
             "totalRows": len(predictions),
             "allowed_count": res["allowed_count"],
+            "attacksFound": len(ids),
             "alerts_created": len(ids),
+            "processingTimeMs": elapsed_ms,
+            "classCounts": class_counts,
+            "priorityCounts": priority_counts,
             "detector_status": det.status(),
             "alerts": res["alerts"],
+            "rows": preview_rows,
         }
     )
 

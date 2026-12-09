@@ -7,6 +7,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var pending = window.NidsAuth ? window.NidsAuth.getPendingOtp() : null;
   var otpSessionToken = pending && (pending.otpSessionToken || pending.tempToken);
   if (!otpSessionToken) {
+    if (window.NidsAuth) {
+      window.NidsAuth.setFlashToast('Sign in first to begin two-factor verification.', 'info');
+    }
     window.location.href = '../index.html#signin';
     return;
   }
@@ -14,7 +17,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var email = (pending && pending.email) || (pending && pending.user && pending.user.email) || '';
   var sub = document.getElementById('otp-subtitle');
   if (sub && email) {
-    sub.textContent = 'Enter the 6-digit authenticator code for ' + email + '.';
+    if (pending && pending.setup && pending.setup.secret) {
+      sub.textContent = 'Scan the QR code below in Google Authenticator and enter the 6-digit code for ' + email + '.';
+    } else {
+      sub.textContent = 'Enter the 6-digit code from your enrolled authenticator app for ' + email + '.';
+    }
   }
 
   var setupBox = document.getElementById('otp-setup-box');
@@ -55,6 +62,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  function clearErr() {
+    if (errBox) {
+      errBox.classList.add('hidden');
+      errBox.classList.remove('flex');
+    }
+  }
+
   function showErr(msg) {
     if (errText) errText.textContent = msg;
     if (errBox) {
@@ -66,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (form) {
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      if (errBox) errBox.classList.add('hidden');
+      clearErr();
 
       var code = codeInput ? codeInput.value.replace(/\s+/g, '') : '';
       if (!/^\d{6}$/.test(code)) {

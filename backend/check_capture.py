@@ -34,7 +34,10 @@ def main() -> int:
     for idx, item in enumerate(ifaces, start=1):
         print(f"  {idx}. {item['name']} | IP: {item['ip']} | State: {item['state']} | Device: {item.get('device_name')}")
 
-    target = svc._default_interface()
+    target = svc._resolve_interface()
+    if not target:
+        print("\n[ERROR] No capture interfaces detected.")
+        return 2
     sniff_dev = target.get("device_name") or target["name"]
     print(f"\nTesting 2-second header sniff on: {target['name']} ({target['ip']}) ...")
     count = 0

@@ -376,8 +376,8 @@
     verifyOtp: function (otpSessionToken, otp) {
       if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/otp/verify', { otpSessionToken: otpSessionToken, otp: otp });
       return wait().then(ensureMockState).then(function (s) {
-        if (!tempToken) return fail('Session expired. Please sign in again.');
-        if (String(code || '').trim() !== String(s.mockOtp)) {
+        if (!otpSessionToken) return fail('Session expired. Please sign in again.');
+        if (String(otp || '').trim() !== String(s.mockOtp)) {
           return fail('Invalid 6-digit verification code.');
         }
         var pending = window.NidsAuth ? window.NidsAuth.getPendingOtp() : null;

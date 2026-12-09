@@ -205,6 +205,7 @@ class MonitorService:
                 "monitoring": effective_state,
                 "detector_status": detector_status,
                 "detector_artifact": self._detector.artifact_name(),
+                "active_model_id": self._detector.active_model_id(),
                 "interface": iface_name,
                 "interface_ip": iface_ip,
                 "scope": self._scope,
@@ -335,6 +336,8 @@ class MonitorService:
         saw_non_local = False
         allowed_count = 0
 
+        extracted_feats: List[Dict[str, Any]] = []
+        flow_row_seqs: List[int] = []
         for rf in raw_flows:
             src_ip = str(rf.get("src_ip", ""))
             dst_ip = str(rf.get("dst_ip", ""))
@@ -360,38 +363,44 @@ class MonitorService:
                 "prediction": None,
                 "detector_status": self._detector.status(),
             }
+            extracted_feats.append(feats)
+            flow_row_seqs.append(self._row_seq)
+            emitted_flows.append(flow_entry)
 
-            if detector_loaded:
-                pred = self._detector.predict(feats)
+        if detector_loaded:
+            batch_preds = self._detector.predict_batch(extracted_feats, explain=True)
+            active_mid = self._detector.active_model_id()
+            for row_seq, flow_entry, pred in zip(flow_row_seqs, emitted_flows, batch_preds):
                 flow_entry["prediction"] = pred["label"]
-                flow_entry["detection_method"] = "ML"
+                flow_entry["detection_method"] = f"ML ({active_mid})"
                 predictions.append(
                     {
-                        "row_number": self._row_seq,
+                        "row_number": row_seq,
                         "label": pred["label"],
                         "confidence": pred["confidence"],
                         "top_features": pred.get("top_features", []),
-                        "source_ip": src_ip,
-                        "dest_ip": dst_ip,
+                        "source_ip": flow_entry["src_ip"],
+                        "dest_ip": flow_entry["dst_ip"],
                         "src_port": flow_entry["src_port"],
                         "dst_port": flow_entry["dst_port"],
                         "protocol": flow_entry["protocol"],
                         "flow_start": flow_entry["time"],
                     }
                 )
-            else:
+        else:
+            for row_seq, flow_entry, feats in zip(flow_row_seqs, emitted_flows, extracted_feats):
                 rule_pred = self._evaluate_rule_based(flow_entry, feats)
                 flow_entry["prediction"] = rule_pred["label"]
                 flow_entry["detection_method"] = "Rule-based"
                 if rule_pred["label"] != "Normal":
                     predictions.append(
                         {
-                            "row_number": self._row_seq,
+                            "row_number": row_seq,
                             "label": rule_pred["label"],
                             "confidence": rule_pred["confidence"],
                             "top_features": rule_pred["top_features"],
-                            "source_ip": src_ip,
-                            "dest_ip": dst_ip,
+                            "source_ip": flow_entry["src_ip"],
+                            "dest_ip": flow_entry["dst_ip"],
                             "src_port": flow_entry["src_port"],
                             "dst_port": flow_entry["dst_port"],
                             "protocol": flow_entry["protocol"],
@@ -400,8 +409,6 @@ class MonitorService:
                     )
                 else:
                     allowed_count += 1
-
-            emitted_flows.append(flow_entry)
 
         created_alerts: List[Dict[str, Any]] = []
 
