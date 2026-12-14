@@ -14,9 +14,16 @@ if str(BACKEND_DIR) not in sys.path:
 
 import config
 import db
+from routes.admin_routes import admin_bp
 from routes.alerts_routes import alerts_bp
 from routes.auth_routes import auth_bp
+from routes.data_access_routes import data_access_bp
+from routes.exports_routes import exports_bp
+from routes.incidents_routes import incidents_bp
 from routes.monitor_routes import monitor_bp
+from routes.notifications_routes import notifications_bp
+from routes.operations_routes import operations_bp
+from routes.reports_routes import reports_bp
 from routes.system_routes import system_bp
 
 
@@ -26,7 +33,21 @@ def create_app() -> Flask:
     CORS(app, resources={r"/api/*": {"origins": config.CORS_ORIGINS}})
     db.init_db()
 
+    @app.after_request
+    def _security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        return response
+
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(exports_bp)
+    app.register_blueprint(incidents_bp)
+    app.register_blueprint(data_access_bp)
+    app.register_blueprint(notifications_bp)
+    app.register_blueprint(operations_bp)
+    app.register_blueprint(reports_bp)
     app.register_blueprint(monitor_bp)
     app.register_blueprint(alerts_bp)
     app.register_blueprint(system_bp)
@@ -52,5 +73,6 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     app = create_app()
+    host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="127.0.0.1", port=port, debug=False, threaded=True)
+    app.run(host=host, port=port, debug=False, threaded=True)

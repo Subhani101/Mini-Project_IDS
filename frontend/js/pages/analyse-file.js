@@ -74,7 +74,9 @@ document.addEventListener('DOMContentLoaded', function () {
         window.NidsApi.analyseFile(selectedFile, task, model, withShap).then(function (res) {
           if (res && res.ok) {
             showSection('results');
-            if (window.NidsUI) window.NidsUI.showToast('Analysis complete (Sample data).', 'success');
+            var created = res.data && res.data.alerts_created != null ? res.data.alerts_created : null;
+            var msg = created == null ? 'Analysis complete.' : ('Analysis complete · ' + created + ' alert(s) created.');
+            if (window.NidsUI) window.NidsUI.showToast(msg, 'success');
           } else {
             showValidationError('Analysis failed', (res && res.error) || 'Could not analyse file.');
           }

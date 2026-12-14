@@ -155,3 +155,7 @@
 .nids-mobile-menu-btn {
   display: none;
 }
+
+.nids-topbar-gateway {
+  display: none !important;
+}

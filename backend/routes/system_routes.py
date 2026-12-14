@@ -13,6 +13,7 @@ import auth
 import config
 import db
 import detector
+import nids_security
 import priority
 from detector import Detector
 from features import NSL_KDD_FEATURE_NAMES
@@ -179,7 +180,7 @@ def stats_timeseries():
         if r["attack_type"] in buckets[label]:
             buckets[label][r["attack_type"]] += 1
 
-    return jsonify(list(buckets.values())), 200
+    return jsonify({"range": range_label, "buckets": list(buckets.values())}), 200
 
 
 @system_bp.get("/models")
@@ -416,7 +417,25 @@ def get_users():
     conn = db.get_connection()
     try:
         rows = conn.execute("SELECT * FROM users ORDER BY id ASC").fetchall()
-        return jsonify([db.row_to_user_dict(r) for r in rows]), 200
+        now = time.time()
+        cutoff = now - 90.0
+        result = []
+        for r in rows:
+            d = db.row_to_user_dict(r)
+            online = conn.execute(
+                "SELECT 1 FROM sessions WHERE user_id = ? AND active = 1 AND COALESCE(status, 'ACTIVE') = 'ACTIVE' AND last_active_at >= ? LIMIT 1",
+                (r["id"], cutoff),
+            ).fetchone() is not None
+            d["online"] = online
+            d["presence"] = "ONLINE" if online else "OFFLINE"
+            d["incidentsAssigned"] = conn.execute(
+                "SELECT COUNT(*) FROM incidents WHERE assigned_analyst_id = ?", (r["id"],)
+            ).fetchone()[0]
+            d["tasksAssigned"] = conn.execute(
+                "SELECT COUNT(*) FROM incident_tasks WHERE assignee_id = ?", (r["id"],)
+            ).fetchone()[0]
+            result.append(d)
+        return jsonify(result), 200
     finally:
         conn.close()
 
@@ -466,7 +485,7 @@ def create_user():
                 name,
                 email.split("@")[0],
                 email,
-                generate_password_hash(password),
+                nids_security.hash_password(password),
                 role,
                 payload.get("jobTitle") or "SOC Security Analyst",
                 payload.get("shift") or "Day Shift (08:00-16:00 UTC)",
@@ -606,9 +625,33 @@ def reset_user_mfa(user_id: str):
 @system_bp.get("/admin/audit")
 @auth.require_admin
 def get_audit_logs():
+    action_f = (request.args.get("action") or "").strip()
+    user_f = (request.args.get("user") or "").strip().lower()
+    date_from = (request.args.get("from") or "").strip()
+    date_to = (request.args.get("to") or "").strip()
+
+    where = ["1=1"]
+    params = []
+    if action_f and action_f.upper() != "ALL":
+        where.append("upper(action) = ?")
+        params.append(action_f.upper())
+    if user_f and user_f != "all":
+        where.append("(lower(actor) LIKE ? OR lower(COALESCE(username, '')) LIKE ? OR lower(target) LIKE ?)")
+        like = f"%{user_f}%"
+        params.extend([like, like, like])
+    if date_from:
+        where.append("COALESCE(created_at, timestamp) >= ?")
+        params.append(date_from)
+    if date_to:
+        where.append("COALESCE(created_at, timestamp) <= ?")
+        params.append(date_to)
+
     conn = db.get_connection()
     try:
-        rows = conn.execute("SELECT * FROM audit_logs ORDER BY timestamp DESC LIMIT 200").fetchall()
+        rows = conn.execute(
+            f"SELECT * FROM audit_logs WHERE {' AND '.join(where)} ORDER BY COALESCE(seq, 0) DESC, timestamp DESC LIMIT 200",
+            params,
+        ).fetchall()
         return jsonify([dict(r) for r in rows])
     finally:
         conn.close()
@@ -622,9 +665,20 @@ def get_settings():
     try:
         med, high = db.get_thresholds(conn)
         iface = db.get_setting(conn, "monitor_interface", "")
+        replay_speed = db.get_setting(conn, "replay_speed", "20")
     finally:
         conn.close()
-    return jsonify({"medium_threshold": med, "high_threshold": high, "monitor_interface": iface})
+    return jsonify(
+        {
+            "medium_threshold": med,
+            "high_threshold": high,
+            "mediumThreshold": med,
+            "highThreshold": high,
+            "monitor_interface": iface,
+            "replay_speed": float(replay_speed or 20),
+            "replaySpeed": float(replay_speed or 20),
+        }
+    )
 
 
 @system_bp.put("/settings")
@@ -635,14 +689,29 @@ def save_settings():
     try:
         cur_med, cur_high = db.get_thresholds(conn)
         med, high = priority.validate_thresholds(
-            patch.get("medium_threshold", cur_med),
-            patch.get("high_threshold", cur_high),
+            patch.get("medium_threshold", patch.get("mediumThreshold", cur_med)),
+            patch.get("high_threshold", patch.get("highThreshold", cur_high)),
         )
         db.set_setting(conn, "medium_threshold", med)
         db.set_setting(conn, "high_threshold", high)
+        replay_speed = patch.get("replaySpeed", patch.get("replay_speed"))
+        if replay_speed is not None:
+            try:
+                speed = max(1.0, min(150.0, float(replay_speed)))
+            except (TypeError, ValueError):
+                return jsonify({"error": "replaySpeed must be a number between 1 and 150."}), 400
+            db.set_setting(conn, "replay_speed", speed)
         conn.commit()
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     finally:
         conn.close()
-    return jsonify({"medium_threshold": med, "high_threshold": high})
+    return jsonify(
+        {
+            "medium_threshold": med,
+            "high_threshold": high,
+            "mediumThreshold": med,
+            "highThreshold": high,
+            "replaySpeed": float(replay_speed) if replay_speed is not None else None,
+        }
+    )

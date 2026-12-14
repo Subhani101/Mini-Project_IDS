@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
 
   var user = window.NidsAuth.getCurrentUser() || {};
+  if (new URLSearchParams(window.location.search).get('forcePasswordChange') === '1' && window.NidsUI) {
+    window.NidsUI.showToast('You must change your temporary password before accessing other pages.', 'info');
+  }
 
   function setText(id, val) {
     var node = document.getElementById(id);
@@ -19,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function () {
   setText('profile-header-name', user.name);
   setText('profile-header-role', user.jobTitle || user.role);
   setText('profile-header-email', user.email);
-  setText('profile-header-gateway', user.gateway || 'gateway.campus.internal');
+  setText('profile-header-gateway', user.gateway || 'Local NIDS Node');
   setText('profile-header-lastlogin', 'Last login: ' + (user.lastLogin || 'Today'));
   setText('profile-header-shift', user.shift || '08:00 - 16:00 UTC');
   setText('profile-header-station', user.station || 'SOC-WORKSTATION');

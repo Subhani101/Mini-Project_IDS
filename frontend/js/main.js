@@ -54,6 +54,13 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     } else if (currentPage !== 'access-denied' && currentPage !== 'not-found' && window.NidsApi && typeof window.NidsApi.getMe === 'function') {
       window.NidsApi.getMe();
+      if (typeof window.NidsApi.heartbeat === 'function') {
+        window.setInterval(function () {
+          if (window.NidsAuth && window.NidsAuth.isLoggedIn()) {
+            window.NidsApi.heartbeat();
+          }
+        }, 30000);
+      }
     }
 
     var user = window.NidsAuth.getCurrentUser();

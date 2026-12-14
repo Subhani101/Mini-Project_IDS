@@ -32,6 +32,8 @@ CORS_ORIGINS = [
         "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:8080,http://localhost:8080",
     ).split(",")
     if origin.strip()
+] + [
+    r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$"
 ]
 
 SMTP_HOST = os.environ.get("NIDS_SMTP_HOST", "").strip()

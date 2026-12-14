@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../css/pages.css" />
     <link rel="stylesheet" href="../css/responsive.css" />
       <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
   </head>
   <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="incident-response">
     <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
@@ -287,7 +287,7 @@
 <div class="flex items-center gap-2.5 shrink-0">
 <h2 class="font-headline-sm text-headline-sm text-on-surface">Active Containment Directives &amp; Firewall Rules</h2>
 <span class="px-2 py-0.5 rounded-[3px] text-[12px] font-semibold bg-surface-container-high text-primary border border-outline-variant whitespace-nowrap" id="active-count-badge">
-            4 Rules Displayed
+             Loading directives…
           </span>
 </div>
 <div class="flex items-center gap-2 flex-wrap xl:flex-nowrap">
@@ -303,10 +303,10 @@
 <div class="relative shrink-0">
 <select class="nids-select font-body-sm text-body-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface focus:outline-none focus:border-primary-container cursor-pointer appearance-none" id="rule-type-filter">
 <option value="ALL">All Actions</option>
-<option value="Simulated">Simulated Rule Drop</option>
-<option value="iptables">iptables Mangle</option>
-<option value="BGP">Simulated Block</option>
-<option value="VLAN">VLAN Quarantine</option>
+<option value="BLOCK">Block / Drop</option>
+<option value="ALERT">Alert Only</option>
+<option value="MONITOR">Monitor</option>
+<option value="ALLOW">Allow</option>
 </select>
 <svg style="width:16px;height:16px" class="nids-icon pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
 </div>
@@ -314,9 +314,8 @@
 <div class="relative shrink-0">
 <select class="nids-select font-body-sm text-body-sm rounded-[4px] bg-surface-container-lowest border border-outline-variant text-on-surface focus:outline-none focus:border-primary-container cursor-pointer appearance-none" id="status-filter">
 <option value="ALL">All Statuses</option>
-<option value="Enforcing">Enforcing</option>
-<option value="Pending Review">Pending Review</option>
-<option value="Expiring Soon">Expiring Soon</option>
+<option value="Active">Enforcing</option>
+<option value="Paused">Paused</option>
 </select>
 <svg style="width:16px;height:16px" class="nids-icon pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
 </div>
@@ -872,6 +871,35 @@
 </div>
 </div>
 </div>
+<!-- Incident Cases & Analyst Responses (Database-Backed) -->
+<section class="mt-6 bg-surface-container-lowest rounded-[6px] border border-outline-variant p-5 flex flex-col gap-4" id="incident-cases-section">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-3">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface">Incident Cases &amp; Responses</h2>
+      <p class="text-[12px] text-secondary">Assigned incidents, status transitions (optimistic locking), and append-only analyst responses.</p>
+    </div>
+    <button class="h-8 px-3 rounded-[4px] border border-outline-variant bg-white text-xs font-medium hover:bg-surface-container" id="btn-refresh-incidents" type="button">Refresh Cases</button>
+  </div>
+  <form class="hidden grid grid-cols-1 md:grid-cols-5 gap-2 items-end" id="inc-create-form">
+    <input class="nids-input px-3 rounded border border-outline-variant bg-white text-[13px]" id="inc-new-title" placeholder="Incident title" required type="text" />
+    <select class="nids-select px-3 rounded border border-outline-variant bg-white text-[13px]" id="inc-new-priority">
+      <option value="LOW">LOW</option><option selected value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option><option value="CRITICAL">CRITICAL</option>
+    </select>
+    <select class="nids-select px-3 rounded border border-outline-variant bg-white text-[13px]" id="inc-new-analyst">
+      <option value="">Unassigned</option>
+    </select>
+    <input class="nids-input px-3 rounded border border-outline-variant bg-white text-[13px]" id="inc-new-due" type="datetime-local" />
+    <button class="h-9 px-4 rounded bg-[#1D4ED8] text-white text-[13px] font-medium hover:bg-[#1E40AF]" type="submit">Create &amp; Assign</button>
+  </form>
+  <div class="nids-table-wrap border border-outline-variant rounded-[4px]">
+    <table class="w-full text-left border-collapse text-[13px]">
+      <thead><tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+        <th class="px-3">Code</th><th class="px-3">Title</th><th class="px-3">Priority</th><th class="px-3">Status</th><th class="px-3">Analyst</th><th class="px-3">Due (Local)</th><th class="px-3 text-right">Actions</th>
+      </tr></thead>
+      <tbody id="incident-cases-tbody" class="divide-y divide-outline-variant"></tbody>
+    </table>
+  </div>
+</section>
 <!-- Notification Toast Container -->
 <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" id="toast-container"></div>
 
@@ -879,7 +907,7 @@
     </div>
 
     <script src="../js/api.js"></script>
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
   <script src="../js/mock-data.js"></script>
   <script src="../js/data-service.js"></script>
   <script src="../js/auth.js"></script>

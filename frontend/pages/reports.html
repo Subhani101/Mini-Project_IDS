@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../css/pages.css" />
     <link rel="stylesheet" href="../css/responsive.css" />
       <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
   </head>
   <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="reports">
     <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
@@ -874,11 +874,45 @@
 </div>
 </div>
 </div>
+<!-- Restricted Data Access & Streaming CSV Exports (Database-Backed) -->
+<section class="mt-6 bg-surface-container-lowest rounded-[6px] border border-outline-variant p-5 flex flex-col gap-5" id="data-access-section">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-3">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface">Restricted Data Access &amp; Streaming CSV Exports</h2>
+      <p class="text-[12px] text-secondary">Approval-gated access to restricted packet captures and Admin-only streaming CSV exports.</p>
+    </div>
+  </div>
+  <div class="hidden flex flex-wrap gap-2" id="admin-csv-export-bar">
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="analyst-activity" type="button">Analyst Activity CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="sessions" type="button">Sessions CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="incident-responses" type="button">Incident Responses CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="assigned-incidents" type="button">Assigned Incidents CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="pending-incidents" type="button">Pending Incidents CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="completed-incidents" type="button">Completed Incidents CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="data-access-requests" type="button">Access Requests CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="analyst-performance" type="button">Analyst Performance CSV</button>
+    <button class="px-3 py-1.5 rounded border border-outline-variant bg-white text-xs hover:bg-surface-container" data-csv-export="detections" type="button">Detections CSV</button>
+  </div>
+  <form class="hidden grid grid-cols-1 md:grid-cols-4 gap-2 items-end" id="dar-request-form">
+    <select class="nids-select px-3 rounded border border-outline-variant bg-white text-[13px]" id="dar-resource-select"></select>
+    <input class="nids-input px-3 rounded border border-outline-variant bg-white text-[13px]" id="dar-duration" max="72" min="1" placeholder="Hours (1-72)" required type="number" value="4" />
+    <input class="nids-input px-3 rounded border border-outline-variant bg-white text-[13px]" id="dar-reason" minlength="20" placeholder="Reason (20-1000 chars)" required type="text" />
+    <button class="h-9 px-4 rounded bg-[#1D4ED8] text-white text-[13px] font-medium hover:bg-[#1E40AF]" type="submit">Request Access</button>
+  </form>
+  <div class="nids-table-wrap border border-outline-variant rounded-[4px]">
+    <table class="w-full text-left border-collapse text-[13px]">
+      <thead><tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+        <th class="px-3">Request ID</th><th class="px-3">Analyst</th><th class="px-3">Resource</th><th class="px-3">Status</th><th class="px-3">Expires (Local)</th><th class="px-3 text-right">Actions</th>
+      </tr></thead>
+      <tbody id="dar-requests-tbody" class="divide-y divide-outline-variant"></tbody>
+    </table>
+  </div>
+</section>
 </main>
     </div>
 
     <script src="../js/api.js"></script>
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
   <script src="../js/mock-data.js"></script>
   <script src="../js/data-service.js"></script>
   <script src="../js/auth.js"></script>

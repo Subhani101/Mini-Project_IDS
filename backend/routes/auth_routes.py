@@ -20,6 +20,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import auth
 import config
 import db
+import nids_security
 
 logger = logging.getLogger("nids.auth")
 
@@ -30,10 +31,8 @@ def _client_ip() -> str:
     return request.remote_addr or "127.0.0.1"
 
 
-def validate_password_policy(password: str) -> Optional[str]:
-    if len(password) < 8 or not any(c.isalpha() for c in password) or not any(c.isdigit() for c in password):
-        return "Password must be at least 8 characters and include at least one letter and one number."
-    return None
+def validate_password_policy(password: str, username: Optional[str] = None, email: Optional[str] = None) -> Optional[str]:
+    return nids_security.validate_strong_password(password, username=username, email=email)
 
 
 def _verify_totp_with_replay(
@@ -121,17 +120,23 @@ def _check_ip_rate_limit(conn, ip: str, now: float, kind: str = "login") -> Opti
 @auth_bp.post("/login")
 def login():
     data = request.get_json(silent=True) or {}
-    email = str(data.get("email", "")).strip().lower()
+    identifier = str(data.get("email") or data.get("username") or "").strip().lower()
     password = str(data.get("password", ""))
-    if not email or not password:
+    if not identifier or not password:
         return jsonify({"error": "Email and password are required."}), 400
 
     now = time.time()
     ip = _client_ip()
+    ua = request.headers.get("User-Agent", "")
     conn = db.get_connection()
     try:
         retry_after = _check_ip_rate_limit(conn, ip, now, kind="login")
         if retry_after is not None:
+            db.record_ip_attempt(
+                conn, ip, now, success=0, kind="login",
+                username_attempted=identifier, user_agent=ua, reason="RATE_LIMITED",
+            )
+            conn.commit()
             return jsonify(
                 {
                     "error": "Too many login attempts from this IP. Please try again later.",
@@ -139,10 +144,17 @@ def login():
                 }
             ), 429
 
-        attempt_id = db.record_ip_attempt(conn, ip, now, success=0, kind="login")
-        row = db.get_user_by_email(conn, email)
+        row = db.get_user_by_identifier(conn, identifier)
+        attempt_id = db.record_ip_attempt(
+            conn, ip, now, success=0, kind="login",
+            username_attempted=identifier,
+            user_id=row["id"] if row else None,
+            user_agent=ua,
+            reason="PENDING",
+        )
 
         if row and row["locked_until"] is not None and float(row["locked_until"]) > now:
+            conn.execute("UPDATE login_attempts SET reason = 'ACCOUNT_LOCKED' WHERE id = ?", (attempt_id,))
             conn.commit()
             locked_retry = max(1, int(float(row["locked_until"]) - now))
             return jsonify(
@@ -152,7 +164,8 @@ def login():
                 }
             ), 429
 
-        if not row or not check_password_hash(row["password_hash"], password):
+        if not row or not nids_security.verify_password(row["password_hash"], password):
+            conn.execute("UPDATE login_attempts SET reason = 'INVALID_CREDENTIALS' WHERE id = ?", (attempt_id,))
             if row:
                 locked = db.increment_failed_login(
                     conn, row, now, config.LOCKOUT_THRESHOLD, config.LOCKOUT_SECONDS
@@ -166,27 +179,56 @@ def login():
                     "Account locked after failed login attempts" if locked else "Invalid password",
                     "High" if locked else "Medium",
                     ip,
+                    user_id=row["id"],
+                    entity_type="user",
+                    entity_id=row["id"],
+                    result="FAILURE",
+                    user_agent=ua,
                 )
             else:
                 db.add_audit_log(
                     conn,
-                    email,
+                    identifier,
                     "Unknown",
                     "LOGIN_FAILED",
-                    email,
-                    "Unknown email address",
+                    identifier,
+                    "Invalid username or email",
                     "Medium",
                     ip,
+                    result="FAILURE",
+                    user_agent=ua,
                 )
             conn.commit()
             return jsonify({"error": "Invalid credentials"}), 401
 
         if row["status"] != "Active":
+            conn.execute("UPDATE login_attempts SET reason = 'ACCOUNT_INACTIVE' WHERE id = ?", (attempt_id,))
+            db.add_audit_log(
+                conn,
+                row["name"],
+                row["role"],
+                "LOGIN_FAILED",
+                row["email"],
+                "Deactivated account attempted to log in",
+                "High",
+                ip,
+                user_id=row["id"],
+                entity_type="user",
+                entity_id=row["id"],
+                result="FAILURE",
+                user_agent=ua,
+            )
             conn.commit()
             return jsonify({"error": "This account has been disabled. Contact an administrator."}), 403
 
+        if nids_security.needs_rehash(row["password_hash"]):
+            conn.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (nids_security.hash_password(password), row["id"]),
+            )
+
         db.reset_login_failures(conn, row["id"])
-        db.mark_ip_attempt_success(conn, attempt_id)
+        db.mark_ip_attempt_success(conn, attempt_id, user_id=row["id"])
 
         response_body = {
             "email": row["email"],
@@ -302,8 +344,14 @@ def verify_otp():
             )
 
         sid = "SES-" + secrets.token_hex(6).upper()
-        device = request.headers.get("User-Agent", "Browser")[:60]
-        db.create_session(conn, sid, user_id, device, ip, now)
+        ua = request.headers.get("User-Agent", "Browser")
+        device = ua[:60]
+        token, expires_ms = auth.sign_token(
+            {"kind": "session", "sub": user_id, "role": row["role"], "sid": sid},
+            ttl_seconds=config.SESSION_MAX_SECONDS,
+        )
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        db.create_session(conn, sid, user_id, device, ip, now, token_hash=token_hash, user_agent=ua)
         db.add_audit_log(
             conn,
             row["name"],
@@ -313,6 +361,15 @@ def verify_otp():
             "Signed in with TOTP MFA",
             "Low",
             ip,
+            user_id=user_id,
+            entity_type="session",
+            entity_id=sid,
+            user_agent=ua,
+        )
+        db.publish_sse_event(
+            conn,
+            "login",
+            {"user_id": user_id, "username": row["username"], "role": row["role"], "session_id": sid},
         )
         conn.commit()
 
@@ -403,10 +460,11 @@ def reset_password():
             SET password_hash = ?,
                 failed_login_count = 0,
                 locked_until = NULL,
-                must_change_password = 0
+                must_change_password = 0,
+                updated_at = ?
             WHERE id = ?
             """,
-            (generate_password_hash(new_pwd), rec["user_id"]),
+            (nids_security.hash_password(new_pwd), db.utc_now_iso(), rec["user_id"]),
         )
         db.deactivate_user_sessions(conn, rec["user_id"])
         db.add_audit_log(
@@ -438,7 +496,9 @@ def logout():
     if sid:
         conn = db.get_connection()
         try:
-            db.deactivate_session(conn, sid)
+            now_iso = db.utc_now_iso()
+            db.deactivate_session(conn, sid, status="LOGGED_OUT", ended_reason="USER_LOGOUT")
+            conn.execute("UPDATE users SET last_logout_at = ? WHERE id = ?", (now_iso, g.current_user["id"]))
             db.add_audit_log(
                 conn,
                 g.current_user["name"],
@@ -448,11 +508,25 @@ def logout():
                 "Signed out",
                 "Low",
                 _client_ip(),
+                user_id=g.current_user["id"],
+                entity_type="session",
+                entity_id=sid,
+            )
+            db.publish_sse_event(
+                conn,
+                "logout",
+                {"user_id": g.current_user["id"], "username": g.current_user.get("username"), "session_id": sid},
             )
             conn.commit()
         finally:
             conn.close()
     return jsonify({"message": "Signed out."}), 200
+
+
+@auth_bp.post("/heartbeat")
+@auth.require_auth
+def heartbeat():
+    return jsonify({"ok": True, "serverTime": db.utc_now_iso()}), 200
 
 
 @auth_bp.post("/change-password")
@@ -464,22 +538,22 @@ def change_password():
     if not curr or not new_pwd:
         return jsonify({"error": "currentPassword and newPassword are required."}), 400
 
-    pwd_err = validate_password_policy(new_pwd)
-    if pwd_err:
-        return jsonify({"error": pwd_err}), 400
-
     cur_sid = g.current_user.get("_session_id")
     conn = db.get_connection()
     try:
         row = db.get_user_by_id(conn, g.current_user["id"])
-        if not row or not check_password_hash(row["password_hash"], curr):
+        if not row or not nids_security.verify_password(row["password_hash"], curr):
             return jsonify({"error": "Current password is incorrect."}), 400
 
+        pwd_err = validate_password_policy(new_pwd, username=row["username"], email=row["email"])
+        if pwd_err:
+            return jsonify({"error": pwd_err}), 400
+
         conn.execute(
-            "UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?",
-            (generate_password_hash(new_pwd), row["id"]),
+            "UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?",
+            (nids_security.hash_password(new_pwd), db.utc_now_iso(), row["id"]),
         )
-        db.deactivate_user_sessions(conn, row["id"], except_session_id=cur_sid)
+        db.deactivate_user_sessions(conn, row["id"], except_session_id=cur_sid, status="REVOKED", ended_reason="PASSWORD_CHANGED")
         db.add_audit_log(
             conn,
             row["name"],
@@ -489,6 +563,9 @@ def change_password():
             "User changed own password",
             "Low",
             _client_ip(),
+            user_id=row["id"],
+            entity_type="user",
+            entity_id=row["id"],
         )
         conn.commit()
         return jsonify({"success": True}), 200

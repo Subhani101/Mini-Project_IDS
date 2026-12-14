@@ -301,14 +301,14 @@ def test_change_password_revokes_other_sessions(app_ctx, monkeypatch):
     bad = client.post(
         "/api/v1/auth/change-password",
         headers={"Authorization": f"Bearer {s2['token']}"},
-        json={"currentPassword": "wrong", "newPassword": "NewPassword1"},
+        json={"currentPassword": "wrong", "newPassword": "NewPassword1!"},
     )
     assert bad.status_code == 400
 
     ok = client.post(
         "/api/v1/auth/change-password",
         headers={"Authorization": f"Bearer {s2['token']}"},
-        json={"currentPassword": "nids2026", "newPassword": "NewPassword1"},
+        json={"currentPassword": "nids2026", "newPassword": "NewPassword1!"},
     )
     assert ok.status_code == 200
 
@@ -358,18 +358,18 @@ def test_forgot_validate_and_reset_password(app_ctx, monkeypatch):
     # Reset password revokes sessions and clears lockout
     rst = client.post(
         "/api/v1/auth/reset-password",
-        json={"token": raw_token, "password": "ResetPass123"},
+        json={"token": raw_token, "password": "ResetPass123!"},
     )
     assert rst.status_code == 200
     assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {sess['token']}"}).status_code == 401
 
     # Reusing used token fails
     assert client.post("/api/v1/auth/validate-reset-token", json={"token": raw_token}).get_json() == {"valid": False}
-    assert client.post("/api/v1/auth/reset-password", json={"token": raw_token, "password": "ResetPass456"}).status_code == 400
+    assert client.post("/api/v1/auth/reset-password", json={"token": raw_token, "password": "ResetPass456!"}).status_code == 400
 
     # Lockout was cleared, so login with new password works
     clock[0] += 30.0
-    assert client.post("/api/v1/auth/login", json={"email": "analyst01@campus.edu", "password": "ResetPass123"}).status_code == 200
+    assert client.post("/api/v1/auth/login", json={"email": "analyst01@campus.edu", "password": "ResetPass123!"}).status_code == 200
 
     # Expired token is rejected
     monkeypatch.setattr(auth_routes, "_send_reset_email", orig_send)
@@ -412,7 +412,7 @@ def test_admin_create_users_rbac_and_validation(app_ctx):
     ok = client.post(
         "/api/v1/users",
         headers=admin_headers,
-        json={"name": "New Analyst", "email": "new@campus.edu", "role": "Analyst", "password": "Temp1234!"},
+        json={"name": "New Analyst", "email": "new@campus.edu", "role": "Analyst", "password": "Temp1234!@#9"},
     )
     assert ok.status_code == 201
     assert ok.get_json()["role"] == "Analyst"
@@ -430,7 +430,7 @@ def test_admin_create_users_rbac_and_validation(app_ctx):
     dup = client.post(
         "/api/v1/users",
         headers=admin_headers,
-        json={"name": "Dup", "email": "new@campus.edu", "role": "Analyst", "password": "Temp1234!"},
+        json={"name": "Dup", "email": "new@campus.edu", "role": "Analyst", "password": "Temp1234!@#9"},
     )
     assert dup.status_code == 409
 

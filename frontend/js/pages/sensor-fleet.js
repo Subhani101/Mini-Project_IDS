@@ -10,11 +10,14 @@ document.addEventListener('DOMContentLoaded', function () {
   function loadSensors() {
     if (!window.NidsApi) return;
     window.NidsApi.getSensors().then(function (res) {
-      if (!res || !res.ok || !Array.isArray(res.data)) return;
+      if (!res || !res.ok || !Array.isArray(res.data)) {
+        if (res && !res.ok && window.NidsUI) window.NidsUI.showToast(res.error || 'Failed to load sensors.', 'error');
+        return;
+      }
       var online = res.data.filter(function (s) { return s.status === 'Online'; }).length;
       var headerSpan = document.querySelector('.font-code-md.text-code-md.text-on-surface');
       if (headerSpan) {
-        headerSpan.textContent = 'Cluster: ' + online + '/' + res.data.length + ' Nodes Online (Sample data)';
+        headerSpan.textContent = 'Cluster: ' + online + '/' + res.data.length + ' Nodes Online';
       }
     });
   }
@@ -25,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (txt.indexOf('Refresh Telemetry') !== -1) {
       btn.addEventListener('click', function () {
         loadSensors();
-        if (window.NidsUI) window.NidsUI.showToast('Sensor telemetry refreshed (Sample data).', 'info');
+        if (window.NidsUI) window.NidsUI.showToast('Sensor telemetry refreshed.', 'info');
       });
     } else if (txt.indexOf('Cluster Diagnostic Log') !== -1) {
       btn.addEventListener('click', function () {
@@ -49,6 +52,9 @@ document.addEventListener('DOMContentLoaded', function () {
         window.NidsApi.toggleCapture('SEN-01', starting).then(function (r) {
           if (r && r.ok && window.NidsUI) {
             window.NidsUI.showToast('Capture ' + (starting ? 'started' : 'stopped') + ' on SEN-01.', 'success');
+            loadSensors();
+          } else if (r && !r.ok && window.NidsUI) {
+            window.NidsUI.showToast(r.error || 'Capture control failed.', 'error');
           }
         });
       });

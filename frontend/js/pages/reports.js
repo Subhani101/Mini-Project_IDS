@@ -38,8 +38,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
         const result = await window.NidsApi.generateReport(params);
+        if (!result || !result.ok) {
+          throw new Error((result && result.error) || 'Report generation failed.');
+        }
+        const report = result.data || {};
         confirmGenBtn.textContent = 'Generated!';
-        if (window.NidsUI) window.NidsUI.showToast('Report "' + (result.name || params.type) + '" generated (Sample data).');
+        if (window.NidsUI) window.NidsUI.showToast('Report "' + (report.title || report.name || params.type) + '" generated.');
         setTimeout(() => {
           closeModal();
           confirmGenBtn.textContent = 'Generate Report';
@@ -51,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         confirmGenBtn.textContent = 'Error — retry';
         confirmGenBtn.disabled = false;
         confirmGenBtn.classList.remove('opacity-80', 'pointer-events-none');
+        if (window.NidsUI) window.NidsUI.showToast(err.message || 'Report generation failed.', 'error');
       }
     });
   }
@@ -59,14 +64,19 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadReports() {
     if (!window.NidsApi) return;
     try {
-      const reports = await window.NidsApi.getReports();
-      renderReportsTable(reports || []);
+      const res = await window.NidsApi.getReports();
+      const reports = (res && res.ok && Array.isArray(res.data)) ? res.data : [];
+      renderReportsTable(reports);
     } catch (_) { /* keep static HTML fallback */ }
   }
 
   function renderReportsTable(reports) {
     const tbody = document.getElementById('reports-tbody');
-    if (!tbody || !reports.length) return;
+    if (!tbody) return;
+    if (!reports.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-tertiary">No reports generated yet. Use “Generate Report” to create one.</td></tr>';
+      return;
+    }
 
     const canDl = window.NidsAuth && window.NidsAuth.canDownloadReports
       ? window.NidsAuth.canDownloadReports()
@@ -115,10 +125,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const rid = btn.dataset.reportId;
         const fmt = btn.dataset.reportFmt || 'PDF';
         try {
-          await window.NidsApi.downloadReport(rid, fmt);
-          if (window.NidsUI) window.NidsUI.showToast('Download started (Sample data).');
+          const res = await window.NidsApi.downloadReport(rid, fmt);
+          if (!res || !res.ok) throw new Error((res && res.error) || 'Download failed.');
+          if (window.NidsUI) window.NidsUI.showToast('Download started.');
         } catch (err) {
-          if (window.NidsUI) window.NidsUI.showToast(err.message || 'Download failed.');
+          if (window.NidsUI) window.NidsUI.showToast(err.message || 'Download failed.', 'error');
         }
       });
     });
@@ -134,4 +145,96 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   loadReports();
+
+  /* ── Restricted Data Access & Streaming CSV Exports ───────────────────── */
+  const isAdmin = !!(window.NidsAuth && window.NidsAuth.isAdmin && window.NidsAuth.isAdmin());
+  const exportBar = document.getElementById('admin-csv-export-bar');
+  const darForm = document.getElementById('dar-request-form');
+  const darSelect = document.getElementById('dar-resource-select');
+  const darTbody = document.getElementById('dar-requests-tbody');
+
+  if (isAdmin && exportBar) {
+    exportBar.classList.remove('hidden');
+    exportBar.querySelectorAll('[data-csv-export]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await window.NidsApi.downloadExportCsv(btn.dataset.csvExport);
+        if (window.NidsUI) {
+          window.NidsUI.showToast(res && res.ok ? ('Exported ' + btn.dataset.csvExport + '.csv') : ((res && res.error) || 'Export failed.'), res && res.ok ? 'success' : 'error');
+        }
+      });
+    });
+  }
+
+  async function loadDataAccess() {
+    if (!darTbody || !window.NidsApi || typeof window.NidsApi.getDataAccessRequests !== 'function') return;
+    const [resR, reqR] = await Promise.all([
+      window.NidsApi.getDataAccessResources(),
+      window.NidsApi.getDataAccessRequests(),
+    ]);
+    if (!isAdmin && darForm && resR && resR.ok && Array.isArray(resR.data)) {
+      darForm.classList.remove('hidden');
+      if (darSelect) {
+        darSelect.innerHTML = resR.data.map((r) => `<option value="${escTxt(r.id)}">${escTxt(r.resource_code + ' - ' + r.name)}</option>`).join('');
+      }
+    }
+    const reqs = (reqR && reqR.ok && Array.isArray(reqR.data)) ? reqR.data : [];
+    if (!reqs.length) {
+      darTbody.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-tertiary">No data access requests found.</td></tr>';
+      return;
+    }
+    darTbody.innerHTML = reqs.map((d) => `
+      <tr>
+        <td class="px-3 py-2 font-mono">${escTxt(d.id)}</td>
+        <td class="px-3 py-2">${escTxt(d.analyst_name || d.analyst_username)}</td>
+        <td class="px-3 py-2">${escTxt(d.resource_name || d.resource_code)}</td>
+        <td class="px-3 py-2">${escTxt(d.status)}</td>
+        <td class="px-3 py-2 text-[12px] text-tertiary">${d.expires_at ? escTxt(new Date(d.expires_at).toLocaleString()) : '—'}</td>
+        <td class="px-3 py-2 text-right">
+          <div class="inline-flex items-center gap-1.5">
+            ${isAdmin && d.status === 'PENDING' ? `<button class="px-2 py-1 text-xs rounded bg-[#ECFDF5] text-[#065F46]" data-dar-approve="${escTxt(d.id)}">Approve</button><button class="px-2 py-1 text-xs rounded bg-[#FEF3F2] text-[#B42318]" data-dar-reject="${escTxt(d.id)}">Reject</button>` : ''}
+            ${isAdmin && d.status === 'APPROVED' ? `<button class="px-2 py-1 text-xs rounded bg-[#FEF3F2] text-[#B42318]" data-dar-revoke="${escTxt(d.id)}">Revoke</button>` : ''}
+          </div>
+        </td>
+      </tr>`).join('');
+
+    darTbody.querySelectorAll('[data-dar-approve]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const r = await window.NidsApi.approveDataAccessRequest(b.dataset.darApprove, {});
+        if (window.NidsUI) window.NidsUI.showToast(r && r.ok ? 'Access approved.' : ((r && r.error) || 'Failed.'), r && r.ok ? 'success' : 'error');
+        loadDataAccess();
+      });
+    });
+    darTbody.querySelectorAll('[data-dar-reject]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const reason = window.prompt('Rejection reason:');
+        if (!reason) return;
+        const r = await window.NidsApi.rejectDataAccessRequest(b.dataset.darReject, { reason });
+        if (window.NidsUI) window.NidsUI.showToast(r && r.ok ? 'Access rejected.' : ((r && r.error) || 'Failed.'), r && r.ok ? 'success' : 'error');
+        loadDataAccess();
+      });
+    });
+    darTbody.querySelectorAll('[data-dar-revoke]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const reason = window.prompt('Revocation reason:', 'Investigation closed');
+        if (!reason) return;
+        const r = await window.NidsApi.revokeDataAccessRequest(b.dataset.darRevoke, { reason });
+        if (window.NidsUI) window.NidsUI.showToast(r && r.ok ? 'Access revoked.' : ((r && r.error) || 'Failed.'), r && r.ok ? 'success' : 'error');
+        loadDataAccess();
+      });
+    });
+  }
+
+  if (darForm) {
+    darForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const resourceId = darSelect?.value;
+      const requestedDurationHours = Number(document.getElementById('dar-duration')?.value || 4);
+      const reason = document.getElementById('dar-reason')?.value.trim() || '';
+      const r = await window.NidsApi.createDataAccessRequest({ resourceId, requestedDurationHours, reason });
+      if (window.NidsUI) window.NidsUI.showToast(r && r.ok ? 'Access request submitted.' : ((r && r.error) || 'Request failed.'), r && r.ok ? 'success' : 'error');
+      if (r && r.ok) { darForm.reset(); loadDataAccess(); }
+    });
+  }
+
+  loadDataAccess();
 });

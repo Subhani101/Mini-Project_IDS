@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
     auth: [
       { method: 'POST', path: '/auth/login', desc: 'Validate email + password and issue temp OTP session token' },
       { method: 'POST', path: '/auth/otp/verify', desc: 'Verify 6-digit TOTP code and return session token + user object' },
-      { method: 'POST', path: '/auth/register', desc: 'Create Analyst account (simulated in mock state)' },
+      { method: 'POST', path: '/auth/logout', desc: 'Revoke the current session and clear the bearer token' },
       { method: 'POST', path: '/auth/forgot-password', desc: 'Neutral reset trigger issuing expiring token' },
       { method: 'GET / POST', path: '/auth/sessions', desc: 'List active sessions & revoke other devices' },
       { method: 'POST', path: '/auth/otp/reenroll', desc: 'Generate otpauth://totp URI for authenticator enrolment' }
@@ -160,13 +160,15 @@ document.addEventListener('DOMContentLoaded', function () {
       { method: 'GET', path: '/stats/summary', desc: 'Single-source summary: unreviewed, highPriority, attacks, total' },
       { method: 'GET', path: '/alerts', desc: 'Filterable, sortable NSL-KDD alert list' },
       { method: 'GET', path: '/alerts/:id', desc: 'Single alert detail + TreeSHAP / DeepLIFT attributions' },
-      { method: 'POST', path: '/alerts/:id/review', desc: 'Mark Confirmed / False Positive / Revoke and update counts' }
+      { method: 'POST', path: '/alerts/:id/review', desc: 'Mark Confirmed / False Positive / Revoke and update counts' },
+      { method: 'POST', path: '/alerts/:id/quarantine', desc: 'Admin-only emergency quarantine with a mandatory reason' }
     ],
     ml: [
       { method: 'POST', path: '/analyse/file', desc: 'Upload 41-col NSL-KDD CSV (<= 20 MB) for inference' },
       { method: 'GET', path: '/models', desc: 'Retrieve Random Forest, XGBoost, LSTM, Transformer & Ensemble benchmarks' },
       { method: 'POST', path: '/models/active', desc: 'Admin-only active detection model switch + audit entry' },
-      { method: 'POST', path: '/replay/start', desc: 'Start/stop simulated NSL-KDD Test+ stream replay' }
+      { method: 'POST', path: '/monitor/start', desc: 'Admin-only start live capture on a selected interface' },
+      { method: 'POST', path: '/monitor/stop', desc: 'Admin-only stop live capture' }
     ],
     admin: [
       { method: 'GET / POST', path: '/admin/users', desc: 'Admin-only list & create analyst/admin accounts' },

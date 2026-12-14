@@ -199,7 +199,11 @@ document.addEventListener('DOMContentLoaded', function () {
           setText('admin-latest-audit', d.recentAudit[0].action + ' · ' + d.recentAudit[0].actor);
         }
       }
-      var alerts = alRes && alRes.ok && Array.isArray(alRes.data) ? alRes.data : [];
+      var alerts = [];
+      if (alRes && alRes.ok && alRes.data) {
+        if (Array.isArray(alRes.data)) alerts = alRes.data;
+        else if (Array.isArray(alRes.data.alerts)) alerts = alRes.data.alerts;
+      }
       var footerEl = document.getElementById('overview-events-footer');
       if (footerEl) {
         footerEl.textContent = alerts.length
@@ -283,4 +287,23 @@ document.addEventListener('DOMContentLoaded', function () {
       loadMonitorCard();
     }
   });
+
+  if (isAdmin && window.NidsApi && typeof window.NidsApi.openAdminEventsStream === 'function') {
+    var refreshSnapshot = function () {
+      window.NidsApi.getAdminDashboardSnapshot().then(function (r) {
+        if (r && r.ok && r.data) {
+          loadOverview(currentRange);
+          loadMonitorCard();
+        }
+      });
+    };
+    refreshSnapshot();
+    var adminStream = window.NidsApi.openAdminEventsStream({
+      onReconnect: refreshSnapshot,
+      onEvent: function () { refreshSnapshot(); },
+    });
+    window.addEventListener('beforeunload', function () {
+      if (adminStream) adminStream.close();
+    });
+  }
 });

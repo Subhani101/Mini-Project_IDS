@@ -17,9 +17,13 @@
 
   function getConfig() {
     var c = window.NidsConfig || {};
+    var base = c.API_BASE_URL || API_BASE_URL;
+    if (typeof window !== 'undefined' && window.location && window.location.port === '8000' && /127\.0\.0\.1:5000|localhost:5000/.test(base)) {
+      base = '/api/v1';
+    }
     return {
       USE_MOCK: typeof c.USE_MOCK === 'boolean' ? c.USE_MOCK : USE_MOCK,
-      API_BASE_URL: c.API_BASE_URL || API_BASE_URL,
+      API_BASE_URL: base,
     };
   }
 
@@ -51,6 +55,12 @@
         return r.json().catch(function () { return {}; }).then(function (payload) {
           if (!r.ok) {
             var detail = payload.error || payload.message || r.statusText || 'Request failed';
+            if (r.status === 403 && payload.code === 'PASSWORD_CHANGE_REQUIRED') {
+              if (window.location.pathname.indexOf('profile.html') === -1) {
+                if (window.NidsAuth) window.NidsAuth.setFlashToast('Password change required before continuing.', 'info');
+                window.location.href = (window.location.pathname.indexOf('/pages/') !== -1 ? 'profile.html' : 'pages/profile.html') + '?forcePasswordChange=1';
+              }
+            }
             if (r.status === 401 && path.indexOf('/auth/login') !== 0 && path.indexOf('/auth/otp/') !== 0 && path.indexOf('/auth/forgot-password') !== 0 && path.indexOf('/auth/validate-reset-token') !== 0 && path.indexOf('/auth/reset-password') !== 0) {
               if (window.NidsAuth) {
                 window.NidsAuth.clearSession();
@@ -373,11 +383,16 @@
       });
     },
 
+    logout: function () {
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/logout', {});
+      return wait(60).then(function () { return ok({ loggedOut: true }); });
+    },
+
     verifyOtp: function (otpSessionToken, otp) {
       if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/otp/verify', { otpSessionToken: otpSessionToken, otp: otp });
       return wait().then(ensureMockState).then(function (s) {
-        if (!tempToken) return fail('Session expired. Please sign in again.');
-        if (String(code || '').trim() !== String(s.mockOtp)) {
+        if (!otpSessionToken) return fail('Session expired. Please sign in again.');
+        if (String(otp || '').trim() !== String(s.mockOtp)) {
           return fail('Invalid 6-digit verification code.');
         }
         var pending = window.NidsAuth ? window.NidsAuth.getPendingOtp() : null;
@@ -544,6 +559,10 @@
     getAlerts: function (filters) {
       var qs = filters ? '?' + new URLSearchParams(filters).toString() : '';
       return realFetch('GET', '/alerts' + qs);
+    },
+
+    createAlert: function (payload) {
+      return realFetch('POST', '/alerts', payload);
     },
 
     getAlert: function (id) {
@@ -770,7 +789,33 @@
     },
 
     downloadReport: function (reportId, format) {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/reports/' + encodeURIComponent(reportId) + '/download?format=' + encodeURIComponent(format));
+      if (!getConfig().USE_MOCK) {
+        var url = getConfig().API_BASE_URL.replace(/\/$/, '') + '/reports/' + encodeURIComponent(reportId) + '/download?format=' + encodeURIComponent(format || 'PDF');
+        return fetch(url, { headers: authHeaders() })
+          .then(function (r) {
+            if (!r.ok) {
+              return r.json().catch(function () { return {}; }).then(function (payload) {
+                throw new Error(payload.error || ('HTTP ' + r.status));
+              });
+            }
+            var disposition = r.headers.get('Content-Disposition') || '';
+            var match = /filename="?([^";]+)"?/i.exec(disposition);
+            var filename = match ? match[1] : (reportId + '.' + String(format || 'pdf').toLowerCase());
+            return r.blob().then(function (blob) {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+              return ok({ filename: filename, downloaded: true });
+            });
+          })
+          .catch(function (err) {
+            return fail('Download failed: ' + (err && err.message ? err.message : 'network error'));
+          });
+      }
       return wait(120).then(ensureMockState).then(function (s) {
         if (!window.NidsAuth || !window.NidsAuth.canDownloadReports()) {
           return fail('Not authorised: report download access has not been granted for your account.');
@@ -779,6 +824,19 @@
         saveMockState();
         return ok({ filename: reportId + '.' + (format || 'csv').toLowerCase(), content: 'id,timestamp,attack_type,src_ip,dst_ip,confidence\nALT-1042,2026-11-27T11:38:22Z,DoS,192.168.14.82,10.0.1.5,0.97\n' });
       });
+    },
+
+    /* ── Safe Demo Scenarios ── */
+    runDemoScenario: function (scenarioId) {
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/demo/scenarios/' + encodeURIComponent(scenarioId) + '/run', {});
+      return wait(250).then(function () {
+        return ok({ alert_id: null, priority: 'None', explanation: 'Demo scenarios require the real backend.' });
+      });
+    },
+
+    resetDemoData: function () {
+      if (!getConfig().USE_MOCK) return realFetch('POST', '/demo/reset', {});
+      return wait(120).then(function () { return ok({ cleared: 0 }); });
     },
 
     /* ── Users & Audit (Admin only) ── */
@@ -819,9 +877,24 @@
       });
     },
 
-    /* Public self-registration (prototype onboarding; creates Analyst account in mock mode) */
+    /* Public self-registration is disabled for security; the form submits an
+       analyst access request to the public contact endpoint instead. */
     registerAccount: function (payload) {
-      if (!getConfig().USE_MOCK) return realFetch('POST', '/auth/register', payload);
+      if (!getConfig().USE_MOCK) {
+        var p = payload || {};
+        var name = String(p.name || '').trim();
+        var email = String(p.email || '').trim();
+        var shift = String(p.shift || '').trim();
+        return realFetch('POST', '/contact', {
+          name: name,
+          email: email,
+          subject: 'Analyst access request',
+          message: 'Analyst account requested by ' + name + ' <' + email + '>. Shift preference: ' + (shift || 'not specified') + '.',
+        }).then(function (res) {
+          if (!res || !res.ok) return res;
+          return ok({ requestSubmitted: true, message: (res.data && res.data.message) || 'Access request submitted.' });
+        });
+      }
       return wait().then(ensureMockState).then(function (s) {
         var email = String((payload && payload.email) || '').trim().toLowerCase();
         var name = String((payload && payload.name) || '').trim();
@@ -893,7 +966,19 @@
     },
 
     getAuditLogs: function (filters) {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/admin/audit');
+      if (!getConfig().USE_MOCK) {
+        var qs = '';
+        if (filters) {
+          var p = new URLSearchParams();
+          if (filters.action) p.set('action', filters.action);
+          if (filters.user) p.set('user', filters.user);
+          if (filters.from) p.set('from', filters.from);
+          if (filters.to) p.set('to', filters.to);
+          var s = p.toString();
+          if (s) qs = '?' + s;
+        }
+        return realFetch('GET', '/admin/audit' + qs);
+      }
       return wait().then(ensureMockState).then(function (s) {
         if (!window.NidsAuth || !window.NidsAuth.isAdmin()) return fail('Not authorised.');
         var list = s.audit.slice();
@@ -1097,6 +1182,214 @@
 
     saveMonitorSettings: function (patch) {
       return realFetch('PUT', '/monitor/settings', patch);
+    },
+
+    /* ── Auth Heartbeat & Profile ─────────────────────────────────── */
+    getMe: function () {
+      return realFetch('GET', '/auth/me');
+    },
+
+    heartbeat: function () {
+      return realFetch('POST', '/auth/heartbeat', {});
+    },
+
+    /* ── Admin: Analyst Management & Sessions ─────────────────────── */
+    getAnalysts: function (params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/admin/analysts' + qs);
+    },
+
+    createAnalyst: function (payload) {
+      return realFetch('POST', '/admin/analysts', payload);
+    },
+
+    getAnalyst: function (id) {
+      return realFetch('GET', '/admin/analysts/' + encodeURIComponent(id));
+    },
+
+    updateAnalyst: function (id, patch) {
+      return realFetch('PUT', '/admin/analysts/' + encodeURIComponent(id), patch);
+    },
+
+    setAnalystStatus: function (id, status) {
+      return realFetch('PATCH', '/admin/analysts/' + encodeURIComponent(id) + '/status', { status: status });
+    },
+
+    resetAnalystPassword: function (id) {
+      return realFetch('POST', '/admin/analysts/' + encodeURIComponent(id) + '/reset-password', {});
+    },
+
+    getAnalystActivity: function (id, params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/admin/analysts/' + encodeURIComponent(id) + '/activity' + qs);
+    },
+
+    getAnalystSessions: function (id) {
+      return realFetch('GET', '/admin/analysts/' + encodeURIComponent(id) + '/sessions');
+    },
+
+    getAnalystStatistics: function (id) {
+      return realFetch('GET', '/admin/analysts/' + encodeURIComponent(id) + '/statistics');
+    },
+
+    revokeSession: function (sessionId) {
+      return realFetch('POST', '/admin/sessions/' + encodeURIComponent(sessionId) + '/revoke', {});
+    },
+
+    /* ── Incidents, Tasks & Responses ─────────────────────────────── */
+    getIncidentQueue: function (params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/incidents' + qs);
+    },
+
+    createIncident: function (payload) {
+      return realFetch('POST', '/incidents', payload);
+    },
+
+    getIncidentDetail: function (id) {
+      return realFetch('GET', '/incidents/' + encodeURIComponent(id));
+    },
+
+    assignIncident: function (id, payload) {
+      return realFetch('POST', '/incidents/' + encodeURIComponent(id) + '/assign', payload);
+    },
+
+    updateIncidentStatus: function (id, payload) {
+      return realFetch('PATCH', '/incidents/' + encodeURIComponent(id) + '/status', payload);
+    },
+
+    reopenIncident: function (id, payload) {
+      return realFetch('POST', '/incidents/' + encodeURIComponent(id) + '/reopen', payload);
+    },
+
+    createIncidentTask: function (id, payload) {
+      return realFetch('POST', '/incidents/' + encodeURIComponent(id) + '/tasks', payload);
+    },
+
+    updateIncidentTask: function (id, taskId, payload) {
+      return realFetch('PATCH', '/incidents/' + encodeURIComponent(id) + '/tasks/' + encodeURIComponent(taskId), payload);
+    },
+
+    submitIncidentResponse: function (id, payload) {
+      return realFetch('POST', '/incidents/' + encodeURIComponent(id) + '/responses', payload);
+    },
+
+    getIncidentResponses: function (id) {
+      return realFetch('GET', '/incidents/' + encodeURIComponent(id) + '/responses');
+    },
+
+    getIncidentHistory: function (id) {
+      return realFetch('GET', '/incidents/' + encodeURIComponent(id) + '/history');
+    },
+
+    /* ── Restricted Data Access ───────────────────────────────────── */
+    getDataAccessResources: function () {
+      return realFetch('GET', '/data-access/resources');
+    },
+
+    getDataAccessRequests: function (params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/data-access/requests' + qs);
+    },
+
+    createDataAccessRequest: function (payload) {
+      return realFetch('POST', '/data-access/requests', payload);
+    },
+
+    approveDataAccessRequest: function (id, payload) {
+      return realFetch('POST', '/admin/data-access/' + encodeURIComponent(id) + '/approve', payload || {});
+    },
+
+    rejectDataAccessRequest: function (id, payload) {
+      return realFetch('POST', '/admin/data-access/' + encodeURIComponent(id) + '/reject', payload || {});
+    },
+
+    revokeDataAccessRequest: function (id, payload) {
+      return realFetch('POST', '/admin/data-access/' + encodeURIComponent(id) + '/revoke', payload || {});
+    },
+
+    /* ── Audit Integrity, Notifications, Dashboard Snapshot & SSE ─── */
+    verifyAuditLogs: function () {
+      return realFetch('GET', '/admin/audit-logs/verify');
+    },
+
+    getNotifications: function (params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/notifications' + qs);
+    },
+
+    markNotificationRead: function (id) {
+      return realFetch('PATCH', '/notifications/' + encodeURIComponent(id) + '/read', {});
+    },
+
+    getAdminDashboardSnapshot: function () {
+      return realFetch('GET', '/admin/dashboard/snapshot');
+    },
+
+    openAdminEventsStream: function (handlers) {
+      var cb = handlers || {};
+      var closed = false;
+      var es = null;
+      var retryMs = 1500;
+      var lastEventId = 0;
+      var base = getConfig().API_BASE_URL.replace(/\/$/, '');
+
+      function connect() {
+        if (closed || typeof window.EventSource !== 'function') return;
+        var tok = window.NidsAuth ? window.NidsAuth.getToken() : sessionStorage.getItem('nids_token');
+        var url = base + '/admin/events?token=' + encodeURIComponent(tok || '') + '&lastEventId=' + encodeURIComponent(lastEventId);
+        es = new EventSource(url);
+        es.onopen = function () {
+          retryMs = 1500;
+          if (cb.onReconnect) cb.onReconnect();
+        };
+        ['login', 'logout', 'session_expired', 'session_revoked', 'account_deactivated',
+         'incident_created', 'incident_assigned', 'incident_status_changed',
+         'response_submitted', 'task_completed', 'task_overdue',
+         'access_request_created', 'access_approved', 'access_rejected', 'access_revoked', 'access_expired'].forEach(function (evName) {
+          es.addEventListener(evName, function (ev) {
+            if (ev.lastEventId) lastEventId = Number(ev.lastEventId) || lastEventId;
+            try { if (cb.onEvent) cb.onEvent(evName, JSON.parse(ev.data || '{}')); } catch (e) {}
+          });
+        });
+        es.onerror = function () {
+          if (es) { es.close(); es = null; }
+          if (!closed) {
+            setTimeout(connect, retryMs);
+            retryMs = Math.min(30000, retryMs * 2);
+          }
+        };
+      }
+
+      connect();
+      return {
+        close: function () {
+          closed = true;
+          if (es) { es.close(); es = null; }
+        },
+      };
+    },
+
+    downloadExportCsv: function (exportKey, params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      var url = getConfig().API_BASE_URL.replace(/\/$/, '') + '/admin/exports/' + exportKey + qs;
+      return fetch(url, { headers: authHeaders() })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.blob();
+        })
+        .then(function (blob) {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = exportKey + '.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          return ok({ downloaded: true });
+        })
+        .catch(function (err) {
+          return fail('Export failed: ' + (err && err.message ? err.message : 'Network error'));
+        });
     },
   };
 })();

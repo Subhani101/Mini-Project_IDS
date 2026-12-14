@@ -8,11 +8,25 @@ Final-year student project for network intrusion detection and explainable traff
 - **`scripts/`** — Utility scripts (kept separate).
 - **Backend / ML** — To be built separately in Python (Flask + scikit-learn / PyTorch).
 
-## Quick Start (Frontend)
+## Quick Start
+
+### Recommended: start backend + frontend together (Windows PowerShell)
+
+```powershell
+cd backend
+.\start_all.ps1
+```
+
+The launcher creates the virtual environment, installs dependencies, starts the Flask API on
+`http://127.0.0.1:5000`, and serves the frontend with an `/api/*` reverse proxy on
+`http://localhost:8000`.
+
+### Frontend only (backend already running)
 
 ```bash
 cd frontend
-python -m http.server 8000
+python serve.py
 ```
 
-Visit `http://localhost:8000` in your browser.
+Visit `http://localhost:8000` in your browser. `serve.py` proxies `/api/*` to the Flask backend,
+so the real frontend works without CORS or hard-coded ports.

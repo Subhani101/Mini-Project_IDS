@@ -205,5 +205,32 @@ document.addEventListener('DOMContentLoaded', function () {
   var urlStatus = new URLSearchParams(window.location.search).get('status');
   if (urlStatus && statusSelect) statusSelect.value = urlStatus;
 
+  var manualPanel = document.getElementById('admin-manual-alert-panel');
+  var manualForm = document.getElementById('manual-alert-form');
+  if (manualPanel && window.NidsAuth && window.NidsAuth.isAdmin && window.NidsAuth.isAdmin()) {
+    manualPanel.classList.remove('hidden');
+    if (manualForm) {
+      manualForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var payload = {
+          attack_type: document.getElementById('ma-type').value,
+          confidence: Number(document.getElementById('ma-conf').value || 0.9),
+          source_ip: document.getElementById('ma-src').value.trim(),
+          dest_ip: document.getElementById('ma-dst').value.trim(),
+          analyst_note: document.getElementById('ma-note').value.trim(),
+        };
+        window.NidsApi.createAlert(payload).then(function (r) {
+          if (window.NidsUI) {
+            window.NidsUI.showToast(r && r.ok ? ('Alert #' + r.data.id + ' created.') : ((r && r.error) || 'Failed to create alert.'), r && r.ok ? 'success' : 'error');
+          }
+          if (r && r.ok) {
+            manualForm.reset();
+            loadAlerts();
+          }
+        });
+      });
+    }
+  }
+
   loadAlerts();
 });

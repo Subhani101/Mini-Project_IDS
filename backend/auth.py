@@ -70,7 +70,7 @@ def extract_bearer_token() -> Optional[str]:
     if auth_header.startswith("Bearer "):
         return auth_header[7:].strip()
     # EventSource cannot easily set custom headers; allow ?token= only on SSE stream routes.
-    if request.path.endswith("/monitor/stream") and request.args.get("token"):
+    if (request.path.endswith("/monitor/stream") or request.path.endswith("/admin/events")) and request.args.get("token"):
         return request.args.get("token", "").strip()
     return None
 
@@ -100,7 +100,7 @@ def get_authenticated_user_with_reason() -> Tuple[Optional[Dict[str, Any]], str]
         last_active_at = sess["last_active_at"]
 
         if created_at is not None and (now - float(created_at)) > config.SESSION_MAX_SECONDS:
-            db.deactivate_session(conn, sid)
+            db.deactivate_session(conn, sid, status="EXPIRED", ended_reason="MAX_LIFETIME")
             user_row = db.get_user_by_id(conn, user_id)
             actor = user_row["name"] if user_row else user_id
             role = user_row["role"] if user_row else "Unknown"
@@ -114,12 +114,16 @@ def get_authenticated_user_with_reason() -> Tuple[Optional[Dict[str, Any]], str]
                 "Session exceeded maximum lifetime",
                 "Low",
                 request.remote_addr or "127.0.0.1",
+                user_id=user_id,
+                entity_type="session",
+                entity_id=sid,
             )
+            db.publish_sse_event(conn, "session_expired", {"user_id": user_id, "session_id": sid})
             conn.commit()
             return None, "Session expired. Please sign in again."
 
         if last_active_at is None or (now - float(last_active_at)) > config.SESSION_IDLE_SECONDS:
-            db.deactivate_session(conn, sid)
+            db.deactivate_session(conn, sid, status="EXPIRED", ended_reason="IDLE_TIMEOUT")
             user_row = db.get_user_by_id(conn, user_id)
             actor = user_row["name"] if user_row else user_id
             role = user_row["role"] if user_row else "Unknown"
@@ -133,7 +137,11 @@ def get_authenticated_user_with_reason() -> Tuple[Optional[Dict[str, Any]], str]
                 "Session expired due to inactivity",
                 "Low",
                 request.remote_addr or "127.0.0.1",
+                user_id=user_id,
+                entity_type="session",
+                entity_id=sid,
             )
+            db.publish_sse_event(conn, "session_expired", {"user_id": user_id, "session_id": sid})
             conn.commit()
             return None, "Session expired due to inactivity. Please sign in again."
 
@@ -156,12 +164,21 @@ def get_authenticated_user() -> Optional[Dict[str, Any]]:
     return user
 
 
+def _password_change_blocked(user: Dict[str, Any]) -> bool:
+    if not user.get("mustChangePassword"):
+        return False
+    allowed = ("/auth/change-password", "/auth/logout", "/auth/me", "/auth/heartbeat")
+    return not any(request.path.endswith(p) for p in allowed)
+
+
 def require_auth(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
         user, err = get_authenticated_user_with_reason()
         if not user:
             return jsonify({"error": err}), 401
+        if _password_change_blocked(user):
+            return jsonify({"error": "Password change required.", "code": "PASSWORD_CHANGE_REQUIRED"}), 403
         g.current_user = user
         return fn(*args, **kwargs)
 
@@ -174,6 +191,8 @@ def require_admin(fn):
         user, err = get_authenticated_user_with_reason()
         if not user:
             return jsonify({"error": err}), 401
+        if _password_change_blocked(user):
+            return jsonify({"error": "Password change required.", "code": "PASSWORD_CHANGE_REQUIRED"}), 403
         if user.get("role") != "Admin":
             return jsonify({"error": "Not authorised: Admin role required."}), 403
         g.current_user = user

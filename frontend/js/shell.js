@@ -151,12 +151,6 @@
             '<svg style="width:20px;height:20px" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>' +
           '</button>' +
           '<h1 class="text-[16px] font-semibold text-[#101828] tracking-tight whitespace-nowrap">' + esc(pageTitle) + '</h1>' +
-          '<span class="text-[#D9DEE5] nids-topbar-gateway">|</span>' +
-          '<div class="nids-topbar-gateway flex items-center gap-2 text-[13px] text-[#475467] bg-[#F2F4F7] border border-[#E4E7EC] px-2.5 py-1 rounded-[4px] whitespace-nowrap">' +
-            '<svg style="width:15px;height:15px;flex-shrink:0" class="nids-icon text-[#475467]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="14" width="20" height="6" rx="2"/><line x1="6" y1="10" x2="6" y2="14"/><line x1="12" y1="6" x2="12" y2="14"/><line x1="18" y1="10" x2="18" y2="14"/></svg>' +
-            '<span class="font-medium text-[#101828]">' + esc(gwName) + '</span>' +
-            '<span class="text-[#64748B]">(' + esc(gwIface) + ')</span>' +
-          '</div>' +
         '</div>' +
         '<div class="flex items-center gap-4 shrink-0 overflow-visible">' +
           '<a href="live-monitoring.html" id="topbar-monitoring-pill" class="nids-topbar-monitoring hidden items-center gap-2 px-2.5 py-1 rounded-[4px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] whitespace-nowrap no-underline">' +

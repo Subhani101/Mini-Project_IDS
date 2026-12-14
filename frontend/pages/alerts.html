@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="../css/responsive.css" />
     <link rel="stylesheet" href="../css/monitoring.css" />
     <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
   </head>
   <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="alerts">
     <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
@@ -122,12 +122,29 @@
               </div>
             </div>
           </div>
+          <!-- Admin Manual Alert Entry -->
+          <section class="hidden mt-5 bg-white rounded-[6px] border border-[#D9DEE5] p-4" id="admin-manual-alert-panel">
+            <h2 class="text-[14px] font-semibold text-[#101828] mb-3">Manual Alert Entry (Admin)</h2>
+            <form class="grid grid-cols-1 md:grid-cols-6 gap-2 items-end" id="manual-alert-form">
+              <select class="nids-select px-2.5 text-[13px] border border-[#D9DEE5] rounded" id="ma-type">
+                <option value="Probe">Probe (0.4)</option>
+                <option value="DoS" selected>DoS (0.7)</option>
+                <option value="R2L">R2L (0.8)</option>
+                <option value="U2R">U2R (1.0)</option>
+              </select>
+              <input class="nids-input px-2.5 text-[13px] border border-[#D9DEE5] rounded" id="ma-conf" type="number" step="0.01" min="0.01" max="1" value="0.90" placeholder="Confidence" required />
+              <input class="nids-input px-2.5 text-[13px] border border-[#D9DEE5] rounded" id="ma-src" type="text" placeholder="Source IP (e.g. 10.0.0.5)" required />
+              <input class="nids-input px-2.5 text-[13px] border border-[#D9DEE5] rounded" id="ma-dst" type="text" placeholder="Dest IP (e.g. 192.168.1.10)" required />
+              <input class="nids-input px-2.5 text-[13px] border border-[#D9DEE5] rounded" id="ma-note" type="text" placeholder="Note / reason" />
+              <button class="h-9 px-3 rounded bg-[#1D4ED8] text-white text-[13px] font-medium hover:bg-[#1E40AF]" type="submit">Create Alert</button>
+            </form>
+          </section>
         </div>
       </main>
     </div>
 
     <script src="../js/api.js"></script>
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
     <script src="../js/auth.js"></script>
     <script src="../js/components.js"></script>
     <script src="../js/main.js"></script>

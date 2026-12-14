@@ -42,7 +42,7 @@ try {
 }
 
 Write-Host "Launching frontend server on http://localhost:8000 in a new window..."
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd `"$FrontendDir`"; `"$VenvPy`" -m http.server 8000"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd `"$FrontendDir`"; `"$VenvPy`" serve.py"
 
 if (-not $env:NIDS_SECRET_KEY) {
     $env:NIDS_SECRET_KEY = (& $VenvPy -c "import secrets; print(secrets.token_hex(32))")

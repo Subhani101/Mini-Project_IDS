@@ -1,6 +1,7 @@
 /**
- * Operator Onboarding & Registration page logic (js/pages/register.js)
- * Validates password complexity and persists new Analyst account via NidsApi.registerAccount().
+ * Operator onboarding / access-request page logic (js/pages/register.js)
+ * Validates input and submits an Analyst access request via NidsApi.registerAccount().
+ * Public self-registration is disabled in the real backend for security.
  */
 document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && window.NidsAuth.isLoggedIn()) {
@@ -107,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (pw !== cf) return showError('Passwords do not match.');
 
       if (submitBtn) submitBtn.disabled = true;
-      if (btnText) btnText.textContent = 'Creating account...';
+      if (btnText) btnText.textContent = 'Requesting access...';
 
       var res = await window.NidsApi.registerAccount({
         name: name,
@@ -117,14 +118,20 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       if (submitBtn) submitBtn.disabled = false;
-      if (btnText) btnText.textContent = 'Create Analyst Account';
+      if (btnText) btnText.textContent = 'Submit Access Request';
 
       if (!res || !res.ok) {
         return showError((res && res.error) || 'Unable to register account.');
       }
 
       if (window.NidsAuth) {
-        window.NidsAuth.setFlashToast('Account created for ' + email + '. Sign in to verify OTP.', 'success');
+        var submitted = !!(res.data && res.data.requestSubmitted);
+        window.NidsAuth.setFlashToast(
+          submitted
+            ? 'Access request submitted for ' + email + '. An administrator will review it.'
+            : 'Account created for ' + email + '. Sign in to verify OTP.',
+          'success'
+        );
       }
       window.location.href = 'login.html';
     });

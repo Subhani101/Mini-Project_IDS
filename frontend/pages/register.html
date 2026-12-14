@@ -38,10 +38,10 @@
         <div class="mb-5">
           <div class="flex items-center justify-between gap-2 mb-1">
             <h2 class="text-[20px] font-semibold text-[#101828] tracking-tight">Operator Onboarding</h2>
-            <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-mono font-semibold bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">Prototype Mode</span>
+            <span class="px-2 py-0.5 rounded-[4px] text-[11px] font-mono font-semibold bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">Access Request</span>
           </div>
           <p class="text-[13px] text-[#475467] leading-relaxed">
-            Register an Analyst account for this browser session (persisted locally via <code>sessionStorage</code> while <code>USE_MOCK = true</code>).
+            Submit an Analyst access request. An administrator reviews requests and creates the account; self-registration is disabled for security.
           </p>
         </div>
 
@@ -96,7 +96,7 @@
           </div>
 
           <button type="submit" id="reg-submit-btn" class="nids-btn-primary w-full">
-            <span id="reg-btn-text">Create Analyst Account</span>
+            <span id="reg-btn-text">Submit Access Request</span>
           </button>
         </form>
 
@@ -116,7 +116,7 @@
       </div>
     </footer>
 
-    <script src="../js/config.js"></script>
+    <script src="../js/config.js?v=2"></script>
     <script src="../js/components.js"></script>
     <script src="../js/auth.js"></script>
     <script src="../js/api.js"></script>
