@@ -176,3 +176,45 @@ def test_real_pipeline_with_loaded_model_and_review_and_csv(client_env):
     assert up.status_code == 200
     assert up.get_json()["alerts_created"] == 1
     assert up.get_json()["allowed_count"] == 1
+
+
+def test_monitor_flows_pagination_and_filtering_and_interface_ip(client_env):
+    client, _ = client_env
+    tok = _login(client, "admin@campus.edu", "admin2026")
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    # Verify interface selection updates monitor/status IPv4 immediately
+    ifaces = client.get("/api/v1/interfaces", headers=headers).get_json()
+    assert len(ifaces) >= 1
+    chosen = ifaces[-1]
+    sel = client.post("/api/v1/monitor/interface", headers=headers, json={"interface": chosen["name"]})
+    assert sel.status_code == 200
+    st = client.get("/api/v1/monitor/status", headers=headers).get_json()
+    assert st["interface"] == chosen["name"]
+    assert st["interface_ip"] == chosen.get("IPv4", "")
+
+    # Populate real flow entries via process_flow_batch
+    monitor_service.process_flow_batch(
+        [
+            {"src_ip": "10.0.0.1", "dst_ip": "10.0.0.2", "src_port": 1111, "dst_port": 80, "protocol": "TCP", "packets": 3, "bytes": 180, "tcp_flags": {"SYN": 1, "ACK": 2}},
+            {"src_ip": "10.0.0.3", "dst_ip": "10.0.0.4", "src_port": 2222, "dst_port": 53, "protocol": "UDP", "packets": 2, "bytes": 120, "tcp_flags": {}},
+            {"src_ip": "10.0.0.1", "dst_ip": "10.0.0.5", "src_port": 3333, "dst_port": 443, "protocol": "TCP", "packets": 4, "bytes": 240, "tcp_flags": {"SYN": 1, "ACK": 3}},
+        ],
+        local_ip="10.0.0.2",
+    )
+
+    # Backward-compatible unpaginated call returns a list
+    flat = client.get("/api/v1/monitor/flows?limit=10", headers=headers)
+    assert flat.status_code == 200
+    assert isinstance(flat.get_json(), list)
+    assert len(flat.get_json()) >= 3
+
+    # Paginated + filtered call
+    paged = client.get("/api/v1/monitor/flows?page=1&perPage=1&ip=10.0.0.1&protocol=TCP", headers=headers)
+    assert paged.status_code == 200
+    body = paged.get_json()
+    assert body["page"] == 1
+    assert body["perPage"] == 1
+    assert body["total"] >= 2
+    assert len(body["flows"]) == 1
+    assert body["flows"][0]["protocol"] == "TCP"

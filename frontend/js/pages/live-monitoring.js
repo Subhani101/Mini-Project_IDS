@@ -1,7 +1,7 @@
 /**
- * Live Network Monitoring page logic (real backend only, zero mock/simulation).
- * Displays real API errors with URL, real detector status (no_detector_loaded),
- * and real capture scope (local_host_only | network_visible).
+ * Live Network Monitoring page logic (real backend data only).
+ * Displays compact traffic counters, paginated Recent Captured Flows table,
+ * row-click flow details, and clean user-friendly error states.
  */
 document.addEventListener('DOMContentLoaded', function () {
   if (window.NidsAuth && !window.NidsAuth.requireAuth()) return;
@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var isAdmin = !!(window.NidsAuth && window.NidsAuth.isAdmin());
   var el = window.NidsUI.el;
 
-  var detectorBanner = document.getElementById('mon-detector-banner');
   var alertBanner = document.getElementById('mon-alert-banner');
   var alertBannerText = document.getElementById('mon-alert-banner-text');
   var skeletonEl = document.getElementById('mon-loading-skeleton');
@@ -20,8 +19,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var statusText = document.getElementById('mon-status-text');
   var ifaceText = document.getElementById('mon-iface-text');
   var settingsLink = document.getElementById('mon-settings-link');
-  var scopeBadge = document.getElementById('mon-scope-badge');
-  var detectorBadge = document.getElementById('mon-detector-badge');
 
   var adminControls = document.getElementById('mon-admin-controls');
   var analystNote = document.getElementById('mon-analyst-note');
@@ -38,9 +35,12 @@ document.addEventListener('DOMContentLoaded', function () {
   var flowsTbody = document.getElementById('mon-flows-tbody');
   var flowsEmpty = document.getElementById('mon-flows-empty');
   var flowsCountLabel = document.getElementById('mon-flows-count-label');
+  var prevBtn = document.getElementById('mon-flows-prev');
+  var nextBtn = document.getElementById('mon-flows-next');
+  var pageInfo = document.getElementById('mon-flows-page-info');
 
-  var feedList = document.getElementById('mon-feed-list');
-  var feedEmpty = document.getElementById('mon-feed-empty');
+  var flowModal = document.getElementById('mon-flow-modal');
+  var flowModalBody = document.getElementById('mon-flow-modal-body');
 
   if (adminControls) adminControls.classList.toggle('hidden', !isAdmin);
   if (analystNote) analystNote.classList.toggle('hidden', isAdmin);
@@ -48,10 +48,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var currentStatus = null;
   var flowsBuffer = [];
-  var alertsFeed = [];
+  var totalFlows = 0;
+  var currentPage = 1;
+  var perPage = 20;
   var tablePaused = false;
   var waitingAction = false;
+  var backendUnreachable = false;
   var streamHandle = null;
+  var filterTimer = null;
 
   function formatDuration(sec) {
     var s = Math.max(0, Math.floor(Number(sec || 0)));
@@ -68,14 +72,6 @@ document.addEventListener('DOMContentLoaded', function () {
     return String(d.getHours()).padStart(2, '0') + ':' +
       String(d.getMinutes()).padStart(2, '0') + ':' +
       String(d.getSeconds()).padStart(2, '0');
-  }
-
-  function priorityBadge(prio) {
-    var p = prio || 'Low';
-    var cls = 'nids-badge nids-badge-low';
-    if (p === 'High') cls = 'nids-badge nids-badge-high';
-    else if (p === 'Medium') cls = 'nids-badge nids-badge-medium';
-    return el('span', { className: cls, text: p });
   }
 
   function setButtonLoading(btn, isLoading, label) {
@@ -95,26 +91,40 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  function markBackendUnreachable() {
+    backendUnreachable = true;
+    showErrorBanner('Monitoring service is currently unavailable. Please verify the backend is running.');
+    if (statusPill) statusPill.className = 'nids-status-pill nids-status-pill--error';
+    if (statusIcon) statusIcon.textContent = '✕';
+    if (statusText) statusText.textContent = 'Unavailable';
+    if (connDot) connDot.className = 'w-2 h-2 rounded-full bg-[#B42318]';
+    if (connText) connText.textContent = 'Disconnected';
+    if (startBtn) startBtn.disabled = true;
+    if (stopBtn) stopBtn.disabled = true;
+  }
+
   function renderStatus(st) {
-    if (!st) return;
+    if (!st || typeof st !== 'object') return;
+    backendUnreachable = false;
     currentStatus = st;
     var state = st.state || st.monitoring || 'stopped';
-    var detStatus = st.detector_status || 'no_detector_loaded';
-    var isRunning = state === 'running' || state === 'no_detector_loaded' || state === 'starting';
+    var isRunning = state === 'running' || state === 'starting';
 
-    var pillLabel = 'Idle';
+    var pillLabel = 'Stopped';
     var pillCls = 'nids-status-pill';
     var iconSym = '■';
     if (state === 'running') {
-      pillLabel = 'Monitoring is active';
+      pillLabel = 'Monitoring active';
       pillCls = 'nids-status-pill nids-status-pill--monitoring';
       iconSym = '●';
+    } else if (state === 'starting') {
+      pillLabel = 'Starting';
+      pillCls = 'nids-status-pill nids-status-pill--starting';
+      iconSym = '●';
     } else if (state === 'error') {
-      pillLabel = 'Capture error';
+      pillLabel = 'Capture unavailable';
       pillCls = 'nids-status-pill nids-status-pill--error';
       iconSym = '✕';
-    } else if (state === 'stopped') {
-      pillLabel = 'Idle';
     }
 
     if (statusPill) statusPill.className = pillCls;
@@ -126,22 +136,8 @@ document.addEventListener('DOMContentLoaded', function () {
       ifaceText.textContent = (st.interface || 'None') + ipPart;
     }
 
-    if (scopeBadge) {
-      scopeBadge.textContent = st.scope === 'network_visible' ? 'Visibility: Network SPAN' : 'Visibility: Local host';
-      scopeBadge.className = st.scope === 'network_visible' ? 'nids-badge nids-badge-low' : 'nids-badge nids-badge-info';
-    }
-
-    if (detectorBadge) {
-      detectorBadge.textContent = detStatus === 'loaded' ? 'Engine: ML + Rules' : 'Engine: Rule-based';
-      detectorBadge.className = detStatus === 'loaded' ? 'nids-badge nids-badge-low' : 'nids-badge nids-badge-info';
-    }
-
-    if (detectorBanner) {
-      detectorBanner.classList.toggle('hidden', detStatus === 'loaded');
-    }
-
-    if (state === 'error' && st.last_error) {
-      showErrorBanner(st.last_error);
+    if (state === 'error') {
+      showErrorBanner('Packet capture could not start on the selected interface. Check capture privileges and interface settings.');
     } else {
       showErrorBanner(null);
     }
@@ -168,118 +164,161 @@ document.addEventListener('DOMContentLoaded', function () {
     setNum('kpi-mon-alerts', st.alerts);
   }
 
+  function openFlowDetails(f) {
+    if (!flowModal || !flowModalBody || !f) return;
+    flowModalBody.textContent = '';
+    var pairs = [
+      ['Flow ID', f.id || '—'],
+      ['Captured Time', f.time || '—'],
+      ['Source', (f.src_ip || '—') + ':' + (f.src_port || 0)],
+      ['Destination', (f.dst_ip || '—') + ':' + (f.dst_port || 0)],
+      ['Protocol', String(f.protocol || 'TCP').toUpperCase()],
+      ['Service / Flag', (f.service || '-') + ' / ' + (f.flag || '-')],
+      ['Packets', Number(f.packets || 0).toLocaleString('en-US')],
+      ['Bytes', Number(f.bytes || 0).toLocaleString('en-US')],
+      ['Duration', Number(f.duration_s || 0).toFixed(2) + ' s'],
+      ['Classification', f.prediction || 'Unclassified'],
+    ];
+    pairs.forEach(function (item) {
+      var wrap = el('div', { className: 'border-b border-[#F2F4F7] pb-1.5' }, [
+        el('dt', { className: 'text-[11px] uppercase tracking-wide text-[#64748B]', text: item[0] }),
+        el('dd', { className: 'font-mono text-[#101828] mt-0.5 break-all', text: item[1] }),
+      ]);
+      flowModalBody.appendChild(wrap);
+    });
+    flowModal.classList.remove('hidden');
+  }
+
+  function closeFlowDetails() {
+    if (flowModal) flowModal.classList.add('hidden');
+  }
+
+  document.querySelectorAll('[data-close-flow-modal]').forEach(function (node) {
+    node.addEventListener('click', closeFlowDetails);
+  });
+
+  function buildFlowRow(f) {
+    var tr = el('tr', {
+      className: 'nids-flow-row-quiet cursor-pointer hover:bg-[#F8FAFC]',
+      'data-flow-id': f.id || '',
+      onClick: function () { openFlowDetails(f); },
+    }, [
+      el('td', { className: 'nids-mono whitespace-nowrap', text: formatTimeOnly(f.time) }),
+      el('td', { className: 'nids-mono whitespace-nowrap font-medium text-[#101828]', text: f.src_ip || '—' }),
+      el('td', { className: 'nids-mono whitespace-nowrap text-[#101828]', text: f.dst_ip || '—' }),
+      el('td', { className: 'whitespace-nowrap', text: String(f.protocol || 'TCP').toUpperCase() }),
+      el('td', { className: 'nids-mono whitespace-nowrap', text: (f.src_port || 0) + ' → ' + (f.dst_port || 0) }),
+      el('td', { className: 'text-right nids-kpi-num whitespace-nowrap', text: Number(f.packets || 0).toLocaleString('en-US') }),
+      el('td', { className: 'text-right nids-kpi-num whitespace-nowrap', text: Number(f.bytes || 0).toLocaleString('en-US') }),
+      el('td', { className: 'text-right nids-kpi-num whitespace-nowrap', text: Number(f.duration_s || 0).toFixed(2) + ' s' }),
+      el('td', { className: 'nids-mono whitespace-nowrap', text: (f.service || '-') + ' / ' + (f.flag || '-') }),
+      el('td', { className: 'whitespace-nowrap', text: f.prediction || '—' }),
+    ]);
+    return tr;
+  }
+
   function renderFlowsTable() {
     if (!flowsTbody) return;
-    var q = (filterIp ? filterIp.value : '').trim().toLowerCase();
-    var fPr = filterProto ? filterProto.value : 'all';
+    var totalPages = Math.max(1, Math.ceil(totalFlows / perPage));
+    if (currentPage > totalPages) currentPage = totalPages;
 
-    var filtered = flowsBuffer.filter(function (f) {
-      if (fPr !== 'all' && String(f.protocol || '').toUpperCase() !== fPr) return false;
-      if (q) {
-        var matchIp = String(f.src_ip || '').toLowerCase().includes(q) || String(f.dst_ip || '').toLowerCase().includes(q);
-        if (!matchIp) return false;
-      }
-      return true;
+    if (flowsCountLabel) {
+      flowsCountLabel.textContent = totalFlows + ' flow' + (totalFlows === 1 ? '' : 's');
+    }
+    if (pageInfo) pageInfo.textContent = 'Page ' + currentPage + ' of ' + totalPages;
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    if (flowsEmpty) flowsEmpty.classList.toggle('hidden', flowsBuffer.length > 0);
+
+    var existingKeys = Array.prototype.map.call(flowsTbody.children, function (tr) {
+      return tr.getAttribute('data-flow-id') || '';
     });
+    var nextKeys = flowsBuffer.map(function (f) { return String(f.id || ''); });
+
+    if (existingKeys.length === nextKeys.length && existingKeys.every(function (k, i) { return k === nextKeys[i]; })) {
+      return;
+    }
 
     flowsTbody.textContent = '';
-    if (flowsCountLabel) flowsCountLabel.textContent = filtered.length + ' / 100 rows';
-    if (flowsEmpty) flowsEmpty.classList.toggle('hidden', filtered.length > 0);
-
-    filtered.forEach(function (f) {
-      var predLabel = f.prediction ? f.prediction : (f.detection_method || 'Rule-based');
-      flowsTbody.appendChild(el('tr', { className: 'nids-flow-row-quiet' }, [
-        el('td', { className: 'nids-mono whitespace-nowrap', text: formatTimeOnly(f.time) }),
-        el('td', { className: 'nids-mono whitespace-nowrap font-medium text-[#101828]', text: f.src_ip || '—' }),
-        el('td', { className: 'nids-mono whitespace-nowrap text-[#101828]', text: f.dst_ip || '—' }),
-        el('td', { className: 'whitespace-nowrap', text: String(f.protocol || 'TCP').toUpperCase() }),
-        el('td', { className: 'nids-mono whitespace-nowrap', text: (f.src_port || 0) + ' → ' + (f.dst_port || 0) }),
-        el('td', { className: 'text-right nids-kpi-num whitespace-nowrap', text: Number(f.packets || 0).toLocaleString('en-US') }),
-        el('td', { className: 'text-right nids-kpi-num whitespace-nowrap', text: Number(f.bytes || 0).toLocaleString('en-US') }),
-        el('td', { className: 'text-right nids-kpi-num whitespace-nowrap', text: Number(f.duration_s || 0).toFixed(2) + ' s' }),
-        el('td', { className: 'nids-mono whitespace-nowrap', text: (f.service || '-') + ' / ' + (f.flag || '-') }),
-        el('td', { className: 'whitespace-nowrap', text: predLabel }),
-      ]));
+    flowsBuffer.forEach(function (f) {
+      flowsTbody.appendChild(buildFlowRow(f));
     });
   }
 
-  function renderAlertFeed() {
-    if (!feedList) return;
-    feedList.textContent = '';
-    if (feedEmpty) {
-      feedEmpty.textContent = 'No alerts recorded.';
-      feedEmpty.classList.toggle('hidden', alertsFeed.length > 0);
-    }
-
-    alertsFeed.forEach(function (a) {
-      var card = el('div', {
-        className: 'nids-feed-item',
-        role: 'button',
-        tabIndex: '0',
-        onClick: function () { window.location.href = 'alert-detail.html?id=' + encodeURIComponent(a.id); },
-        onKeydown: function (ev) {
-          if (ev.key === 'Enter' || ev.key === ' ') {
-            ev.preventDefault();
-            window.location.href = 'alert-detail.html?id=' + encodeURIComponent(a.id);
-          }
-        },
-      }, [
-        el('div', { className: 'flex items-center justify-between gap-2 mb-1' }, [
-          el('div', { className: 'flex items-center gap-2' }, [
-            priorityBadge(a.priority),
-            el('span', { className: 'font-semibold text-[#101828]', text: a.attack_type }),
-          ]),
-          el('span', { className: 'nids-mono text-[12px] text-[#475467]', text: 'score ' + Number(a.priority_score || 0).toFixed(4) }),
-        ]),
-        el('div', { className: 'nids-mono text-[12px] text-[#101828]', text: (a.source_ip || '—') + ' → ' + (a.dest_ip || '—') + ' (' + (a.protocol || 'TCP') + ')' }),
-        el('div', { className: 'flex items-center justify-between text-[12px] text-[#64748B] mt-1' }, [
-          el('span', { text: 'Confidence: ' + (Number(a.confidence || 0) * 100).toFixed(1) + '%' }),
-          el('span', { text: a.status || 'Unreviewed' }),
-        ]),
-      ]);
-      feedList.appendChild(card);
+  function fetchFlowsPage() {
+    var ipVal = filterIp ? filterIp.value.trim() : '';
+    var protoVal = filterProto ? filterProto.value : 'all';
+    return window.NidsApi.getMonitorFlows({
+      page: currentPage,
+      perPage: perPage,
+      ip: ipVal,
+      protocol: protoVal,
+    }).then(function (res) {
+      if (!res || !res.ok || !res.data) {
+        if (res && !res.status) markBackendUnreachable();
+        return;
+      }
+      if (Array.isArray(res.data)) {
+        flowsBuffer = res.data.slice(0, perPage);
+        totalFlows = res.data.length;
+      } else {
+        flowsBuffer = Array.isArray(res.data.flows) ? res.data.flows : [];
+        totalFlows = Number(res.data.total || flowsBuffer.length);
+      }
+      renderFlowsTable();
     });
   }
 
   function handleFlows(batch, replaceAll) {
-    if (!Array.isArray(batch)) return;
+    if (tablePaused) return;
     if (replaceAll) {
-      flowsBuffer = batch.slice(0, 100);
-    } else {
-      batch.slice().reverse().forEach(function (f) {
-        if (!flowsBuffer.some(function (x) { return x.id === f.id; })) flowsBuffer.unshift(f);
-      });
-      if (flowsBuffer.length > 100) flowsBuffer.length = 100;
+      if (Array.isArray(batch)) {
+        flowsBuffer = batch.slice(0, perPage);
+        totalFlows = batch.length;
+      } else if (batch && Array.isArray(batch.flows)) {
+        flowsBuffer = batch.flows;
+        totalFlows = Number(batch.total || flowsBuffer.length);
+      }
+      renderFlowsTable();
+      return;
     }
-    if (!tablePaused) renderFlowsTable();
+    if (currentPage === 1 && Array.isArray(batch) && batch.length) {
+      fetchFlowsPage();
+    }
   }
 
   if (startBtn) {
     startBtn.addEventListener('click', function () {
       if (!isAdmin || !currentStatus) return;
-      var ifaceLabel = (currentStatus.interface || 'Selected interface') + (currentStatus.interface_ip ? (' (' + currentStatus.interface_ip + ')') : '');
-      window.NidsUI.openModal({
-        title: 'Start Live Monitoring',
-        body: 'Capture real packet headers on ' + ifaceLabel + '?',
-        confirmLabel: 'Start Monitoring',
-        onConfirm: function () {
-          waitingAction = true;
-          startBtn.disabled = true;
-          setButtonLoading(startBtn, true, 'Starting...');
-          window.NidsApi.startMonitoring({ interface: currentStatus.interface }).then(function (res) {
-            waitingAction = false;
-            if (!res || !res.ok) {
-              showErrorBanner((res && res.error) || 'Could not start monitoring.');
-              window.NidsUI.showToast((res && res.error) || 'Could not start monitoring.', 'error');
-              renderStatus(currentStatus);
-              return;
-            }
-            flowsBuffer = [];
-            renderFlowsTable();
-            renderStatus(res.data);
-            window.NidsUI.showToast('Monitoring started on ' + res.data.interface, 'success');
-          });
-        },
+      window.NidsApi.getMonitorStatus().then(function (latest) {
+        var st = (latest && latest.ok && latest.data) ? latest.data : currentStatus;
+        renderStatus(st);
+        var ifaceLabel = (st.interface || 'Selected interface') + (st.interface_ip ? (' (' + st.interface_ip + ')') : '');
+        window.NidsUI.openModal({
+          title: 'Start Live Monitoring',
+          body: 'Capture real packet headers on ' + ifaceLabel + '?',
+          confirmLabel: 'Start Monitoring',
+          onConfirm: function () {
+            waitingAction = true;
+            startBtn.disabled = true;
+            setButtonLoading(startBtn, true, 'Starting...');
+            window.NidsApi.startMonitoring({}).then(function (res) {
+              waitingAction = false;
+              if (!res || !res.ok) {
+                showErrorBanner('Unable to start monitoring on the selected interface.');
+                window.NidsUI.showToast('Unable to start monitoring.', 'error');
+                renderStatus(st);
+                return;
+              }
+              currentPage = 1;
+              flowsBuffer = [];
+              totalFlows = 0;
+              renderFlowsTable();
+              renderStatus(res.data);
+              window.NidsUI.showToast('Monitoring started on ' + res.data.interface, 'success');
+            });
+          },
+        });
       });
     });
   }
@@ -293,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.NidsApi.stopMonitoring().then(function (res) {
         waitingAction = false;
         if (!res || !res.ok) {
-          showErrorBanner((res && res.error) || 'Could not stop monitoring.');
+          showErrorBanner('Unable to stop monitoring cleanly.');
           renderStatus(currentStatus);
           return;
         }
@@ -307,17 +346,52 @@ document.addEventListener('DOMContentLoaded', function () {
     pauseBtn.addEventListener('click', function () {
       tablePaused = !tablePaused;
       pauseBtn.textContent = tablePaused ? 'Resume table' : 'Pause table';
-      if (!tablePaused) renderFlowsTable();
+      if (!tablePaused) fetchFlowsPage();
     });
   }
-  if (filterIp) filterIp.addEventListener('input', renderFlowsTable);
-  if (filterProto) filterProto.addEventListener('change', renderFlowsTable);
+
+  if (filterIp) {
+    filterIp.addEventListener('input', function () {
+      if (filterTimer) clearTimeout(filterTimer);
+      filterTimer = setTimeout(function () {
+        currentPage = 1;
+        fetchFlowsPage();
+      }, 200);
+    });
+  }
+  if (filterProto) {
+    filterProto.addEventListener('change', function () {
+      currentPage = 1;
+      fetchFlowsPage();
+    });
+  }
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        fetchFlowsPage();
+      }
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      var totalPages = Math.max(1, Math.ceil(totalFlows / perPage));
+      if (currentPage < totalPages) {
+        currentPage += 1;
+        fetchFlowsPage();
+      }
+    });
+  }
+
+  function onKeydown(ev) {
+    if (ev.key === 'Escape') closeFlowDetails();
+  }
+  document.addEventListener('keydown', onKeydown);
 
   Promise.all([
     window.NidsApi.getHealth(),
     window.NidsApi.getMonitorStatus(),
-    window.NidsApi.getMonitorFlows({ limit: 100 }),
-    window.NidsApi.getAlerts({ page: 1, perPage: 20 }),
+    window.NidsApi.getMonitorFlows({ page: currentPage, perPage: perPage }),
   ]).then(function (results) {
     if (skeletonEl) skeletonEl.classList.add('hidden');
     if (mainEl) mainEl.classList.remove('hidden');
@@ -325,54 +399,38 @@ document.addEventListener('DOMContentLoaded', function () {
     var healthRes = results[0];
     var stRes = results[1];
     var flRes = results[2];
-    var alRes = results[3];
 
     if (!healthRes || !healthRes.ok) {
-      showErrorBanner((healthRes && healthRes.error) || 'Backend health check failed.');
-      if (connDot) connDot.className = 'w-2 h-2 rounded-full bg-[#B42318]';
-      if (connText) connText.textContent = 'Service not responding';
-    }
-
-    if (stRes && stRes.ok && stRes.data) {
+      markBackendUnreachable();
+    } else if (stRes && stRes.ok && stRes.data) {
       renderStatus(stRes.data);
-    } else if (stRes && !stRes.ok) {
-      showErrorBanner(stRes.error);
+    } else {
+      markBackendUnreachable();
     }
 
-    if (flRes && flRes.ok && Array.isArray(flRes.data)) {
+    if (flRes && flRes.ok && flRes.data) {
       handleFlows(flRes.data, true);
     } else {
       renderFlowsTable();
     }
 
-    if (alRes && alRes.ok && alRes.data) {
-      alertsFeed = Array.isArray(alRes.data.alerts) ? alRes.data.alerts : [];
-    }
-    renderAlertFeed();
-
     streamHandle = window.NidsApi.openMonitorStream({
       onConnectionChange: function (mode) {
-        if (!connText || !connDot) return;
+        if (!connText || !connDot || backendUnreachable) return;
         connText.textContent = mode === 'polling' ? 'Polling every 2 s' : 'Live updates connected';
         connDot.className = mode === 'polling' ? 'w-2 h-2 rounded-full bg-[#B54708]' : 'w-2 h-2 rounded-full bg-[#027A48]';
       },
       onStatus: function (st) { renderStatus(st); },
       onFlows: function (batch, replaceAll) { handleFlows(batch, replaceAll); },
-      onAlert: function (al) {
-        if (!al || !al.id) return;
-        alertsFeed.unshift(al);
-        if (alertsFeed.length > 25) alertsFeed.length = 25;
-        renderAlertFeed();
-      },
-      onError: function (errMsg) {
-        showErrorBanner(errMsg);
-        if (connDot) connDot.className = 'w-2 h-2 rounded-full bg-[#B42318]';
-        if (connText) connText.textContent = 'Service not responding';
+      onError: function () {
+        markBackendUnreachable();
       },
     });
   });
 
   function cleanup() {
+    if (filterTimer) { clearTimeout(filterTimer); filterTimer = null; }
+    document.removeEventListener('keydown', onKeydown);
     if (streamHandle && typeof streamHandle.close === 'function') {
       streamHandle.close();
       streamHandle = null;

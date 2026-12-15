@@ -9,12 +9,15 @@ Zero mock data, zero simulated traffic, zero fabricated predictions.
 """
 
 import ipaddress
+import logging
 import queue
 import socket
 import threading
 import time
 from collections import deque
 from typing import Any, Deque, Dict, List, Optional, Tuple
+
+logger = logging.getLogger("nids.monitor")
 
 import db
 import priority
@@ -189,6 +192,8 @@ class MonitorService:
             conn.commit()
         finally:
             conn.close()
+        status = self.get_status()
+        self._broadcast("status", status)
         return True, matched
 
     def get_status(self) -> Dict[str, Any]:
@@ -219,10 +224,34 @@ class MonitorService:
                 "last_error": self._last_error,
             }
 
-    def get_flows(self, limit: int = 100) -> List[Dict[str, Any]]:
+    def get_flows(
+        self,
+        limit: int = 100,
+        ip: str = "",
+        protocol: str = "",
+        page: Optional[int] = None,
+        per_page: Optional[int] = None,
+    ) -> Any:
         with self._lock:
+            items = list(self._recent_flows)
+            ip_q = str(ip or "").strip().lower()
+            proto_q = str(protocol or "").strip().upper()
+            if proto_q and proto_q != "ALL":
+                items = [f for f in items if str(f.get("protocol", "")).upper() == proto_q]
+            if ip_q:
+                items = [
+                    f
+                    for f in items
+                    if ip_q in str(f.get("src_ip", "")).lower() or ip_q in str(f.get("dst_ip", "")).lower()
+                ]
+            if page is not None:
+                p = max(1, int(page))
+                pp = max(1, min(100, int(per_page or 20)))
+                total = len(items)
+                start = (p - 1) * pp
+                return {"flows": items[start : start + pp], "total": total, "page": p, "perPage": pp}
             lim = max(1, min(100, int(limit or 100)))
-            return list(self._recent_flows)[:lim]
+            return items[:lim]
 
     def subscribe(self) -> queue.Queue:
         q: queue.Queue = queue.Queue(maxsize=100)
@@ -563,11 +592,13 @@ class MonitorService:
                         snap = self.get_status()
                     self._broadcast("heartbeat", {"timestamp": snap["last_heartbeat"], "state": snap["state"]})
         except PermissionError as exc:
+            logger.warning("Packet capture permission denied on %s: %s", self._interface, exc)
             with self._lock:
                 self._state = "error"
                 self._last_error = f"Packet capture permission denied on {self._interface}: {exc}. Run backend as Administrator."
                 self._broadcast("status", self.get_status())
         except Exception as exc:
+            logger.exception("Live capture failed on %s", self._interface)
             with self._lock:
                 self._state = "error"
                 self._last_error = f"Live capture failed on {self._interface}: {exc}. Ensure Npcap is installed and run as Administrator."

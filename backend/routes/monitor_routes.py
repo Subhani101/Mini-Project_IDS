@@ -62,11 +62,24 @@ def get_coverage():
 @monitor_bp.get("/monitor/flows")
 @auth.require_auth
 def get_flows():
+    ip_q = (request.args.get("ip") or "").strip()
+    proto_q = (request.args.get("protocol") or "").strip()
+    raw_page = request.args.get("page")
+    if raw_page is not None:
+        try:
+            page = max(1, int(raw_page))
+        except ValueError:
+            page = 1
+        try:
+            per_page = max(1, min(100, int(request.args.get("perPage", 20))))
+        except ValueError:
+            per_page = 20
+        return jsonify(monitor_service.get_flows(ip=ip_q, protocol=proto_q, page=page, per_page=per_page))
     try:
         lim = int(request.args.get("limit", 100))
     except ValueError:
         lim = 100
-    return jsonify(monitor_service.get_flows(lim))
+    return jsonify(monitor_service.get_flows(lim, ip=ip_q, protocol=proto_q))
 
 
 @monitor_bp.get("/monitor/stream")

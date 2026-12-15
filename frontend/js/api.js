@@ -1103,8 +1103,15 @@
     },
 
     getMonitorFlows: function (opts) {
-      var limit = (opts && opts.limit) || 100;
-      return realFetch('GET', '/monitor/flows?limit=' + encodeURIComponent(limit));
+      var o = opts || {};
+      var params = [];
+      if (o.limit !== undefined && o.limit !== null) params.push('limit=' + encodeURIComponent(o.limit));
+      if (o.page !== undefined && o.page !== null) params.push('page=' + encodeURIComponent(o.page));
+      if (o.perPage !== undefined && o.perPage !== null) params.push('perPage=' + encodeURIComponent(o.perPage));
+      if (o.ip) params.push('ip=' + encodeURIComponent(o.ip));
+      if (o.protocol) params.push('protocol=' + encodeURIComponent(o.protocol));
+      var qs = params.length ? ('?' + params.join('&')) : '?limit=100';
+      return realFetch('GET', '/monitor/flows' + qs);
     },
 
     monitorStreamUrl: function () {
@@ -1131,11 +1138,13 @@
           if (closed) return;
           window.NidsApi.getMonitorStatus().then(function (r) {
             if (r && r.ok && cb.onStatus) cb.onStatus(r.data);
-            else if (r && !r.ok && cb.onError) cb.onError(r.error);
+            else if (cb.onError) cb.onError((r && r.error) || 'Monitoring service is unreachable');
+          }).catch(function () {
+            if (cb.onError) cb.onError('Monitoring service is unreachable');
           });
-          window.NidsApi.getMonitorFlows({ limit: 100 }).then(function (r) {
+          window.NidsApi.getMonitorFlows({ page: 1, perPage: 20 }).then(function (r) {
             if (r && r.ok && cb.onFlows) cb.onFlows(r.data, true);
-          });
+          }).catch(function () {});
         }, pollMs);
       }
 

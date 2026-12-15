@@ -26,41 +26,33 @@
 
       <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
         <div class="max-w-[1440px] mx-auto p-6 nids-mon-pad space-y-4">
-          <!-- Detector Status Banner (when planned ML models are not loaded) -->
-          <div id="mon-detector-banner" class="nids-sim-banner hidden" role="status">
-            <div class="flex items-center gap-2">
-              <span class="nids-badge nids-badge-info">Rule-based engine</span>
-              <span>Rule-based passive packet capture is active. Planned ML models (Random Forest, XGBoost, LSTM, Transformer) are not trained yet and are not required for live monitoring.</span>
-            </div>
-          </div>
-
-          <!-- Real Error / Service Unreachable Banner -->
+          <!-- Clean Service Unreachable / Capture Error Banner -->
           <div id="mon-alert-banner" class="nids-warn-banner hidden" role="alert">
             <div class="flex items-center gap-2">
-              <svg style="width:18px;height:18px;flex-shrink:0" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-              <span id="mon-alert-banner-text">Service error</span>
+              <svg style="width:16px;height:16px;flex-shrink:0" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              <span id="mon-alert-banner-text">Monitoring service is currently unavailable.</span>
             </div>
           </div>
 
           <!-- Initial Loading Skeleton -->
           <div id="mon-loading-skeleton" class="bg-white border border-[#D9DEE5] rounded-[6px] p-6 space-y-4">
             <div class="h-8 bg-[#F2F4F7] rounded-[4px] animate-pulse w-1/3"></div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class="h-20 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
-              <div class="h-20 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
-              <div class="h-20 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
-              <div class="h-20 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
+            <div class="nids-mon-kpi-grid">
+              <div class="h-14 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
+              <div class="h-14 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
+              <div class="h-14 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
+              <div class="h-14 bg-[#F8FAFC] border border-[#E4E7EC] rounded-[4px] animate-pulse"></div>
             </div>
           </div>
 
           <div id="mon-main-content" class="hidden space-y-4">
-            <!-- A. Control Bar -->
+            <!-- Control Bar -->
             <section class="nids-card p-4" aria-label="Monitoring controls">
               <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="flex flex-wrap items-center gap-3">
                   <span id="mon-status-pill" class="nids-status-pill">
                     <span id="mon-status-icon" aria-hidden="true"></span>
-                    <span id="mon-status-text">Idle</span>
+                    <span id="mon-status-text">Stopped</span>
                   </span>
 
                   <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#475467]">
@@ -68,9 +60,6 @@
                     <strong id="mon-iface-text" class="text-[#101828] font-medium">—</strong>
                     <a id="mon-settings-link" href="monitor-settings.html" class="text-[#1D4ED8] hover:underline font-medium">Configure</a>
                   </div>
-
-                  <span id="mon-scope-badge" class="nids-badge nids-badge-info">Scope: local_host_only</span>
-                  <span id="mon-detector-badge" class="nids-badge nids-badge-info">Engine: Rule-based</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
@@ -100,108 +89,112 @@
               </div>
             </section>
 
-            <!-- B. Summary Cards -->
+            <!-- Compact Statistics Row (4x1 on desktop, 2x2 on tablet/mobile) -->
             <section id="mon-kpi-section" class="nids-mon-kpi-grid" aria-label="Traffic counters since start">
-              <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Packets seen</div>
-                <div id="kpi-mon-packets" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#101828] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">real header count</div>
+              <div class="nids-card p-3 flex items-center gap-2.5">
+                <svg style="width:16px;height:16px;flex-shrink:0" class="text-[#475467]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B] truncate">Packets seen</div>
+                  <div id="kpi-mon-packets" class="nids-kpi-num text-[17px] leading-6 font-semibold text-[#101828]">0</div>
+                </div>
               </div>
-              <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Flows built</div>
-                <div id="kpi-mon-flows" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#101828] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">5-tuple windows</div>
+              <div class="nids-card p-3 flex items-center gap-2.5">
+                <svg style="width:16px;height:16px;flex-shrink:0" class="text-[#475467]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 7h4v10h-4"/></svg>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B] truncate">Flows built</div>
+                  <div id="kpi-mon-flows" class="nids-kpi-num text-[17px] leading-6 font-semibold text-[#101828]">0</div>
+                </div>
               </div>
-              <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Normal allowed</div>
-                <div id="kpi-mon-allowed" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#027A48] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">not stored as alerts</div>
+              <div class="nids-card p-3 flex items-center gap-2.5">
+                <svg style="width:16px;height:16px;flex-shrink:0" class="text-[#027A48]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B] truncate">Normal allowed</div>
+                  <div id="kpi-mon-allowed" class="nids-kpi-num text-[17px] leading-6 font-semibold text-[#027A48]">0</div>
+                </div>
               </div>
-              <div class="nids-card p-4">
-                <div class="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">Alerts created</div>
-                <div id="kpi-mon-alerts" class="nids-kpi-num text-[24px] leading-8 font-semibold text-[#B42318] my-1">0</div>
-                <div class="text-[12px] text-[#64748B]">from loaded detector</div>
+              <div class="nids-card p-3 flex items-center gap-2.5">
+                <svg style="width:16px;height:16px;flex-shrink:0" class="text-[#B42318]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B] truncate">Alerts created</div>
+                  <div id="kpi-mon-alerts" class="nids-kpi-num text-[17px] leading-6 font-semibold text-[#B42318]">0</div>
+                </div>
               </div>
             </section>
 
-            <!-- Two-Column Area -->
-            <div class="nids-mon-columns">
-              <!-- Left: Recent Flows Table -->
-              <section class="nids-card flex flex-col min-w-0" aria-label="Recent flows">
-                <div class="p-4 border-b border-[#D9DEE5] flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 class="text-[15px] font-semibold text-[#101828]">Recent captured flows</h2>
-                    <p class="text-[12px] text-[#4B5563]">Rolling window of up to 100 newest flows (packet headers only)</p>
-                  </div>
-                  <button id="mon-pause-btn" type="button" class="nids-btn-secondary nids-btn-sm">Pause table</button>
+            <!-- Primary Element: Recent Captured Flows Table -->
+            <section class="nids-card flex flex-col min-w-0" aria-label="Recent captured flows">
+              <div class="p-4 border-b border-[#D9DEE5] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-[15px] font-semibold text-[#101828]">Recent captured flows</h2>
+                  <p class="text-[12px] text-[#4B5563]">Click any row to inspect flow details</p>
                 </div>
+                <button id="mon-pause-btn" type="button" class="nids-btn-secondary nids-btn-sm">Pause table</button>
+              </div>
 
-                <div class="p-3 border-b border-[#E4E7EC] bg-[#F8FAFC] flex flex-wrap items-end gap-3">
-                  <div class="flex-1 min-w-[160px]">
-                    <label for="flow-filter-ip" class="block text-[12px] font-medium text-[#475467] mb-1">Search IP</label>
-                    <input id="flow-filter-ip" type="text" class="nids-input" placeholder="e.g. 192.168.13.113" />
-                  </div>
-                  <div class="min-w-[120px]">
-                    <label for="flow-filter-proto" class="block text-[12px] font-medium text-[#475467] mb-1">Protocol</label>
-                    <select id="flow-filter-proto" class="nids-select">
-                      <option value="all">All</option>
-                      <option value="TCP">TCP</option>
-                      <option value="UDP">UDP</option>
-                      <option value="ICMP">ICMP</option>
-                    </select>
-                  </div>
+              <div class="p-3 border-b border-[#E4E7EC] bg-[#F8FAFC] flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[160px]">
+                  <label for="flow-filter-ip" class="block text-[12px] font-medium text-[#475467] mb-1">Search IP</label>
+                  <input id="flow-filter-ip" type="text" class="nids-input" placeholder="e.g. 192.168.1.10" />
                 </div>
+                <div class="min-w-[120px]">
+                  <label for="flow-filter-proto" class="block text-[12px] font-medium text-[#475467] mb-1">Protocol</label>
+                  <select id="flow-filter-proto" class="nids-select">
+                    <option value="all">All</option>
+                    <option value="TCP">TCP</option>
+                    <option value="UDP">UDP</option>
+                    <option value="ICMP">ICMP</option>
+                  </select>
+                </div>
+              </div>
 
-                <div class="nids-table-wrap">
-                  <table>
-                    <thead>
-                      <tr class="bg-[#F9FAFB] border-b border-[#D9DEE5] text-[12px] font-semibold text-[#475467]">
-                        <th>Time</th>
-                        <th>Source IP</th>
-                        <th>Destination IP</th>
-                        <th>Protocol</th>
-                        <th>Src port → Dst port</th>
-                        <th class="text-right">Packets</th>
-                        <th class="text-right">Bytes</th>
-                        <th class="text-right">Duration</th>
-                        <th>Service / Flag</th>
-                        <th>Prediction</th>
-                      </tr>
-                    </thead>
-                    <tbody id="mon-flows-tbody" class="divide-y divide-[#D9DEE5]"></tbody>
-                  </table>
-                </div>
+              <div class="nids-table-wrap">
+                <table>
+                  <thead>
+                    <tr class="bg-[#F9FAFB] border-b border-[#D9DEE5] text-[12px] font-semibold text-[#475467]">
+                      <th>Time</th>
+                      <th>Source IP</th>
+                      <th>Destination IP</th>
+                      <th>Protocol</th>
+                      <th>Src port → Dst port</th>
+                      <th class="text-right">Packets</th>
+                      <th class="text-right">Bytes</th>
+                      <th class="text-right">Duration</th>
+                      <th>Service / Flag</th>
+                      <th>Classification</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mon-flows-tbody" class="divide-y divide-[#D9DEE5]"></tbody>
+                </table>
+              </div>
 
-                <div id="mon-flows-empty" class="py-10 px-4 text-center text-[13px] text-[#4B5563]">
-                  No flows captured yet. Press Start Monitoring to capture real packets on the selected interface.
-                </div>
+              <div id="mon-flows-empty" class="py-10 px-4 text-center text-[13px] text-[#4B5563]">
+                No flows captured yet. Press Start Monitoring to capture real packets on the selected interface.
+              </div>
 
-                <div class="px-4 py-3 border-t border-[#D9DEE5] bg-[#F8FAFC] text-[12px] text-[#4B5563] flex flex-wrap items-center justify-between gap-2">
-                  <span>Normal flows are counted and never stored as alerts.</span>
-                  <span id="mon-flows-count-label">0 / 100 rows</span>
+              <div class="px-4 py-3 border-t border-[#D9DEE5] bg-[#F8FAFC] text-[12px] text-[#4B5563] flex flex-wrap items-center justify-between gap-2">
+                <span id="mon-flows-count-label">0 flows</span>
+                <div class="flex items-center gap-2">
+                  <button id="mon-flows-prev" type="button" class="nids-btn-secondary nids-btn-sm" disabled>Previous</button>
+                  <span id="mon-flows-page-info" class="text-[#101828] font-medium">Page 1 of 1</span>
+                  <button id="mon-flows-next" type="button" class="nids-btn-secondary nids-btn-sm" disabled>Next</button>
                 </div>
-              </section>
-
-              <!-- Right: Alerts Feed -->
-              <section class="nids-card flex flex-col min-w-0" aria-label="Alerts feed">
-                <div class="p-4 border-b border-[#D9DEE5] flex items-center justify-between gap-2">
-                  <div>
-                    <h2 class="text-[15px] font-semibold text-[#101828]">Alerts from live pipeline</h2>
-                    <p class="text-[12px] text-[#4B5563]">Sorted by priority score (High to Low)</p>
-                  </div>
-                  <a href="alerts.html" class="text-[13px] font-medium text-[#1D4ED8] hover:underline">All alerts →</a>
-                </div>
-                <div class="p-4">
-                  <div id="mon-feed-empty" class="py-8 text-center text-[13px] text-[#4B5563]">
-                    No alerts recorded.
-                  </div>
-                  <div id="mon-feed-list" class="nids-feed-list" aria-live="polite"></div>
-                </div>
-              </section>
-            </div>
+              </div>
+            </section>
           </div>
         </div>
       </main>
+    </div>
+
+    <!-- Flow Details Modal -->
+    <div id="mon-flow-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="mon-flow-modal-title">
+      <div class="absolute inset-0 bg-[#0F2540]/40" data-close-flow-modal></div>
+      <div style="max-width: 560px;" class="relative w-full bg-white rounded-[6px] border border-[#D9DEE5] p-5 shadow-lg z-10 space-y-3">
+        <div class="flex items-center justify-between border-b border-[#E4E7EC] pb-2.5">
+          <h3 id="mon-flow-modal-title" class="text-[15px] font-semibold text-[#101828]">Flow Details</h3>
+          <button type="button" class="nids-btn-secondary nids-btn-sm" data-close-flow-modal>Close</button>
+        </div>
+        <dl id="mon-flow-modal-body" class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px]"></dl>
+      </div>
     </div>
 
     <script src="../js/api.js"></script>
