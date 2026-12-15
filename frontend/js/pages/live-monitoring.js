@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function () {
             window.NidsApi.startMonitoring({}).then(function (res) {
               waitingAction = false;
               if (!res || !res.ok) {
-                showErrorBanner('Unable to start monitoring on the selected interface.');
+                window.NidsUI.showToast('Unable to start monitoring on the selected interface.', 'error');
                 window.NidsUI.showToast('Unable to start monitoring.', 'error');
                 renderStatus(st);
                 return;
@@ -313,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.NidsApi.stopMonitoring().then(function (res) {
         waitingAction = false;
         if (!res || !res.ok) {
-          showErrorBanner('Unable to stop monitoring cleanly.');
+          window.NidsUI.showToast('Unable to stop monitoring cleanly.', 'error');
           renderStatus(currentStatus);
           return;
         }
