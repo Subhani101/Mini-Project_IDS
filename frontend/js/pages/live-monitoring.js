@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function markBackendUnreachable() {
     backendUnreachable = true;
-    showErrorBanner('Monitoring service is currently unavailable. Please verify the backend is running.');
+    showErrorBanner(null);
     if (statusPill) statusPill.className = 'nids-status-pill nids-status-pill--error';
     if (statusIcon) statusIcon.textContent = '✕';
     if (statusText) statusText.textContent = 'Unavailable';
