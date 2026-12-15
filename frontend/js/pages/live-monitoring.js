@@ -9,8 +9,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var isAdmin = !!(window.NidsAuth && window.NidsAuth.isAdmin());
   var el = window.NidsUI.el;
 
-  var alertBanner = document.getElementById('mon-alert-banner');
-  var alertBannerText = document.getElementById('mon-alert-banner-text');
   var skeletonEl = document.getElementById('mon-loading-skeleton');
   var mainEl = document.getElementById('mon-main-content');
 
@@ -81,19 +79,8 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.appendChild(el('span', { text: label }));
   }
 
-  function showErrorBanner(msg) {
-    if (!alertBanner || !alertBannerText) return;
-    if (msg) {
-      alertBannerText.textContent = msg;
-      alertBanner.classList.remove('hidden');
-    } else {
-      alertBanner.classList.add('hidden');
-    }
-  }
-
   function markBackendUnreachable() {
     backendUnreachable = true;
-    showErrorBanner(null);
     if (statusPill) statusPill.className = 'nids-status-pill nids-status-pill--error';
     if (statusIcon) statusIcon.textContent = '✕';
     if (statusText) statusText.textContent = 'Unavailable';
@@ -134,12 +121,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ifaceText) {
       var ipPart = st.interface_ip ? (' – ' + st.interface_ip) : '';
       ifaceText.textContent = (st.interface || 'None') + ipPart;
-    }
-
-    if (state === 'error') {
-      showErrorBanner('Packet capture could not start on the selected interface. Check capture privileges and interface settings.');
-    } else {
-      showErrorBanner(null);
     }
 
     if (startBtn && !waitingAction) {
