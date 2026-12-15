@@ -16,7 +16,7 @@ Separate Python backend for **NIDS — Network Intrusion Detection and Traffic A
 
 ## Environment Variables
 
-Copy `backend/.env.example` to `backend/.env` (or export variables in your shell). The server **refuses to start** without `NIDS_SECRET_KEY`.
+Copy `backend/.env.example` to `backend/.env` (or export variables in your shell). `validate_config()` in `config.py` raises `RuntimeError` if `NIDS_SECRET_KEY` is missing or set to the insecure default (causing the server to refuse startup, or returning HTTP 500 if `create_app()` is bypassed). `start_all.ps1` auto-generates an ephemeral key when unset for local dev.
 
 | Variable | Required | Default | Description |
 |---|---|---|---|

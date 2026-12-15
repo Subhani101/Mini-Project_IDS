@@ -68,7 +68,7 @@
                 window.NidsAuth.goToLogin();
               }
             }
-            return fail('HTTP ' + r.status + ' at ' + url + ': ' + detail);
+            return { ok: false, error: 'HTTP ' + r.status + ' at ' + url + ': ' + detail, status: r.status, retryAfter: payload.retryAfter };
           }
           return ok(payload.data !== undefined ? payload.data : payload);
         });
@@ -1050,6 +1050,10 @@
         saveMockState();
         return ok({ mfaEnabled: true, otpUri: 'otpauth://totp/NIDS:' + cur.email + '?secret=JBSWY3DPEHPK3PXP&issuer=NIDS' });
       });
+    },
+
+    confirmReenrollOtp: function (code) {
+      return realFetch('POST', '/auth/otp/reenroll/confirm', { otp: String(code || '').trim() });
     },
 
     getSessions: function () {

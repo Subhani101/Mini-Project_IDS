@@ -235,12 +235,14 @@ def login():
         }
 
         if not row["mfa_confirmed"] or not row["mfa_secret"]:
-            secret = pyotp.random_base32()
+            secret = row["mfa_secret"]
+            if not secret:
+                secret = pyotp.random_base32()
+                conn.execute(
+                    "UPDATE users SET mfa_secret = ?, mfa_confirmed = 0 WHERE id = ?",
+                    (secret, row["id"]),
+                )
             otp_uri = pyotp.TOTP(secret).provisioning_uri(name=row["email"], issuer_name="NIDS")
-            conn.execute(
-                "UPDATE users SET mfa_secret = ?, mfa_confirmed = 0 WHERE id = ?",
-                (secret, row["id"]),
-            )
             response_body["setup"] = {
                 "secret": secret,
                 "otpUri": otp_uri,

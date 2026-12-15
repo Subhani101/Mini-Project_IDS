@@ -107,6 +107,10 @@ document.addEventListener('DOMContentLoaded', function () {
     setLoading(false);
 
     if (!res || !res.ok) {
+      if (res && (res.status === 429 || res.retryAfter)) {
+        startLockout(Number(res.retryAfter) || 60);
+        return;
+      }
       showError((res && res.error) || 'Invalid credentials');
       return;
     }

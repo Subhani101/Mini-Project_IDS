@@ -395,10 +395,15 @@
                 </button>
 </div>
 <div id="otp-qr-box" class="hidden p-4 rounded-[4px] border border-outline-variant bg-surface-container-low flex items-center gap-4">
-  <div class="w-24 h-24 rounded-[4px] border border-outline-variant bg-white flex items-center justify-center text-[11px] font-medium text-secondary text-center p-2">QR Code<br/>Placeholder</div>
-  <div class="flex flex-col gap-1">
+  <img id="otp-qr-img" alt="Authenticator QR Code" class="w-24 h-24 rounded-[4px] border border-outline-variant bg-white p-1" />
+  <div class="flex flex-col gap-2">
     <span class="font-title-md text-title-md text-on-surface">Scan with your authenticator app</span>
-    <span class="font-body-sm text-body-sm text-secondary">Use your TOTP app to scan this QR code, then confirm with a 6-digit code on next sign-in.</span>
+    <span class="font-body-sm text-body-sm text-secondary">Setup key: <code id="otp-qr-secret" class="font-mono font-semibold text-on-surface">—</code></span>
+    <div class="flex items-center gap-2">
+      <input id="reenroll-otp-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code" class="nids-input px-2.5 h-8 w-32 rounded-[4px] border border-outline-variant bg-white font-mono text-[13px]" />
+      <button id="btn-confirm-reenroll-otp" type="button" class="nids-btn-primary h-8 px-3 text-[12px]">Confirm</button>
+    </div>
+    <span id="reenroll-otp-feedback" class="text-[12px]"></span>
   </div>
 </div>
 </div>

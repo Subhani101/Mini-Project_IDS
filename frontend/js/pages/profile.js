@@ -74,6 +74,11 @@ document.addEventListener('DOMContentLoaded', function () {
   // Re-enrol OTP
   var reenrollBtn = document.getElementById('btn-reenroll-otp');
   var qrBox = document.getElementById('otp-qr-box');
+  var qrImg = document.getElementById('otp-qr-img');
+  var qrSecret = document.getElementById('otp-qr-secret');
+  var confirmReenrollBtn = document.getElementById('btn-confirm-reenroll-otp');
+  var reenrollCodeInput = document.getElementById('reenroll-otp-code');
+  var reenrollFeedback = document.getElementById('reenroll-otp-feedback');
   if (reenrollBtn) {
     reenrollBtn.addEventListener('click', async function () {
       var res = await window.NidsApi.reenrollOtp();
@@ -81,8 +86,30 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.NidsUI) window.NidsUI.showToast((res && res.error) || 'OTP re-enrolment failed.', 'error');
         return;
       }
+      if (qrImg && res.data && res.data.qrDataUri) qrImg.src = res.data.qrDataUri;
+      if (qrSecret && res.data && res.data.otpSecret) qrSecret.textContent = res.data.otpSecret;
+      if (reenrollFeedback) reenrollFeedback.textContent = '';
+      if (reenrollCodeInput) reenrollCodeInput.value = '';
       if (qrBox) qrBox.classList.remove('hidden');
-      if (window.NidsUI) window.NidsUI.showToast('Authenticator app re-enrolled. Scan the QR code.', 'success');
+      if (window.NidsUI) window.NidsUI.showToast('Scan the QR code and enter a 6-digit code to confirm.', 'info');
+    });
+  }
+  if (confirmReenrollBtn) {
+    confirmReenrollBtn.addEventListener('click', async function () {
+      var code = (reenrollCodeInput && reenrollCodeInput.value ? reenrollCodeInput.value : '').trim();
+      if (!code) {
+        if (reenrollFeedback) { reenrollFeedback.textContent = 'Enter the 6-digit code.'; reenrollFeedback.className = 'text-[12px] text-[#B42318]'; }
+        return;
+      }
+      var res = await window.NidsApi.confirmReenrollOtp(code);
+      if (!res || !res.ok) {
+        var msg = (res && res.error) || 'Invalid verification code.';
+        if (reenrollFeedback) { reenrollFeedback.textContent = msg; reenrollFeedback.className = 'text-[12px] text-[#B42318]'; }
+        if (window.NidsUI) window.NidsUI.showToast(msg, 'error');
+        return;
+      }
+      if (qrBox) qrBox.classList.add('hidden');
+      if (window.NidsUI) window.NidsUI.showToast('Authenticator app re-enrolled and confirmed.', 'success');
     });
   }
 
