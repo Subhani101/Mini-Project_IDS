@@ -15,7 +15,7 @@ if str(BACKEND_DIR) not in sys.path:
 import config
 import db
 from routes.admin_routes import admin_bp
-from routes.alerts_routes import alerts_bp
+from routes.alerts_routes import alerts_bp, case_reports_bp, cases_bp
 from routes.auth_routes import auth_bp
 from routes.data_access_routes import data_access_bp
 from routes.exports_routes import exports_bp
@@ -50,6 +50,8 @@ def create_app() -> Flask:
     app.register_blueprint(reports_bp)
     app.register_blueprint(monitor_bp)
     app.register_blueprint(alerts_bp)
+    app.register_blueprint(case_reports_bp)
+    app.register_blueprint(cases_bp)
     app.register_blueprint(system_bp)
 
     @app.errorhandler(400)

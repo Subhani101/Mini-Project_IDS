@@ -83,7 +83,7 @@
     ];
 
     function buildLink(item) {
-      var active = item.id === page || (page === 'alert-detail' && item.id === 'alerts');
+      var active = item.id === page || ((page === 'alert-detail' || page === 'case-report' || page === 'case-reports') && item.id === 'alerts');
       return '<a class="nids-nav-item' + (active ? ' is-active' : '') + '" data-nav-page="' + item.id + '" href="' + item.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
         '<div class="flex items-center gap-2.5 min-w-0">' +
         '<svg style="width:18px;height:18px;flex-shrink:0" class="nids-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + item.icon + '</svg>' +

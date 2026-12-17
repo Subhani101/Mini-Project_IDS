@@ -39,6 +39,44 @@ def _get_table_columns(conn: sqlite3.Connection, table_name: str) -> set:
     return {row["name"] for row in rows}
 
 
+def _ensure_reports_columns(conn: sqlite3.Connection) -> None:
+    report_cols = _get_table_columns(conn, "reports")
+    if not report_cols:
+        return
+    report_migrations = [
+        ("date_range", "TEXT NOT NULL DEFAULT '7d'"),
+        ("status", "TEXT NOT NULL DEFAULT 'published'"),
+        ("size_bytes", "INTEGER NOT NULL DEFAULT 0"),
+        ("created_by_id", "TEXT"),
+        ("case_id", "TEXT"),
+        ("alert_id", "INTEGER"),
+        ("report_kind", "TEXT NOT NULL DEFAULT 'custom'"),
+        ("category", "TEXT NOT NULL DEFAULT ''"),
+        ("description", "TEXT NOT NULL DEFAULT ''"),
+        ("severity", "TEXT NOT NULL DEFAULT ''"),
+        ("priority", "TEXT NOT NULL DEFAULT ''"),
+        ("source", "TEXT NOT NULL DEFAULT ''"),
+        ("source_ip", "TEXT NOT NULL DEFAULT ''"),
+        ("dest_ip", "TEXT NOT NULL DEFAULT ''"),
+        ("detected_at", "TEXT NOT NULL DEFAULT ''"),
+        ("assigned_analyst_id", "TEXT"),
+        ("assigned_analyst_name", "TEXT NOT NULL DEFAULT ''"),
+        ("investigation_details", "TEXT NOT NULL DEFAULT ''"),
+        ("actions_taken", "TEXT NOT NULL DEFAULT ''"),
+        ("resolution_summary", "TEXT NOT NULL DEFAULT ''"),
+        ("resolved_at", "TEXT"),
+        ("evidence_refs", "TEXT NOT NULL DEFAULT '[]'"),
+        ("attack_category", "TEXT NOT NULL DEFAULT ''"),
+        ("body_json", "TEXT NOT NULL DEFAULT '{}'"),
+        ("version", "INTEGER NOT NULL DEFAULT 1"),
+        ("updated_at", "TEXT NOT NULL DEFAULT ''"),
+        ("published_at", "TEXT"),
+    ]
+    for col_name, col_def in report_migrations:
+        if col_name not in report_cols:
+            conn.execute(f"ALTER TABLE reports ADD COLUMN {col_name} {col_def}")
+
+
 def _migrate_schema(conn: sqlite3.Connection) -> None:
     """Idempotently add new columns/indexes to existing SQLite tables without losing data."""
     user_cols = _get_table_columns(conn, "users")
@@ -141,6 +179,7 @@ def _migrate_schema(conn: sqlite3.Connection) -> None:
     conn.execute("UPDATE sessions SET created_at = ? WHERE created_at IS NULL", (now,))
     conn.execute("UPDATE sessions SET last_active_at = ? WHERE last_active_at IS NULL", (now,))
     conn.execute("UPDATE sessions SET last_active = ? WHERE last_active = 'Active now'", (utc_now_iso(now),))
+    _ensure_reports_columns(conn)
 
 
 def _run_migrations(conn: sqlite3.Connection) -> None:
@@ -163,6 +202,8 @@ def _run_migrations(conn: sqlite3.Connection) -> None:
         version = sql_file.stem
         if version in applied:
             continue
+        if version == "005_reports_compliance":
+            _ensure_reports_columns(conn)
         conn.executescript(sql_file.read_text(encoding="utf-8"))
         conn.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",

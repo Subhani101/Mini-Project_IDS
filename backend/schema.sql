@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS alerts (
     severity_weight REAL NOT NULL,
     priority_score REAL NOT NULL,
     priority TEXT NOT NULL CHECK (priority IN ('High', 'Medium', 'Low')),
-    status TEXT NOT NULL DEFAULT 'Unreviewed' CHECK (status IN ('Unreviewed', 'Confirmed', 'False Positive')),
+    status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Assigned', 'Acknowledged', 'Investigating', 'Resolved', 'Unreviewed', 'Confirmed', 'False Positive')),
     needs_review INTEGER NOT NULL DEFAULT 1,
     top_features TEXT NOT NULL DEFAULT '[]',
     source_ip TEXT NOT NULL DEFAULT '',

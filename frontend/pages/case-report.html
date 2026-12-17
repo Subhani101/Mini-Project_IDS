@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NIDS - Case Report</title>
+    <link rel="stylesheet" href="../css/tailwind.css" />
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/pages.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="stylesheet" href="../css/monitoring.css" />
+    <script>(function(){document.documentElement.className+=" nids-preload";try{window.__NIDS_USER__=JSON.parse(sessionStorage.getItem("nids_user")||"null");}catch(e){}})();</script>
+    <script src="../js/config.js?v=2"></script>
+  </head>
+  <body class="bg-[#F4F6F8] font-sans text-[13px] text-[#101828] antialiased selection:bg-[#EFF6FF] selection:text-[#1D4ED8]" data-page="alerts">
+    <div id="nids-sidebar-backdrop" class="nids-sidebar-backdrop" aria-hidden="true"></div>
+    <aside id="nids-sidebar" class="nids-sidebar"></aside>
+
+    <div class="nids-main-shell">
+      <header class="nids-topbar"></header>
+      <script src="../js/shell.js"></script>
+
+      <main class="w-full pt-14 flex-1 bg-[#F4F6F8]">
+        <div class="max-w-[1200px] mx-auto p-6 flex flex-col gap-4">
+          <div id="cr-loading" class="nids-card p-6 text-[#475467]">Loading case report...</div>
+
+          <div id="cr-error-state" class="hidden nids-card py-12 px-4 text-center max-w-[560px] mx-auto">
+            <h2 class="text-[18px] font-semibold text-[#101828]">Unable to load case report</h2>
+            <p id="cr-error-state-msg" class="text-[13px] text-[#475467] mt-2">The requested alert or case report could not be found.</p>
+            <div class="mt-5 flex items-center justify-center gap-2">
+              <a href="alerts.html" class="nids-btn-primary nids-btn-sm no-underline">Back to Alerts</a>
+              <a href="case-reports.html" class="nids-btn-secondary nids-btn-sm no-underline">Case Reports</a>
+            </div>
+          </div>
+
+          <div id="cr-main" class="hidden flex flex-col gap-4">
+            <!-- Header -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 text-[13px] text-[#475467] mb-1">
+                  <a href="alerts.html" class="hover:text-[#1D4ED8] hover:underline no-underline text-[#475467]">Alerts</a>
+                  <span>/</span>
+                  <a href="case-reports.html" class="hover:text-[#1D4ED8] hover:underline no-underline text-[#475467]">Case Reports</a>
+                  <span>/</span>
+                  <span id="cr-breadcrumb-id" class="font-medium text-[#101828]">—</span>
+                </div>
+                <h1 id="cr-heading" class="text-[22px] font-semibold text-[#101828] tracking-tight">Case report for event ID: —</h1>
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="case-reports.html" class="nids-btn-secondary nids-btn-sm no-underline">Case Reports</a>
+                <a href="alerts.html" class="nids-btn-secondary nids-btn-sm no-underline">Back to Alerts</a>
+              </div>
+            </div>
+
+            <!-- Saved / Form Feedback Banner -->
+            <div id="cr-form-banner" class="hidden nids-warn-banner" role="alert">
+              <span id="cr-form-banner-text"></span>
+            </div>
+
+            <div id="cr-readonly-banner" class="hidden flex flex-wrap items-center justify-between gap-2 p-3 rounded-[6px] bg-[#ECFDF3] border border-[#A7F3D0] text-[#027A48] text-[13px]">
+              <span id="cr-readonly-meta" class="font-medium">Saved case report</span>
+              <span id="cr-readonly-incident" class="nids-mono text-[12px] font-semibold"></span>
+            </div>
+
+            <!-- Original Alert Table -->
+            <section class="nids-card overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#E4E7EC] bg-[#F9FAFB]">
+                <h2 class="text-[14px] font-semibold text-[#101828]">Original Alert</h2>
+              </div>
+              <div class="nids-table-wrap">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-[#F9FAFB] border-b border-[#D9DEE5] text-[13px] font-semibold text-[#475467]">
+                      <th>ID</th>
+                      <th>Alert rule</th>
+                      <th>Description</th>
+                      <th>Incident type</th>
+                      <th>Severity level</th>
+                      <th>Date and time detected</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cr-original-alert-tbody" class="text-[13px]"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Incident Report Section -->
+            <section class="nids-card p-5 flex flex-col gap-5">
+              <div>
+                <h2 class="text-[15px] font-semibold text-[#101828]">Incident Report</h2>
+                <p class="text-[12px] text-[#475467] mt-0.5">Select the alert classification and document your investigation findings below.</p>
+              </div>
+
+              <!-- Classification Controls -->
+              <div class="flex flex-col gap-2">
+                <span class="text-[13px] font-semibold text-[#101828]">Classification</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="cr-classification-group">
+                  <label class="flex items-start gap-3 p-3 rounded-[6px] border border-[#D9DEE5] bg-white hover:bg-[#F9FAFB] cursor-pointer">
+                    <input type="radio" name="cr-classification" value="True Positive" class="mt-0.5" checked />
+                    <div>
+                      <div class="text-[14px] font-semibold text-[#101828]">True Positive</div>
+                      <div class="text-[12px] text-[#475467]">Confirmed malicious or unauthorized network activity.</div>
+                    </div>
+                  </label>
+                  <label class="flex items-start gap-3 p-3 rounded-[6px] border border-[#D9DEE5] bg-white hover:bg-[#F9FAFB] cursor-pointer">
+                    <input type="radio" name="cr-classification" value="False Positive" class="mt-0.5" />
+                    <div>
+                      <div class="text-[14px] font-semibold text-[#101828]">False Positive</div>
+                      <div class="text-[12px] text-[#475467]">Benign or expected activity that triggered a rule.</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Closure Rationale -->
+              <div class="flex flex-col gap-1.5">
+                <label for="cr-rationale" class="text-[13px] font-semibold text-[#101828]">Closure Rationale</label>
+                <textarea id="cr-rationale" class="nids-textarea" rows="3" placeholder="Summarize the closure rationale for this alert..."></textarea>
+              </div>
+
+              <!-- Rich-text Report Editor -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="text-[13px] font-semibold text-[#101828]">Case Report Editor</label>
+                  <span id="cr-template-hint" class="text-[12px] text-[#475467]">True Positive template active</span>
+                </div>
+
+                <div class="nids-rte-wrap" id="cr-rte-wrap">
+                  <div class="nids-rte-toolbar" id="cr-rte-toolbar" role="toolbar" aria-label="Formatting toolbar">
+                    <button type="button" class="nids-rte-btn" data-cmd="bold" title="Bold"><strong>B</strong></button>
+                    <button type="button" class="nids-rte-btn" data-cmd="italic" title="Italic"><em>I</em></button>
+                    <button type="button" class="nids-rte-btn" data-cmd="underline" title="Underline"><u>U</u></button>
+                    <span class="nids-rte-sep" aria-hidden="true"></span>
+                    <button type="button" class="nids-rte-btn" data-cmd="formatBlock" data-val="H3" title="Heading">H3</button>
+                    <button type="button" class="nids-rte-btn" data-cmd="insertUnorderedList" title="Bullet list">&bull; List</button>
+                    <button type="button" class="nids-rte-btn" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+                    <span class="nids-rte-sep" aria-hidden="true"></span>
+                    <button type="button" class="nids-rte-btn" data-cmd="removeFormat" title="Clear formatting">Clear</button>
+                  </div>
+                  <div id="cr-editor" class="nids-rte-editor" contenteditable="true" aria-label="Case report rich text editor"></div>
+                </div>
+                <div id="cr-readonly-html" class="hidden nids-rte-view p-4 rounded-[6px] border border-[#D9DEE5] bg-[#F8FAFC] text-[13px] leading-relaxed"></div>
+              </div>
+
+              <!-- Escalation Question -->
+              <div class="flex flex-col gap-2 pt-2 border-t border-[#E4E7EC]">
+                <span class="text-[13px] font-semibold text-[#101828]">Does this alert require escalation?</span>
+                <div class="flex flex-wrap items-center gap-4" id="cr-escalation-group">
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[13px] font-medium text-[#101828]">
+                    <input type="radio" name="cr-escalation" value="Yes" />
+                    <span>Yes</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[13px] font-medium text-[#101828]">
+                    <input type="radio" name="cr-escalation" value="No" checked />
+                    <span>No</span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Expandable Alert Details -->
+            <section class="nids-card overflow-hidden">
+              <button id="cr-details-toggle" type="button" aria-expanded="false" class="w-full px-4 py-3 flex items-center justify-between text-left bg-[#F9FAFB] hover:bg-[#F2F4F7] transition-colors cursor-pointer">
+                <span class="text-[14px] font-semibold text-[#101828]">Alert Details &amp; Original Event Evidence</span>
+                <svg id="cr-details-chevron" style="width:18px;height:18px;transition:transform 0.15s ease" class="nids-icon text-[#475467]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div id="cr-details-body" class="hidden p-4 border-t border-[#E4E7EC] flex flex-col gap-4">
+                <div id="cr-evidence-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-[13px]"></div>
+                <div>
+                  <h3 class="text-[13px] font-semibold text-[#101828] mb-2">Contributing Event Features</h3>
+                  <div id="cr-top-features" class="flex flex-col gap-1.5 text-[12px]"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Submit and Close -->
+            <div id="cr-submit-bar" class="flex flex-wrap items-center justify-end gap-3 pt-1">
+              <a href="alerts.html" class="nids-btn-secondary no-underline">Cancel</a>
+              <button id="cr-submit-btn" type="button" class="nids-btn-success">Submit and close alert</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/config.js?v=2"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/pages/case-report.js"></script>
+  </body>
+</html>

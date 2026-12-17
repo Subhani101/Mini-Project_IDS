@@ -581,6 +581,67 @@
         });
     },
 
+    getEligibleAnalysts: function () {
+      return realFetch('GET', '/alerts/analysts');
+    },
+
+    assignAlert: function (id, payload) {
+      return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/assign', payload || {})
+        .then(function (res) {
+          if (res && res.ok) dispatchAlertUpdate();
+          return res;
+        });
+    },
+
+    reassignAlert: function (id, payload) {
+      return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/reassign', payload || {})
+        .then(function (res) {
+          if (res && res.ok) dispatchAlertUpdate();
+          return res;
+        });
+    },
+
+    getMyAssignments: function (filters) {
+      var qs = filters ? '?' + new URLSearchParams(filters).toString() : '';
+      return realFetch('GET', '/alerts/my-assignments' + qs);
+    },
+
+    getAllAssignments: function () {
+      return realFetch('GET', '/alerts/assignments');
+    },
+
+    updateAlertStatus: function (id, status, note) {
+      return realFetch('PATCH', '/alerts/' + encodeURIComponent(id) + '/status', { status: status, note: note || '' })
+        .then(function (res) {
+          if (res && res.ok) dispatchAlertUpdate();
+          return res;
+        });
+    },
+
+    addAlertNote: function (id, note) {
+      return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/notes', { note: note || '' });
+    },
+
+    getAlertHistory: function (id) {
+      return realFetch('GET', '/alerts/' + encodeURIComponent(id) + '/history');
+    },
+
+    submitCaseReport: function (id, payload) {
+      return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/case-report', payload || {})
+        .then(function (res) {
+          if (res && res.ok) dispatchAlertUpdate();
+          return res;
+        });
+    },
+
+    getCaseReports: function () {
+      return realFetch('GET', '/case-reports');
+    },
+
+    getCaseReport: function (reportId) {
+      return realFetch('GET', '/case-reports/' + encodeURIComponent(reportId));
+    },
+
     quarantineAlert: function (id, reason) {
       if (!getConfig().USE_MOCK) {
         return realFetch('POST', '/alerts/' + encodeURIComponent(id) + '/quarantine', { reason: reason })
@@ -764,9 +825,64 @@
     },
 
     /* ── Reports & Compliance ── */
-    getReports: function () {
-      if (!getConfig().USE_MOCK) return realFetch('GET', '/reports');
-      return wait().then(ensureMockState).then(function (s) { return ok(s.reports.slice()); });
+    getReports: function (params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/reports' + qs);
+    },
+
+    getReportDetail: function (id) {
+      return realFetch('GET', '/reports/' + encodeURIComponent(id));
+    },
+
+    createCustomReport: function (payload) {
+      return realFetch('POST', '/reports', payload || {});
+    },
+
+    updateCustomReport: function (id, payload) {
+      return realFetch('PUT', '/reports/' + encodeURIComponent(id), payload || {});
+    },
+
+    publishReport: function (id) {
+      return realFetch('POST', '/reports/' + encodeURIComponent(id) + '/publish', {});
+    },
+
+    getReportVersions: function (id) {
+      return realFetch('GET', '/reports/' + encodeURIComponent(id) + '/versions');
+    },
+
+    downloadReportPdf: function (id) {
+      var tok = getToken();
+      var base = (getConfig().API_BASE || '/api/v1').replace(/\/$/, '');
+      return fetch(base + '/reports/' + encodeURIComponent(id) + '/pdf', {
+        headers: tok ? { Authorization: 'Bearer ' + tok } : {},
+      }).then(function (r) {
+        if (!r.ok) throw new Error('PDF export failed (HTTP ' + r.status + ')');
+        return r.blob();
+      });
+    },
+
+    getComplianceRecords: function (params) {
+      var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+      return realFetch('GET', '/compliance' + qs);
+    },
+
+    getComplianceDetail: function (id) {
+      return realFetch('GET', '/compliance/' + encodeURIComponent(id));
+    },
+
+    updateComplianceStatus: function (id, status, reason) {
+      return realFetch('PATCH', '/compliance/' + encodeURIComponent(id) + '/status', {
+        status: status,
+        reason: reason || '',
+      });
+    },
+
+    getAlertRelated: function (alertId) {
+      return realFetch('GET', '/alerts/' + encodeURIComponent(alertId) + '/related');
+    },
+
+    resolveCase: function (caseId, payload) {
+      return realFetch('POST', '/cases/' + encodeURIComponent(caseId) + '/resolve', payload || {});
     },
 
     generateReport: function (params) {

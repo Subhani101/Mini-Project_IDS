@@ -172,6 +172,10 @@
   font-weight: 500;
 }
 
+.nids-warn-banner.hidden {
+  display: none;
+}
+
 .nids-status-pill {
   display: inline-flex;
   align-items: center;

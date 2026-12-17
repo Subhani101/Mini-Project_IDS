@@ -28,7 +28,7 @@
           <div id="view-loading" class="nids-card p-6">Loading alert...</div>
 
           <div id="view-notfound" class="hidden py-14 px-4 max-w-[560px] mx-auto text-center nids-card">
-            <h2 class="text-[18px] font-semibold text-[#101828]">Alert not found</h2>
+            <h2 id="notfound-heading" class="text-[18px] font-semibold text-[#101828]">Alert unavailable</h2>
             <p id="notfound-msg" class="text-[13px] text-[#475467] mt-2">No alert matched the requested ID.</p>
             <div class="mt-5">
               <a href="alerts.html" class="nids-btn-primary">Back to Alerts</a>
@@ -53,6 +53,7 @@
               <a href="alerts.html" class="nids-btn-secondary nids-btn-sm">Back to Alerts</a>
             </section>
 
+            <!-- Summary KPIs -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="nids-card p-4">
                 <div class="text-[12px] uppercase text-[#64748B] font-semibold">Priority score</div>
@@ -65,30 +66,80 @@
                 <div class="text-[12px] text-[#475467] mt-1">Detector output confidence</div>
               </div>
               <div class="nids-card p-4">
-                <div class="text-[12px] uppercase text-[#64748B] font-semibold">Flow</div>
+                <div class="text-[12px] uppercase text-[#64748B] font-semibold">Flow (Source → Destination)</div>
                 <div id="ad-flow-endpoints" class="text-[14px] font-semibold nids-mono text-[#101828] mt-1">—</div>
                 <div id="ad-flow-meta" class="text-[12px] text-[#475467] mt-1">—</div>
               </div>
             </div>
 
+            <!-- Assignment Info & Instructions -->
+            <section class="nids-card p-4 space-y-2">
+              <h2 class="text-[14px] font-semibold text-[#101828] pb-2 border-b border-[#E4E7EC]">Assignment Details &amp; Instructions</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[13px]">
+                <div>
+                  <span class="text-[#64748B] block text-[11px] uppercase font-semibold">Assigned Analyst</span>
+                  <span id="ad-assigned-to" class="font-medium text-[#101828]">Unassigned</span>
+                </div>
+                <div>
+                  <span class="text-[#64748B] block text-[11px] uppercase font-semibold">Assigned By</span>
+                  <span id="ad-assigned-by" class="font-medium text-[#101828]">—</span>
+                </div>
+                <div>
+                  <span class="text-[#64748B] block text-[11px] uppercase font-semibold">Assigned Date</span>
+                  <span id="ad-assigned-at" class="nids-mono text-[#101828]">—</span>
+                </div>
+                <div>
+                  <span class="text-[#64748B] block text-[11px] uppercase font-semibold">Assignment Priority</span>
+                  <span id="ad-assign-priority" class="font-medium text-[#101828]">—</span>
+                </div>
+              </div>
+              <div class="pt-2">
+                <span class="text-[#64748B] block text-[11px] uppercase font-semibold">Admin Instructions</span>
+                <p id="ad-instructions" class="text-[13px] text-[#344054] mt-1 p-2.5 rounded-[4px] bg-[#F8FAFC] border border-[#E4E7EC]">No instructions provided.</p>
+              </div>
+            </section>
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <section class="lg:col-span-7 nids-card p-4">
-                <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Top contributing features (explanation)</h2>
+              <!-- Detection Details -->
+              <section class="lg:col-span-6 nids-card p-4">
+                <h2 class="text-[14px] font-semibold text-[#101828] pb-2 mb-3 border-b border-[#E4E7EC]">Detection Details (Top Contributing Features)</h2>
                 <div id="ad-top-features" class="space-y-2 text-[13px]"></div>
               </section>
 
-              <section class="lg:col-span-5 nids-card p-4 space-y-3">
-                <h2 class="text-[14px] font-semibold text-[#101828] pb-2 border-b border-[#E4E7EC]">Analyst review</h2>
-                <div>
-                  <label for="analyst-note" class="block text-[12px] font-medium text-[#475467] mb-1">Review note</label>
-                  <textarea id="analyst-note" class="nids-textarea" placeholder="Add review notes..."></textarea>
+              <!-- Investigation Workflow & Notes -->
+              <section class="lg:col-span-6 nids-card p-4 space-y-4">
+                <h2 class="text-[14px] font-semibold text-[#101828] pb-2 border-b border-[#E4E7EC]">Investigation Actions</h2>
+                <div id="ad-workflow-buttons" class="flex flex-wrap items-center gap-2">
+                  <button id="btn-acknowledge" type="button" class="nids-btn-secondary nids-btn-sm">Acknowledge</button>
+                  <button id="btn-investigate" type="button" class="nids-btn-primary nids-btn-sm">Start Investigating</button>
+                  <button id="btn-resolve" type="button" class="nids-btn-success nids-btn-sm">Resolve</button>
+                  <a id="btn-case-report" href="case-report.html" class="nids-btn-secondary nids-btn-sm no-underline">Write Case Report</a>
+                  <a id="btn-auto-report" href="reports.html" class="hidden nids-btn-secondary nids-btn-sm no-underline">View Automatic Report</a>
+                  <a id="btn-compliance-record" href="reports.html" class="hidden nids-btn-secondary nids-btn-sm no-underline">View Compliance Record</a>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <button id="btn-confirm" type="button" class="nids-btn-primary nids-btn-sm">Confirm</button>
-                  <button id="btn-false-positive" type="button" class="nids-btn-secondary nids-btn-sm">False Positive</button>
+                <p id="ad-workflow-hint" class="text-[12px] text-[#475467]"></p>
+
+                <div class="pt-2 border-t border-[#E4E7EC] space-y-2">
+                  <label for="new-note-input" class="block text-[12px] font-medium text-[#344054]">Add Investigation Note (append-only)</label>
+                  <textarea id="new-note-input" class="nids-textarea" rows="3" placeholder="Record findings, IOCs, or triage observations..."></textarea>
+                  <div class="flex justify-end">
+                    <button id="btn-add-note" type="button" class="nids-btn-primary nids-btn-sm">Add Note</button>
+                  </div>
                 </div>
               </section>
             </div>
+
+            <!-- Append-only Notes Log -->
+            <section class="nids-card p-4 space-y-3">
+              <h2 class="text-[14px] font-semibold text-[#101828] pb-2 border-b border-[#E4E7EC]">Investigation Notes</h2>
+              <div id="ad-notes-list" class="space-y-2 text-[13px]"></div>
+            </section>
+
+            <!-- Full Assignment & Status History -->
+            <section class="nids-card p-4 space-y-3">
+              <h2 class="text-[14px] font-semibold text-[#101828] pb-2 border-b border-[#E4E7EC]">Assignment &amp; Status History</h2>
+              <div id="ad-history-list" class="space-y-2 text-[13px]"></div>
+            </section>
           </div>
         </div>
       </main>

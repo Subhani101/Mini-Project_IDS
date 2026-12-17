@@ -102,6 +102,35 @@
 .nids-btn-danger:hover { opacity: 0.92; }
 .nids-btn-danger:focus-visible { outline: 2px solid var(--color-high); outline-offset: 2px; }
 
+.nids-btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-low);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  border: 1px solid var(--color-low);
+  box-shadow: var(--shadow-xs);
+  transition: filter 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nids-btn-success:hover { filter: brightness(0.9); }
+.nids-btn-success:focus-visible { outline: 2px solid var(--color-low); outline-offset: 2px; }
+.nids-btn-success:disabled,
+.nids-btn-success[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 /* Small variant (pagination, row actions) – same baseline styles, reduced padding */
 .nids-btn-sm {
   min-height: 32px;
@@ -434,6 +463,10 @@ tr[class*="h-["] {
   padding: 24px;
 }
 
+.nids-modal-backdrop.hidden {
+  display: none;
+}
+
 .nids-modal {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -474,3 +507,101 @@ tr[class*="h-["] {
 @keyframes nids-spin {
   to { transform: rotate(360deg); }
 }
+
+/* --------------------------------------------------------------------------
+   Rich-text Case Report Editor
+   -------------------------------------------------------------------------- */
+.nids-rte-wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.nids-rte-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  background-color: var(--color-surface-subtle);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.nids-rte-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.nids-rte-btn:hover {
+  background-color: var(--color-surface-muted);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.nids-rte-sep {
+  width: 1px;
+  height: 18px;
+  background-color: var(--color-border);
+  margin: 0 4px;
+}
+
+.nids-rte-editor {
+  min-height: 260px;
+  padding: 14px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  outline: none;
+  overflow-y: auto;
+}
+
+.nids-rte-editor:focus {
+  box-shadow: inset 0 0 0 2px rgba(29, 78, 216, 0.12);
+}
+
+.nids-rte-editor h3,
+.nids-rte-view h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 12px 0 4px;
+}
+
+.nids-rte-editor h3:first-child,
+.nids-rte-view h3:first-child {
+  margin-top: 0;
+}
+
+.nids-rte-editor p,
+.nids-rte-view p {
+  margin: 0 0 8px;
+}
+
+.nids-rte-editor ul,
+.nids-rte-editor ol,
+.nids-rte-view ul,
+.nids-rte-view ol {
+  margin: 4px 0 10px 20px;
+  padding: 0;
+}
+
+.nids-rte-editor ul,
+.nids-rte-view ul { list-style: disc; }
+
+.nids-rte-editor ol,
+.nids-rte-view ol { list-style: decimal; }
