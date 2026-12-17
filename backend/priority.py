@@ -13,6 +13,7 @@ SEVERITY_WEIGHTS: Dict[str, float] = {
     "DoS": 0.7,
     "R2L": 0.8,
     "U2R": 1.0,
+    "Attack": 0.7,
 }
 
 # OD-6: PROPOSED level thresholds (require team approval)

@@ -1,0 +1,3802 @@
+[
+  {
+    "row_index": 0,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999037981033325,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 9.47147274017334,
+        "shap": 2.4053187370300293
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.4738679826259613
+      },
+      {
+        "feature": "src_bytes",
+        "value": 12983.0,
+        "shap": 0.2658195495605469
+      },
+      {
+        "feature": "log_dst_host_count",
+        "value": 4.905274868011475,
+        "shap": 0.25107327103614807
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.03999999910593033,
+        "shap": 0.22388909757137299
+      }
+    ]
+  },
+  {
+    "row_index": 1,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999974966049194,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7873632907867432
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.590987205505371,
+        "shap": 0.976299524307251
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 9.583006858825684,
+        "shap": 0.7325735688209534
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.5588424205780029
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.528298556804657,
+        "shap": 0.4271896183490753
+      }
+    ]
+  },
+  {
+    "row_index": 2,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "smtp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9969983100891113,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 6.930494785308838,
+        "shap": 1.298797369003296
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 5.961005210876465,
+        "shap": 0.6865644454956055
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.7200000286102295,
+        "shap": -0.5790148377418518
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5456748008728027
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.9956169724464417,
+        "shap": 0.46120503544807434
+      }
+    ]
+  },
+  {
+    "row_index": 3,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999983310699463,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.8304721117019653
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.793013572692871,
+        "shap": 0.952316164970398
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 6.148468494415283,
+        "shap": 0.7536650896072388
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.5126870274543762
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.44589927792549133
+      }
+    ]
+  },
+  {
+    "row_index": 4,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "smtp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9996185302734375,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 6.424869060516357,
+        "shap": 1.4379369020462036
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 5.802118301391602,
+        "shap": 0.7475866079330444
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5598007440567017
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.33000001311302185,
+        "shap": -0.5576034784317017
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.9445394277572632,
+        "shap": 0.48515981435775757
+      }
+    ]
+  },
+  {
+    "row_index": 5,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999865293502808,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 6.651571750640869,
+        "shap": 1.2082475423812866
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 12.805460929870605,
+        "shap": 1.0538578033447266
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.48180729150772095,
+        "shap": 0.9470365047454834
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.7203705906867981
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 0.03999999910593033,
+        "shap": 0.42535334825515747
+      }
+    ]
+  },
+  {
+    "row_index": 6,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999986886978149,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7362587451934814
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.860786437988281,
+        "shap": 1.064833164215088
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.191740036010742,
+        "shap": 0.7099387645721436
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 0.03999999910593033,
+        "shap": 0.6015986800193787
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.47525858879089355
+      }
+    ]
+  },
+  {
+    "row_index": 7,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999986886978149,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7427808046340942
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.365975856781006,
+        "shap": 1.0751264095306396
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6489942073822021
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 6.492239952087402,
+        "shap": 0.6046288013458252
+      },
+      {
+        "feature": "src_bytes",
+        "value": 213.0,
+        "shap": 0.4568287432193756
+      }
+    ]
+  },
+  {
+    "row_index": 8,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.999998927116394,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7471896409988403
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.509388446807861,
+        "shap": 0.9020320177078247
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 0.05000000074505806,
+        "shap": 0.6826188564300537
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 7.645397663116455,
+        "shap": 0.6089133024215698
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.4552554488182068
+      }
+    ]
+  },
+  {
+    "row_index": 9,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9929296374320984,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_private",
+        "value": 1.0,
+        "shap": -1.3781344890594482
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 3.828641414642334,
+        "shap": 1.107951045036316
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 3.8066625595092773,
+        "shap": 0.7539469599723816
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.48310738801956177
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 1.0,
+        "shap": -0.47481754422187805
+      }
+    ]
+  },
+  {
+    "row_index": 10,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999985694885254,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.691580891609192
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.283203601837158,
+        "shap": 1.1327061653137207
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6407300233840942
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 7.508787155151367,
+        "shap": 0.6151862740516663
+      },
+      {
+        "feature": "src_bytes",
+        "value": 196.0,
+        "shap": 0.5459516048431396
+      }
+    ]
+  },
+  {
+    "row_index": 11,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999980926513672,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7817848920822144
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.627621173858643,
+        "shap": 0.9817104339599609
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 7.504941940307617,
+        "shap": 0.5811467170715332
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.5083498358726501
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.6616883873939514,
+        "shap": 0.3932192623615265
+      }
+    ]
+  },
+  {
+    "row_index": 12,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999963045120239,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.8178341388702393
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.686975479125977,
+        "shap": 0.980889618396759
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.77074909210205,
+        "shap": 0.6998284459114075
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.6263903379440308
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.5820409059524536,
+        "shap": 0.4509580731391907
+      }
+    ]
+  },
+  {
+    "row_index": 13,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999988079071045,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.746419072151184
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.707110404968262,
+        "shap": 1.0182379484176636
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6506890058517456
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 6.08904504776001,
+        "shap": 0.6279714107513428
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.3989292085170746
+      }
+    ]
+  },
+  {
+    "row_index": 14,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9930411577224731,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_private",
+        "value": 1.0,
+        "shap": -1.39885675907135
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 4.007333278656006,
+        "shap": 1.1571952104568481
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 3.9512436389923096,
+        "shap": 0.7551203966140747
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.5020959377288818
+      },
+      {
+        "feature": "count",
+        "value": 511.0,
+        "shap": -0.44943010807037354
+      }
+    ]
+  },
+  {
+    "row_index": 15,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "smtp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9997697472572327,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 6.580639362335205,
+        "shap": 1.4601188898086548
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 5.641907215118408,
+        "shap": 0.7567179203033447
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.682673990726471
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.9907755851745605,
+        "shap": 0.4477980434894562
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.40501531958580017
+      }
+    ]
+  },
+  {
+    "row_index": 16,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999964237213135,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7951864004135132
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.7104268074035645,
+        "shap": 0.9459730386734009
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 9.893184661865234,
+        "shap": 0.7043991088867188
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.5242201685905457,
+        "shap": 0.47119230031967163
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.05000000074505806,
+        "shap": 0.46832534670829773
+      }
+    ]
+  },
+  {
+    "row_index": 17,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9999507665634155,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "src_bytes",
+        "value": 1.0,
+        "shap": 1.8207682371139526
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.5799999833106995,
+        "shap": 1.4389605522155762
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.9900000095367432,
+        "shap": 0.8277719616889954
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 0.0,
+        "shap": 0.6621341109275818
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.644008457660675
+      }
+    ]
+  },
+  {
+    "row_index": 18,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999983310699463,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 1.7383636236190796
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.347107410430908,
+        "shap": 1.0712764263153076
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 9.464594841003418,
+        "shap": 0.742326557636261
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6697962284088135
+      },
+      {
+        "feature": "src_bytes",
+        "value": 209.0,
+        "shap": 0.47151678800582886
+      }
+    ]
+  },
+  {
+    "row_index": 19,
+    "actual_class": "Normal",
+    "raw_label": "normal",
+    "protocol_type": "udp",
+    "service": "domain_u",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999966621398926,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 3.7841897010803223,
+        "shap": 1.2320636510849
+      },
+      {
+        "feature": "service_domain_u",
+        "value": 1.0,
+        "shap": 1.1963188648223877
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 4.276666164398193,
+        "shap": 0.7291778922080994
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.575300395488739
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5692725777626038
+      }
+    ]
+  },
+  {
+    "row_index": 20,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999929666519165,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.03999999910593033,
+        "shap": 2.14981746673584
+      },
+      {
+        "feature": "log_count",
+        "value": 5.438079357147217,
+        "shap": 1.7396128177642822
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5558644533157349
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.6428086757659912
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5194743871688843
+      }
+    ]
+  },
+  {
+    "row_index": 21,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999706745147705,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.009999999776482582,
+        "shap": 1.977777361869812
+      },
+      {
+        "feature": "log_count",
+        "value": 4.919981002807617,
+        "shap": 1.6176338195800781
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5860873460769653
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.6400914192199707
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5255310535430908
+      }
+    ]
+  },
+  {
+    "row_index": 22,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999841451644897,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.019999999552965164,
+        "shap": 2.10524320602417
+      },
+      {
+        "feature": "log_count",
+        "value": 4.718498706817627,
+        "shap": 1.6885615587234497
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5492879152297974
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.07000000029802322,
+        "shap": 0.6423524022102356
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5249286890029907
+      }
+    ]
+  },
+  {
+    "row_index": 23,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.999927282333374,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 3.603952407836914
+      },
+      {
+        "feature": "log_count",
+        "value": 4.795790672302246,
+        "shap": 1.227399468421936
+      },
+      {
+        "feature": "serror_rate",
+        "value": 1.0,
+        "shap": 0.8155721426010132
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 0.949999988079071,
+        "shap": 0.5755327939987183
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.0,
+        "shap": -0.5505928993225098
+      }
+    ]
+  },
+  {
+    "row_index": 24,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999932050704956,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.09000000357627869,
+        "shap": 2.1497740745544434
+      },
+      {
+        "feature": "log_count",
+        "value": 5.323009967803955,
+        "shap": 1.7471637725830078
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5557421445846558
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.07000000029802322,
+        "shap": 0.643798828125
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5214979648590088
+      }
+    ]
+  },
+  {
+    "row_index": 25,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "ldap",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999891519546509,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.1599999964237213,
+        "shap": 2.316633939743042
+      },
+      {
+        "feature": "log_count",
+        "value": 4.779123306274414,
+        "shap": 1.870522379875183
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5819226503372192
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05000000074505806,
+        "shap": 0.7051069140434265
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.4638572633266449
+      }
+    ]
+  },
+  {
+    "row_index": 26,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "courier",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999892711639404,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.07000000029802322,
+        "shap": 2.3163113594055176
+      },
+      {
+        "feature": "log_count",
+        "value": 4.762174129486084,
+        "shap": 1.8601794242858887
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5754421949386597
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.07000000029802322,
+        "shap": 0.7122133374214172
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.4639040529727936
+      }
+    ]
+  },
+  {
+    "row_index": 27,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "discard",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999902248382568,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.05000000074505806,
+        "shap": 2.3674521446228027
+      },
+      {
+        "feature": "log_count",
+        "value": 5.613128185272217,
+        "shap": 1.944528579711914
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5817030668258667
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.7114846706390381
+      },
+      {
+        "feature": "count",
+        "value": 273.0,
+        "shap": 0.43428078293800354
+      }
+    ]
+  },
+  {
+    "row_index": 28,
+    "actual_class": "DoS",
+    "raw_label": "smurf",
+    "protocol_type": "icmp",
+    "service": "ecr_i",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9996203184127808,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_ecr_i",
+        "value": 1.0,
+        "shap": 3.762397289276123
+      },
+      {
+        "feature": "log_count",
+        "value": 6.2383246421813965,
+        "shap": 1.5556803941726685
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 6.2557501792907715,
+        "shap": 0.7896130681037903
+      },
+      {
+        "feature": "count",
+        "value": 511.0,
+        "shap": 0.7709752917289734
+      },
+      {
+        "feature": "protocol_type_icmp",
+        "value": 1.0,
+        "shap": 0.46493345499038696
+      }
+    ]
+  },
+  {
+    "row_index": 29,
+    "actual_class": "DoS",
+    "raw_label": "apache2",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9698860049247742,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 11.250845909118652,
+        "shap": 3.1290395259857178
+      },
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 0.79481041431427
+      },
+      {
+        "feature": "dst_bytes",
+        "value": 1.0,
+        "shap": -0.6659124493598938
+      },
+      {
+        "feature": "src_bytes",
+        "value": 76944.0,
+        "shap": 0.6565724611282349
+      },
+      {
+        "feature": "dst_host_srv_rerror_rate",
+        "value": 0.07000000029802322,
+        "shap": 0.604669451713562
+      }
+    ]
+  },
+  {
+    "row_index": 30,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999984502792358,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 1.891558289527893
+      },
+      {
+        "feature": "log_count",
+        "value": 4.976733684539795,
+        "shap": 1.2386761903762817
+      },
+      {
+        "feature": "same_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 1.2367115020751953
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": 0.9845793843269348
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 1.0,
+        "shap": 0.5125219225883484
+      }
+    ]
+  },
+  {
+    "row_index": 31,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "mtp",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999892711639404,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.029999999329447746,
+        "shap": 2.3029680252075195
+      },
+      {
+        "feature": "log_count",
+        "value": 5.587248802185059,
+        "shap": 1.857053518295288
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.582140326499939
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.7114900350570679
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.4613319933414459
+      }
+    ]
+  },
+  {
+    "row_index": 32,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "systat",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999980926513672,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 1.9814201593399048
+      },
+      {
+        "feature": "log_count",
+        "value": 5.641907215118408,
+        "shap": 1.2217808961868286
+      },
+      {
+        "feature": "same_srv_rate",
+        "value": 0.019999999552965164,
+        "shap": 1.2154892683029175
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": 0.9933568239212036
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 1.0,
+        "shap": 0.5257461071014404
+      }
+    ]
+  },
+  {
+    "row_index": 33,
+    "actual_class": "DoS",
+    "raw_label": "back",
+    "protocol_type": "tcp",
+    "service": "http",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9982703924179077,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 10.906707763671875,
+        "shap": 3.5825445652008057
+      },
+      {
+        "feature": "src_bytes",
+        "value": 54540.0,
+        "shap": 0.8417046070098877
+      },
+      {
+        "feature": "service_http",
+        "value": 1.0,
+        "shap": 0.7861074805259705
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.9800000190734863,
+        "shap": -0.6673269867897034
+      },
+      {
+        "feature": "dst_host_srv_rerror_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.5918558835983276
+      }
+    ]
+  },
+  {
+    "row_index": 34,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "iso_tsap",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.999990701675415,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.029999999329447746,
+        "shap": 2.302969455718994
+      },
+      {
+        "feature": "log_count",
+        "value": 5.4806389808654785,
+        "shap": 1.8600283861160278
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.582140326499939
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.7114901542663574
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.4633556008338928
+      }
+    ]
+  },
+  {
+    "row_index": 35,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.999972939491272,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.009999999776482582,
+        "shap": 1.983197569847107
+      },
+      {
+        "feature": "log_count",
+        "value": 5.308267593383789,
+        "shap": 1.6333768367767334
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5675774812698364
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.07999999821186066,
+        "shap": 0.6105483174324036
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5202054977416992
+      }
+    ]
+  },
+  {
+    "row_index": 36,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "imap4",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999887943267822,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.029999999329447746,
+        "shap": 2.3027634620666504
+      },
+      {
+        "feature": "log_count",
+        "value": 5.638354778289795,
+        "shap": 1.857053518295288
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.582140326499939
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.7114787101745605
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.4613319933414459
+      }
+    ]
+  },
+  {
+    "row_index": 37,
+    "actual_class": "DoS",
+    "raw_label": "processtable",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9927000403404236,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -1.7782927751541138
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 1.0339298248291016
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.83179771900177
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.8500000238418579,
+        "shap": 0.4637691080570221
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 3.8066625595092773,
+        "shap": 0.4583374559879303
+      }
+    ]
+  },
+  {
+    "row_index": 38,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999933242797852,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "same_srv_rate",
+        "value": 0.11999999731779099,
+        "shap": 2.148954391479492
+      },
+      {
+        "feature": "log_count",
+        "value": 4.7004804611206055,
+        "shap": 1.7370303869247437
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 1.0,
+        "shap": 1.5491665601730347
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.05999999865889549,
+        "shap": 0.6423922777175903
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5240700244903564
+      }
+    ]
+  },
+  {
+    "row_index": 39,
+    "actual_class": "DoS",
+    "raw_label": "neptune",
+    "protocol_type": "tcp",
+    "service": "smtp",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9999972581863403,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 2.0077223777770996
+      },
+      {
+        "feature": "log_count",
+        "value": 4.744932174682617,
+        "shap": 1.1625909805297852
+      },
+      {
+        "feature": "same_srv_rate",
+        "value": 0.009999999776482582,
+        "shap": 1.1452099084854126
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": 1.003920078277588
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 1.0,
+        "shap": 0.5219311118125916
+      }
+    ]
+  },
+  {
+    "row_index": 40,
+    "actual_class": "Probe",
+    "raw_label": "saint",
+    "protocol_type": "icmp",
+    "service": "eco_i",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9868638515472412,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_eco_i",
+        "value": 1.0,
+        "shap": 2.512704372406006
+      },
+      {
+        "feature": "protocol_type_icmp",
+        "value": 1.0,
+        "shap": 1.109261393547058
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": -0.6462681293487549
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 0.0,
+        "shap": 0.6054986715316772
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 1.0,
+        "shap": 0.5856842398643494
+      }
+    ]
+  },
+  {
+    "row_index": 41,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.878125011920929,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -2.052180290222168
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.9078266620635986
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.8867623209953308
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8299999833106995,
+        "shap": -0.8339889645576477
+      },
+      {
+        "feature": "dst_host_count",
+        "value": 29.0,
+        "shap": 0.3539355993270874
+      }
+    ]
+  },
+  {
+    "row_index": 42,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9986006617546082,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -1.8349448442459106
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 1.1994129419326782
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 1.1898529529571533
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.48582738637924194
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.6600000262260437,
+        "shap": -0.4515549838542938
+      }
+    ]
+  },
+  {
+    "row_index": 43,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "pop_3",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9994189739227295,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 4.483051300048828
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": 2.029463052749634
+      },
+      {
+        "feature": "log_count",
+        "value": 0.6931471824645996,
+        "shap": -0.8309428691864014
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 1.0,
+        "shap": 0.6791854500770569
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.0,
+        "shap": -0.6159979701042175
+      }
+    ]
+  },
+  {
+    "row_index": 44,
+    "actual_class": "Probe",
+    "raw_label": "satan",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9999780654907227,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 2.308622121810913
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.2524436712265015
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.9599999785423279,
+        "shap": 1.106357455253601
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.0,
+        "shap": 1.0680731534957886
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.0416322946548462
+      }
+    ]
+  },
+  {
+    "row_index": 45,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "imap4",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.872872531414032,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -1.7405340671539307
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8899999856948853,
+        "shap": -0.8884084820747375
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.8154637813568115
+      },
+      {
+        "feature": "count",
+        "value": 2.0,
+        "shap": 0.676896333694458
+      },
+      {
+        "feature": "service_imap4",
+        "value": 1.0,
+        "shap": -0.6379601955413818
+      }
+    ]
+  },
+  {
+    "row_index": 46,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9977266192436218,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 4.363489627838135
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": 2.1172592639923096
+      },
+      {
+        "feature": "log_count",
+        "value": 0.6931471824645996,
+        "shap": -0.7492436766624451
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 1.0,
+        "shap": 0.7080578804016113
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.0,
+        "shap": -0.628989577293396
+      }
+    ]
+  },
+  {
+    "row_index": 47,
+    "actual_class": "Probe",
+    "raw_label": "satan",
+    "protocol_type": "tcp",
+    "service": "other",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9999758005142212,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.9599999785423279,
+        "shap": 2.3264553546905518
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8899999856948853,
+        "shap": 1.2016932964324951
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.2000364065170288
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.1474378108978271
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.0,
+        "shap": 1.050897240638733
+      }
+    ]
+  },
+  {
+    "row_index": 48,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.4180503487586975,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.243328332901001
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 0.9622248411178589
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.9100000262260437,
+        "shap": 0.9558708071708679
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.05000000074505806,
+        "shap": -0.8892890214920044
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.28999999165534973,
+        "shap": -0.8653401732444763
+      }
+    ]
+  },
+  {
+    "row_index": 49,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "pop_3",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.7433767318725586,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -2.3845303058624268
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8799999952316284,
+        "shap": -0.8526583313941956
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.6536295413970947
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.5041171908378601
+      },
+      {
+        "feature": "dst_host_srv_rerror_rate",
+        "value": 0.9800000190734863,
+        "shap": 0.33682480454444885
+      }
+    ]
+  },
+  {
+    "row_index": 50,
+    "actual_class": "Probe",
+    "raw_label": "nmap",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9996427297592163,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 3.2150213718414307
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": -1.5088783502578735
+      },
+      {
+        "feature": "flag_SH",
+        "value": 1.0,
+        "shap": 1.5072895288467407
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.1538474559783936
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 1.0,
+        "shap": 1.000148892402649
+      }
+    ]
+  },
+  {
+    "row_index": 51,
+    "actual_class": "Probe",
+    "raw_label": "satan",
+    "protocol_type": "tcp",
+    "service": "other",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9999097585678101,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 2.4354920387268066
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.9900000095367432,
+        "shap": 1.5672316551208496
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.0955510139465332
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.0807828903198242
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.0,
+        "shap": 1.0101817846298218
+      }
+    ]
+  },
+  {
+    "row_index": 52,
+    "actual_class": "Probe",
+    "raw_label": "nmap",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.99981290102005,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 2.8984110355377197
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": -1.6362180709838867
+      },
+      {
+        "feature": "flag_SH",
+        "value": 1.0,
+        "shap": 1.438805103302002
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.1894418001174927
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 1.0,
+        "shap": 1.1113770008087158
+      }
+    ]
+  },
+  {
+    "row_index": 53,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "imap4",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.8192641735076904,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -1.8824323415756226
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8999999761581421,
+        "shap": -0.8548126816749573
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.6516077518463135
+      },
+      {
+        "feature": "service_imap4",
+        "value": 1.0,
+        "shap": -0.6395304799079895
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.49580153822898865
+      }
+    ]
+  },
+  {
+    "row_index": 54,
+    "actual_class": "Probe",
+    "raw_label": "ipsweep",
+    "protocol_type": "icmp",
+    "service": "eco_i",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.999983549118042,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_eco_i",
+        "value": 1.0,
+        "shap": 2.7494089603424072
+      },
+      {
+        "feature": "src_bytes",
+        "value": 8.0,
+        "shap": 1.771810531616211
+      },
+      {
+        "feature": "protocol_type_icmp",
+        "value": 1.0,
+        "shap": 1.168432593345642
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 1.0,
+        "shap": 0.824280858039856
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 0.0,
+        "shap": 0.7060646414756775
+      }
+    ]
+  },
+  {
+    "row_index": 55,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "DoS",
+    "binary_label": 1,
+    "confidence": 0.9977038502693176,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "flag_S0",
+        "value": 1.0,
+        "shap": 4.363415718078613
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 1.0,
+        "shap": 2.1158998012542725
+      },
+      {
+        "feature": "log_count",
+        "value": 0.6931471824645996,
+        "shap": -0.7623259425163269
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 1.0,
+        "shap": 0.7081295251846313
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 0.0,
+        "shap": -0.628989577293396
+      }
+    ]
+  },
+  {
+    "row_index": 56,
+    "actual_class": "Probe",
+    "raw_label": "satan",
+    "protocol_type": "tcp",
+    "service": "other",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.999977707862854,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 2.3991262912750244
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.9599999785423279,
+        "shap": 1.2613697052001953
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.1426231861114502
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.1307244300842285
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.0,
+        "shap": 1.046515703201294
+      }
+    ]
+  },
+  {
+    "row_index": 57,
+    "actual_class": "Probe",
+    "raw_label": "satan",
+    "protocol_type": "tcp",
+    "service": "private",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.9999793767929077,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 2.3072855472564697
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.2555773258209229
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.9700000286102295,
+        "shap": 1.10684335231781
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.0,
+        "shap": 1.0737426280975342
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.0482057332992554
+      }
+    ]
+  },
+  {
+    "row_index": 58,
+    "actual_class": "Probe",
+    "raw_label": "saint",
+    "protocol_type": "tcp",
+    "service": "other",
+    "predicted_class": "Probe",
+    "binary_label": 1,
+    "confidence": 0.999977707862854,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 1.0,
+        "shap": 2.3991262912750244
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.9599999785423279,
+        "shap": 1.2613697052001953
+      },
+      {
+        "feature": "src_bytes",
+        "value": 0.0,
+        "shap": 1.1426231861114502
+      },
+      {
+        "feature": "diff_srv_rate",
+        "value": 1.0,
+        "shap": 1.1307244300842285
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.0,
+        "shap": 1.046515703201294
+      }
+    ]
+  },
+  {
+    "row_index": 59,
+    "actual_class": "Probe",
+    "raw_label": "mscan",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9885446429252625,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -2.024686813354492
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.9954627156257629
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.9572135806083679
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8999999761581421,
+        "shap": -0.8731281757354736
+      },
+      {
+        "feature": "dst_host_srv_rerror_rate",
+        "value": 0.699999988079071,
+        "shap": 0.36802467703819275
+      }
+    ]
+  },
+  {
+    "row_index": 60,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.11241347342729568,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "num_failed_logins",
+        "value": 1.0,
+        "shap": 2.086076498031616
+      },
+      {
+        "feature": "src_bytes",
+        "value": 129.0,
+        "shap": -0.9397252202033997
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -0.9166966676712036
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.8051531314849854
+      },
+      {
+        "feature": "log_count",
+        "value": 0.6931471824645996,
+        "shap": 0.6194372177124023
+      }
+    ]
+  },
+  {
+    "row_index": 61,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9971231818199158,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "login_risk",
+        "value": 2.0,
+        "shap": -1.114809513092041
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.6592323780059814
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.019999999552965164,
+        "shap": 0.625982940196991
+      },
+      {
+        "feature": "hot",
+        "value": 0.0,
+        "shap": 0.31929561495780945
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 5.062594890594482,
+        "shap": 0.31552061438560486
+      }
+    ]
+  },
+  {
+    "row_index": 62,
+    "actual_class": "R2L",
+    "raw_label": "warezmaster",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.13726939260959625,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "src_bytes",
+        "value": 160.0,
+        "shap": -1.5060430765151978
+      },
+      {
+        "feature": "is_guest_login",
+        "value": 1.0,
+        "shap": 1.4336323738098145
+      },
+      {
+        "feature": "duration",
+        "value": 282.0,
+        "shap": 1.136342167854309
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -0.8263025283813477
+      },
+      {
+        "feature": "login_risk",
+        "value": 3.0,
+        "shap": 0.801281213760376
+      }
+    ]
+  },
+  {
+    "row_index": 63,
+    "actual_class": "R2L",
+    "raw_label": "snmpgetattack",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999141693115234,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 4.6634392738342285,
+        "shap": 1.4381290674209595
+      },
+      {
+        "feature": "service_private",
+        "value": 1.0,
+        "shap": -0.7406361699104309
+      },
+      {
+        "feature": "src_bytes",
+        "value": 105.0,
+        "shap": 0.6042086482048035
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 4.9904327392578125,
+        "shap": 0.5595359206199646
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.5235782861709595
+      }
+    ]
+  },
+  {
+    "row_index": 64,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "pop_3",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9997155070304871,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6969559788703918
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.5807902812957764
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 4.543294906616211,
+        "shap": 0.5382340550422668
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.9800000190734863,
+        "shap": 0.5324832797050476
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 3.367295742034912,
+        "shap": -0.3018329441547394
+      }
+    ]
+  },
+  {
+    "row_index": 65,
+    "actual_class": "R2L",
+    "raw_label": "warezmaster",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.8875840902328491,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_ftp_data",
+        "value": 1.0,
+        "shap": 1.084962248802185
+      },
+      {
+        "feature": "duration",
+        "value": 280.0,
+        "shap": 1.0625555515289307
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -1.015910029411316
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 0.20000000298023224,
+        "shap": 0.9519280791282654
+      },
+      {
+        "feature": "src_bytes",
+        "value": 283618.0,
+        "shap": 0.5666098594665527
+      }
+    ]
+  },
+  {
+    "row_index": 66,
+    "actual_class": "R2L",
+    "raw_label": "httptunnel",
+    "protocol_type": "tcp",
+    "service": "other",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9894328713417053,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -2.0079636573791504
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 1.2974499464035034
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 1.1238592863082886
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 0.0,
+        "shap": -0.45983368158340454
+      },
+      {
+        "feature": "dst_host_srv_rerror_rate",
+        "value": 1.0,
+        "shap": 0.37924525141716003
+      }
+    ]
+  },
+  {
+    "row_index": 67,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "pop_3",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9998975992202759,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.7470172643661499
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.5491069555282593
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 4.543294906616211,
+        "shap": 0.5163389444351196
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.5060926079750061
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.4086380898952484
+      }
+    ]
+  },
+  {
+    "row_index": 68,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9975946545600891,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "login_risk",
+        "value": 2.0,
+        "shap": -1.048048973083496
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.7161413431167603
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.6894484758377075
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 5.062594890594482,
+        "shap": 0.37332597374916077
+      },
+      {
+        "feature": "hot",
+        "value": 0.0,
+        "shap": 0.3130055367946625
+      }
+    ]
+  },
+  {
+    "row_index": 69,
+    "actual_class": "R2L",
+    "raw_label": "snmpguess",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9984252452850342,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_private",
+        "value": 1.0,
+        "shap": -1.717690348625183
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 3.891820192337036,
+        "shap": 1.008034110069275
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.8126375079154968
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 0.0,
+        "shap": -0.6078324913978577
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.5912852883338928
+      }
+    ]
+  },
+  {
+    "row_index": 70,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9943365454673767,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "login_risk",
+        "value": 1.0,
+        "shap": -1.3394255638122559
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": -1.0890634059906006
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 4.828313827514648,
+        "shap": 0.9454792737960815
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.7800360918045044
+      },
+      {
+        "feature": "src_bytes",
+        "value": 124.0,
+        "shap": 0.42766326665878296
+      }
+    ]
+  },
+  {
+    "row_index": 71,
+    "actual_class": "R2L",
+    "raw_label": "snmpguess",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9995018243789673,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_private",
+        "value": 1.0,
+        "shap": -1.57741379737854
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 3.7841897010803223,
+        "shap": 0.8616752028465271
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 1.0,
+        "shap": 0.7975659966468811
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 0.0,
+        "shap": -0.6222061514854431
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.620277464389801
+      }
+    ]
+  },
+  {
+    "row_index": 72,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.07701343297958374,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "num_failed_logins",
+        "value": 1.0,
+        "shap": 2.0555179119110107
+      },
+      {
+        "feature": "src_bytes",
+        "value": 124.0,
+        "shap": -0.961963415145874
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -0.8906800746917725
+      },
+      {
+        "feature": "dst_host_srv_serror_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.5911517143249512
+      },
+      {
+        "feature": "service_ftp_data",
+        "value": 0.0,
+        "shap": -0.5440669655799866
+      }
+    ]
+  },
+  {
+    "row_index": 73,
+    "actual_class": "R2L",
+    "raw_label": "warezmaster",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.36660659313201904,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "is_guest_login",
+        "value": 1.0,
+        "shap": 1.3897448778152466
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 0.27000001072883606,
+        "shap": 1.3716392517089844
+      },
+      {
+        "feature": "src_bytes",
+        "value": 162.0,
+        "shap": -1.1554672718048096
+      },
+      {
+        "feature": "duration",
+        "value": 282.0,
+        "shap": 1.0826609134674072
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -1.0305874347686768
+      }
+    ]
+  },
+  {
+    "row_index": 74,
+    "actual_class": "R2L",
+    "raw_label": "warezmaster",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9646450281143188,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 5.068904399871826,
+        "shap": 1.0701645612716675
+      },
+      {
+        "feature": "login_risk",
+        "value": 3.0,
+        "shap": -1.0198593139648438
+      },
+      {
+        "feature": "hot",
+        "value": 2.0,
+        "shap": -0.9199934601783752
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6900026798248291
+      },
+      {
+        "feature": "src_bytes",
+        "value": 158.0,
+        "shap": 0.6453037261962891
+      }
+    ]
+  },
+  {
+    "row_index": 75,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9938831329345703,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "login_risk",
+        "value": 1.0,
+        "shap": -1.342713713645935
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": -1.0438041687011719
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 4.804020881652832,
+        "shap": 0.932071328163147
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.731547474861145
+      },
+      {
+        "feature": "src_bytes",
+        "value": 121.0,
+        "shap": 0.39049917459487915
+      }
+    ]
+  },
+  {
+    "row_index": 76,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "pop_3",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9998098015785217,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.6905636787414551
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.5914844274520874
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 4.543294906616211,
+        "shap": 0.5597493648529053
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.9599999785423279,
+        "shap": 0.5224049091339111
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": 0.2246844619512558
+      }
+    ]
+  },
+  {
+    "row_index": 77,
+    "actual_class": "R2L",
+    "raw_label": "guess_passwd",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9953516721725464,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "login_risk",
+        "value": 2.0,
+        "shap": -1.0535213947296143
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": 0.7501127123832703
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.7029646635055542
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 5.062594890594482,
+        "shap": 0.3740120828151703
+      },
+      {
+        "feature": "hot",
+        "value": 0.0,
+        "shap": 0.29943883419036865
+      }
+    ]
+  },
+  {
+    "row_index": 78,
+    "actual_class": "R2L",
+    "raw_label": "snmpgetattack",
+    "protocol_type": "udp",
+    "service": "private",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999736547470093,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 4.6634392738342285,
+        "shap": 1.4536386728286743
+      },
+      {
+        "feature": "service_private",
+        "value": 1.0,
+        "shap": -0.8997473120689392
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": 0.8305751085281372
+      },
+      {
+        "feature": "dst_host_same_srv_rate",
+        "value": 0.9900000095367432,
+        "shap": 0.5905426740646362
+      },
+      {
+        "feature": "src_bytes",
+        "value": 105.0,
+        "shap": 0.5628763437271118
+      }
+    ]
+  },
+  {
+    "row_index": 79,
+    "actual_class": "R2L",
+    "raw_label": "warezmaster",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.08895106613636017,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "service_ftp_data",
+        "value": 1.0,
+        "shap": 2.1089136600494385
+      },
+      {
+        "feature": "src_bytes",
+        "value": 12.0,
+        "shap": -1.8431169986724854
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 1.0,
+        "shap": 0.8641049265861511
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -0.8203076124191284
+      },
+      {
+        "feature": "log_count",
+        "value": 0.6931471824645996,
+        "shap": 0.6687098145484924
+      }
+    ]
+  },
+  {
+    "row_index": 80,
+    "actual_class": "U2R",
+    "raw_label": "buffer_overflow",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.974379301071167,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 4.0,
+        "shap": 4.956106185913086
+      },
+      {
+        "feature": "num_file_creations",
+        "value": 4.0,
+        "shap": 1.1800570487976074
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.019999999552965164,
+        "shap": -0.7072358131408691
+      },
+      {
+        "feature": "service_telnet",
+        "value": 0.0,
+        "shap": -0.703210711479187
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 5.398162841796875,
+        "shap": -0.39332571625709534
+      }
+    ]
+  },
+  {
+    "row_index": 81,
+    "actual_class": "U2R",
+    "raw_label": "ps",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.9954280853271484,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 4.0,
+        "shap": 4.30330228805542
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.478580117225647
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -0.806865930557251
+      },
+      {
+        "feature": "log_duration",
+        "value": 3.465735912322998,
+        "shap": 0.45143407583236694
+      },
+      {
+        "feature": "num_file_creations",
+        "value": 2.0,
+        "shap": 0.43951141834259033
+      }
+    ]
+  },
+  {
+    "row_index": 82,
+    "actual_class": "U2R",
+    "raw_label": "buffer_overflow",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.9965860843658447,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 1.0,
+        "shap": 3.930494785308838
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.9149549007415771
+      },
+      {
+        "feature": "login_risk",
+        "value": 5.0,
+        "shap": -0.7988088130950928
+      },
+      {
+        "feature": "log_duration",
+        "value": 4.077537536621094,
+        "shap": 0.43697458505630493
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.350902557373047,
+        "shap": 0.39452260732650757
+      }
+    ]
+  },
+  {
+    "row_index": 83,
+    "actual_class": "U2R",
+    "raw_label": "buffer_overflow",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.08468311280012131,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 9.0,
+        "shap": 3.6389999389648438
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.3184367418289185
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 10.287558555603027,
+        "shap": -0.7536002397537231
+      },
+      {
+        "feature": "log_duration",
+        "value": 7.583247661590576,
+        "shap": -0.6450629234313965
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -0.4313662648200989
+      }
+    ]
+  },
+  {
+    "row_index": 84,
+    "actual_class": "U2R",
+    "raw_label": "loadmodule",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.07758042961359024,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 0.14000000059604645,
+        "shap": -3.5495593547821045
+      },
+      {
+        "feature": "priv_ops",
+        "value": 7.0,
+        "shap": 2.4100711345672607
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.2632585763931274
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -0.6246615648269653
+      },
+      {
+        "feature": "dst_host_rerror_rate",
+        "value": 0.8600000143051147,
+        "shap": -0.4723949730396271
+      }
+    ]
+  },
+  {
+    "row_index": 85,
+    "actual_class": "U2R",
+    "raw_label": "ps",
+    "protocol_type": "tcp",
+    "service": "ftp",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.9901632070541382,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 1.0,
+        "shap": 4.79424524307251
+      },
+      {
+        "feature": "num_file_creations",
+        "value": 1.0,
+        "shap": 1.0374354124069214
+      },
+      {
+        "feature": "service_telnet",
+        "value": 0.0,
+        "shap": -0.710996150970459
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -0.4510101079940796
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.6704248785972595,
+        "shap": 0.26795893907546997
+      }
+    ]
+  },
+  {
+    "row_index": 86,
+    "actual_class": "U2R",
+    "raw_label": "xterm",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.662562906742096,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 27.0,
+        "shap": 2.841691732406616
+      },
+      {
+        "feature": "num_access_files",
+        "value": 1.0,
+        "shap": -1.6593403816223145
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.4333134889602661
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 10.644376754760742,
+        "shap": -0.7022538185119629
+      },
+      {
+        "feature": "log_duration",
+        "value": 5.683579921722412,
+        "shap": -0.31882888078689575
+      }
+    ]
+  },
+  {
+    "row_index": 87,
+    "actual_class": "U2R",
+    "raw_label": "buffer_overflow",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.5609603524208069,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 1.0,
+        "shap": 4.166242599487305
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.2193440198898315
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -1.0469797849655151
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 0.597454309463501,
+        "shap": -0.766133189201355
+      },
+      {
+        "feature": "num_file_creations",
+        "value": 1.0,
+        "shap": 0.4550805985927582
+      }
+    ]
+  },
+  {
+    "row_index": 88,
+    "actual_class": "U2R",
+    "raw_label": "ps",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9999071359634399,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 8.115819931030273,
+        "shap": 2.0505385398864746
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.5049439072608948
+      },
+      {
+        "feature": "duration",
+        "value": 0.0,
+        "shap": 0.3910272419452667
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.17000000178813934,
+        "shap": 0.2763627767562866
+      },
+      {
+        "feature": "dst_host_diff_srv_rate",
+        "value": 0.029999999329447746,
+        "shap": 0.21263200044631958
+      }
+    ]
+  },
+  {
+    "row_index": 89,
+    "actual_class": "U2R",
+    "raw_label": "xterm",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.5967082977294922,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 179.0,
+        "shap": 2.3089258670806885
+      },
+      {
+        "feature": "num_access_files",
+        "value": 2.0,
+        "shap": -1.4091635942459106
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.1023950576782227
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 10.21100902557373,
+        "shap": -0.8218448162078857
+      },
+      {
+        "feature": "log_dst_host_count",
+        "value": 1.0986123085021973,
+        "shap": 0.5442519783973694
+      }
+    ]
+  },
+  {
+    "row_index": 90,
+    "actual_class": "U2R",
+    "raw_label": "ps",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.6381577849388123,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_dst_host_count",
+        "value": 0.6931471824645996,
+        "shap": 3.1087844371795654
+      },
+      {
+        "feature": "priv_ops",
+        "value": 0.0,
+        "shap": -1.5275862216949463
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 0.27000001072883606,
+        "shap": -0.9947120547294617
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": 0.9045427441596985
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": -0.8154237866401672
+      }
+    ]
+  },
+  {
+    "row_index": 91,
+    "actual_class": "U2R",
+    "raw_label": "buffer_overflow",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.9995848536491394,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_dst_host_count",
+        "value": 1.0986123085021973,
+        "shap": 3.488542318344116
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.687610626220703,
+        "shap": 1.3366594314575195
+      },
+      {
+        "feature": "priv_ops",
+        "value": 0.0,
+        "shap": -1.0879429578781128
+      },
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": 1.0144706964492798
+      },
+      {
+        "feature": "count",
+        "value": 2.0,
+        "shap": 0.8034672737121582
+      }
+    ]
+  },
+  {
+    "row_index": 92,
+    "actual_class": "U2R",
+    "raw_label": "xterm",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.9914600849151611,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 20.0,
+        "shap": 3.412093162536621
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.4013596773147583
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 1.0,
+        "shap": -0.6688541769981384
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.572816848754883,
+        "shap": 0.6598138809204102
+      },
+      {
+        "feature": "log_dst_host_count",
+        "value": 0.6931471824645996,
+        "shap": 0.6278831958770752
+      }
+    ]
+  },
+  {
+    "row_index": 93,
+    "actual_class": "U2R",
+    "raw_label": "buffer_overflow",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.9987059831619263,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 2.0,
+        "shap": 4.545053482055664
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.5370749235153198
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -0.7960971593856812
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.069968223571777,
+        "shap": 0.357949435710907
+      },
+      {
+        "feature": "num_file_creations",
+        "value": 1.0,
+        "shap": 0.33389854431152344
+      }
+    ]
+  },
+  {
+    "row_index": 94,
+    "actual_class": "U2R",
+    "raw_label": "rootkit",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9997150301933289,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 3.828641414642334,
+        "shap": 1.0542410612106323
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.5632642507553101
+      },
+      {
+        "feature": "src_bytes",
+        "value": 45.0,
+        "shap": 0.5598639845848083
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 3.828641414642334,
+        "shap": 0.32262659072875977
+      },
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 0.28999999165534973,
+        "shap": -0.2588486969470978
+      }
+    ]
+  },
+  {
+    "row_index": 95,
+    "actual_class": "U2R",
+    "raw_label": "perl",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.988006055355072,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "priv_ops",
+        "value": 3.0,
+        "shap": 4.552731990814209
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.5164711475372314
+      },
+      {
+        "feature": "dst_host_srv_diff_host_rate",
+        "value": 1.0,
+        "shap": -0.6909759044647217
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 7.8732171058654785,
+        "shap": 0.45007574558258057
+      },
+      {
+        "feature": "num_file_creations",
+        "value": 2.0,
+        "shap": 0.4233114421367645
+      }
+    ]
+  },
+  {
+    "row_index": 96,
+    "actual_class": "U2R",
+    "raw_label": "ps",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9986497759819031,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 0.0,
+        "shap": -1.8158438205718994
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.05000000074505806,
+        "shap": 1.3638248443603516
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.9095296263694763
+      },
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.086410522460938,
+        "shap": 0.7634754180908203
+      },
+      {
+        "feature": "service_ftp_data",
+        "value": 1.0,
+        "shap": -0.5804743766784668
+      }
+    ]
+  },
+  {
+    "row_index": 97,
+    "actual_class": "U2R",
+    "raw_label": "ps",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "R2L",
+    "binary_label": 1,
+    "confidence": 0.07643807679414749,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_dst_bytes",
+        "value": 8.66042709350586,
+        "shap": -1.0584431886672974
+      },
+      {
+        "feature": "num_access_files",
+        "value": 1.0,
+        "shap": 1.002507209777832
+      },
+      {
+        "feature": "protocol_type_tcp",
+        "value": 1.0,
+        "shap": -0.8101873397827148
+      },
+      {
+        "feature": "login_risk",
+        "value": 4.0,
+        "shap": 0.7589296102523804
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.0,
+        "shap": -0.5469701290130615
+      }
+    ]
+  },
+  {
+    "row_index": 98,
+    "actual_class": "U2R",
+    "raw_label": "rootkit",
+    "protocol_type": "tcp",
+    "service": "ftp_data",
+    "predicted_class": "Normal",
+    "binary_label": 0,
+    "confidence": 0.9796004891395569,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "log_src_bytes",
+        "value": 12.452936172485352,
+        "shap": 1.7111982107162476
+      },
+      {
+        "feature": "duration",
+        "value": 10.0,
+        "shap": -1.062543272972107
+      },
+      {
+        "feature": "byte_ratio",
+        "value": 12.452936172485352,
+        "shap": -0.6119284629821777
+      },
+      {
+        "feature": "count",
+        "value": 1.0,
+        "shap": 0.4600011706352234
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.20000000298023224,
+        "shap": 0.3819042146205902
+      }
+    ]
+  },
+  {
+    "row_index": 99,
+    "actual_class": "U2R",
+    "raw_label": "loadmodule",
+    "protocol_type": "tcp",
+    "service": "telnet",
+    "predicted_class": "U2R",
+    "binary_label": 1,
+    "confidence": 0.0415249727666378,
+    "explainer": "TreeSHAP",
+    "top_shap_features": [
+      {
+        "feature": "dst_host_serror_rate",
+        "value": 0.7300000190734863,
+        "shap": -3.5858402252197266
+      },
+      {
+        "feature": "priv_ops",
+        "value": 7.0,
+        "shap": 1.6735620498657227
+      },
+      {
+        "feature": "service_telnet",
+        "value": 1.0,
+        "shap": 1.5210005044937134
+      },
+      {
+        "feature": "dst_host_same_src_port_rate",
+        "value": 0.009999999776482582,
+        "shap": -0.8661453723907471
+      },
+      {
+        "feature": "log_duration",
+        "value": 4.330733299255371,
+        "shap": 0.5591766238212585
+      }
+    ]
+  }
+]
